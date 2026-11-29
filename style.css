@@ -1,0 +1,245 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #11131d;
+  color: #f8e9d5;
+  --gutter: clamp(1.25rem, 5.8vw, 6.5rem);
+  --gold: #e7ae76;
+  --serif: Georgia, 'Times New Roman', serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; overscroll-behavior-x: none; }
+a { color: inherit; }
+a:focus-visible { outline: 2px solid #ffe1ad; outline-offset: 5px; }
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  background: #161825;
+}
+
+.world, .room-still {
+  position: absolute;
+  inset: 0 0 auto;
+  display: block;
+  width: 100%;
+  height: 100svh;
+  pointer-events: none;
+}
+
+.masthead {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: var(--gutter);
+  left: var(--gutter);
+  min-height: 4.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .7rem 1.8rem;
+  border-bottom: 1px solid #f0c29342;
+  font-size: .8125rem;
+  letter-spacing: .09em;
+}
+
+.portfolio, .scenes { display: flex; align-items: center; }
+.portfolio { gap: .7rem; text-transform: uppercase; font-weight: 650; }
+.film-mark {
+  position: relative;
+  width: 1.6rem;
+  height: 1.05rem;
+  flex: none;
+  border: 1px solid var(--gold);
+  background: linear-gradient(90deg, transparent 18%, #e7ae7666 18% 22%, transparent 22% 78%, #e7ae7666 78% 82%, transparent 82%);
+}
+
+.film-mark::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: .32rem;
+  height: .32rem;
+  border: 1px solid var(--gold);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.scenes { gap: clamp(.9rem, 2.5vw, 2.5rem); }
+.scenes a { position: relative; padding: .65rem 0; color: #e7d2c2; text-decoration: none; }
+.scenes a:hover, .scenes a[aria-current] { color: #ffcd98; }
+.scenes a[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 .3rem;
+  height: 1px;
+  background: #e7ae76;
+}
+
+.opening, .interior {
+  position: relative;
+  min-height: 100svh;
+}
+
+.title-block {
+  position: absolute;
+  top: 23%;
+  left: var(--gutter);
+  right: var(--gutter);
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--gutter));
+  text-shadow: 0 3px 26px #11111c, 0 1px 3px #131019;
+}
+
+h1, h2, p { margin: 0; }
+h1 {
+  font: 400 clamp(4rem, 8.1vw, 9.25rem)/.85 var(--serif);
+  letter-spacing: -.069em;
+}
+
+h1 em { display: block; color: #ffca94; font-weight: inherit; }
+.byline {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  margin-top: 1.65rem;
+  color: #ffe8d0;
+  font-size: .875rem;
+  font-weight: 600;
+  letter-spacing: .19em;
+  text-transform: uppercase;
+}
+
+.byline::before { content: ''; width: 1.8rem; height: 1px; background: var(--gold); }
+.scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 2.75rem;
+  margin-top: 1.25rem;
+  text-decoration: none;
+  color: #f7ddbf;
+  font-size: .8125rem;
+  letter-spacing: .08em;
+}
+
+.scroll-cue:hover { color: white; }
+.scroll-icon { width: .86rem; height: 1.29rem; border: 1px solid var(--gold); border-radius: 1rem; }
+.scroll-icon::after {
+  content: '';
+  display: block;
+  width: 2px;
+  height: .33rem;
+  margin: .2rem auto;
+  border-radius: 1px;
+  background: var(--gold);
+}
+
+.interior { isolation: isolate; background: #211019; }
+.projection {
+  position: absolute;
+  inset: 22% var(--gutter) auto auto;
+  width: min(45%, 33rem);
+  padding: clamp(1.4rem, 3.4vw, 3rem);
+  border: 1px solid #fff1d1;
+  outline: 1px solid #633b33;
+  outline-offset: -7px;
+  background: radial-gradient(ellipse at 36% 30%, #fcebd1, #edccaa 100%);
+  box-shadow: 0 0 2.3rem #ffc17f50, 0 .4rem 1.4rem #12090bd9;
+  color: #291b21;
+}
+
+.projection h2 {
+  color: #703343;
+  font-size: .8125rem;
+  font-weight: 750;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  margin-bottom: .8rem;
+}
+
+.projection p { font: 400 clamp(1.25rem, 2vw, 2rem)/1.37 var(--serif); }
+.route-line { display: none; }
+
+.is-playing .stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+}
+
+.is-playing .world { height: 100%; }
+.is-playing .opening, .is-playing .interior { position: absolute; inset: 0; pointer-events: none; }
+.is-playing .opening { opacity: var(--title-opacity, 1); }
+.is-playing .scroll-cue { pointer-events: auto; }
+.is-playing .opening[data-hidden] .scroll-cue { visibility: hidden; }
+.is-playing .interior { opacity: var(--projection-opacity, 0); background: transparent; }
+.is-playing .interior[data-revealed] .projection { pointer-events: auto; }
+.is-playing .room-still { display: none; }
+.is-playing .route-line {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 max(1.8rem, env(safe-area-inset-bottom)) 0;
+  display: block;
+  width: min(16rem, 45%);
+  height: 2px;
+  margin-inline: auto;
+  background: #ffdabb4d;
+}
+
+.route-line::before, .route-line::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid #e7ae76;
+  background: #302031;
+  transform: rotate(45deg);
+}
+
+.route-line::before { left: -2px; }
+.route-line::after { right: -2px; }
+.route-line span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #ffcc9b;
+  transform: scaleX(var(--route-progress, 0));
+  transform-origin: left;
+}
+
+@media (max-width: 700px) {
+  .masthead { min-height: 4rem; font-size: .75rem; letter-spacing: .025em; }
+  .portfolio { gap: .35rem; }
+  .portfolio-kind { display: none; }
+  .film-mark { width: 1.1rem; height: .8rem; }
+  .scenes { gap: .8rem; }
+  .title-block { top: 21%; }
+  h1 { font-size: clamp(3.15rem, 13vw, 5.65rem); }
+  .byline { margin-top: 1.15rem; font-size: .8rem; }
+  .scroll-cue { margin-top: .45rem; }
+  .projection { inset: 23% var(--gutter) auto; width: auto; max-width: 27rem; margin-inline: auto; }
+}
+
+@media (max-width: 350px) {
+  .film-mark { display: none; }
+  .masthead { column-gap: .4rem; }
+  .scenes { gap: .55rem; }
+}
+
+@media (max-height: 520px) and (min-width: 701px) {
+  .masthead { min-height: 3rem; }
+  .title-block { top: 25%; }
+  h1 { font-size: clamp(3rem, 9.5vh, 5.5rem); }
+  .byline, .scroll-cue { margin-top: .4rem; }
+  .projection { top: 21%; padding: 1.2rem 1.4rem; }
+  .projection p { font-size: 1.2rem; }
+}
+
+@media (max-width: 700px) and (max-height: 530px) {
+  .projection { top: 18%; padding: .9rem 1.1rem; }
+  .projection p { font-size: 1.1rem; }
+}

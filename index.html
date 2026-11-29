@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131d">
+  <meta name="description" content="After the Premiere, a scroll-driven portfolio by Ali Dzhafarov.">
+  <title>After the Premiere — Ali Dzhafarov</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./artwork.js" defer></script>
+  <script src="./main.js" defer></script>
+</head>
+<body>
+  <main class="journey" id="journey">
+    <div class="stage" id="stage">
+      <canvas class="world" id="world" aria-hidden="true"></canvas>
+
+      <header class="masthead">
+        <span class="portfolio"><span class="film-mark" aria-hidden="true"></span><span>SITE 1101<span class="portfolio-kind"> Portfolio</span></span></span>
+        <nav class="scenes" aria-label="Scenes">
+          <a href="#marquee" aria-current="location">The Marquee</a>
+          <a href="#behind-the-screen">Behind the Screen</a>
+        </nav>
+      </header>
+
+      <section class="opening" id="marquee" aria-labelledby="title">
+        <div class="title-block">
+          <h1 id="title">After the <em>Premiere</em></h1>
+          <p class="byline">Ali Dzhafarov</p>
+          <a class="scroll-cue" href="#behind-the-screen"><span class="scroll-icon" aria-hidden="true"></span>Scroll to begin</a>
+        </div>
+      </section>
+
+      <section class="interior" id="behind-the-screen" aria-labelledby="interior-title">
+        <canvas class="room-still" id="room-still" aria-hidden="true"></canvas>
+        <div class="projection" id="projection">
+          <h2 id="interior-title">Behind the Screen</h2>
+          <p>I’m Ali Dzhafarov, a Computer Engineering student at ADA University. I’m into programming, film, and music. Lately, I’ve been trying out ideas by building small projects.</p>
+        </div>
+      </section>
+
+      <div class="route-line" aria-hidden="true"><span></span></div>
+    </div>
+  </main>
+</body>
+</html>
