@@ -455,7 +455,7 @@ function createArtwork(ctx) {
     }
   }
 
-  function interior(view, scene, projection) {
+  function interior(view, scene, { projection }) {
     ctx.save();
     ctx.translate(scene.start - view.camera, 0);
     const width = scene.length;
@@ -544,5 +544,6 @@ function createArtwork(ctx) {
     rect(0, top, view.width, view.height / view.scale, grainPattern);
   }
 
-  return { exterior, interior, threshold, detective, finish, ground };
+  const projects = createProjectArtwork(ctx, { rect, polygon, line, ellipse, gradient, glow, ground });
+  return { exterior, interior, threshold, detective, finish, ground, ...projects };
 }

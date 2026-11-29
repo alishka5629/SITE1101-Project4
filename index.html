@@ -7,7 +7,9 @@
   <meta name="description" content="After the Premiere, a scroll-driven portfolio by Ali Dzhafarov.">
   <title>After the Premiere — Ali Dzhafarov</title>
   <link rel="stylesheet" href="./style.css">
+  <script src="./project-art.js" defer></script>
   <script src="./artwork.js" defer></script>
+  <script src="./projects.js" defer></script>
   <script src="./main.js" defer></script>
 </head>
 <body>
@@ -20,6 +22,9 @@
         <nav class="scenes" aria-label="Scenes">
           <a href="#marquee" aria-current="location">The Marquee</a>
           <a href="#behind-the-screen">Behind the Screen</a>
+          <a href="#archive">The Archive</a>
+          <a href="#workshop">The Workshop</a>
+          <a href="#robotics-lab">The Robotics Lab</a>
         </nav>
       </header>
 
@@ -39,7 +44,58 @@
         </div>
       </section>
 
-      <div class="route-line" aria-hidden="true"><span></span></div>
+      <section class="project project-archive" id="archive" aria-labelledby="archive-title">
+        <canvas class="room-still" id="archive-still" aria-hidden="true"></canvas>
+        <div class="project-card">
+          <p class="room-label">The Archive</p>
+          <h2 id="archive-title">Project 1: How Does Hardware Work?</h2>
+          <p class="project-copy">I led the team, helped build the logic gate circuits, and showed my teammates how they worked. In the project video, I assembled the OR gate and explained how it works.</p>
+          <div class="gate" role="group" aria-label="Interactive OR gate">
+            <div class="gate-inputs">
+              <button type="button" aria-pressed="false"><strong>A</strong><span aria-hidden="true">Off</span></button>
+              <button type="button" aria-pressed="false"><strong>B</strong><span aria-hidden="true">Off</span></button>
+            </div>
+            <span class="gate-chip" aria-hidden="true">OR</span>
+            <div class="gate-output">
+              <span class="gate-bulb" aria-hidden="true"></span>
+              <output aria-live="polite">Lamp off</output>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="project project-workshop" id="workshop" aria-labelledby="workshop-title">
+        <canvas class="room-still" id="workshop-still" aria-hidden="true"></canvas>
+        <div class="project-card">
+          <p class="room-label">The Workshop</p>
+          <h2 id="workshop-title">Project 2: Hour of Code</h2>
+          <p class="project-copy">During Hour of Code, I explained the topic to school students and helped them work through the practice exercises.</p>
+          <div class="workshop-roles" aria-label="Teaching roles">
+            <span>Explain</span><span>Practice</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="project project-lab" id="robotics-lab" aria-labelledby="lab-title">
+        <canvas class="room-still" id="lab-still" aria-hidden="true"></canvas>
+        <div class="project-card">
+          <p class="room-label">The Robotics Lab</p>
+          <h2 id="lab-title">Project 3: LEGO EV3 Line-Following Robot</h2>
+          <p class="project-copy">I led the team, wrote the programs that made our LEGO EV3 robot follow a black line, and built a web simulator to test those programs. In the project video, I explained how the code works.</p>
+          <figure class="robot-demo">
+            <figcaption>Illustrated demo</figcaption>
+            <canvas class="robot-track" width="600" height="174" role="img" aria-label="An illustrated EV3 robot on a curved black test track"></canvas>
+            <div class="demo-controls">
+              <p class="demo-status" role="status">Ready to run</p>
+              <button type="button" class="replay">Run Again</button>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <div class="route-line" role="progressbar" aria-label="Route progress" aria-valuenow="0">
+        <span class="route-fill"></span>
+      </div>
     </div>
   </main>
 </body>
