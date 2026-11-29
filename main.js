@@ -1,14 +1,14 @@
 'use strict';
 
 const scenes = [
-  { id: 'marquee', length: 1430, painter: 'exterior', foreground: 'threshold', still: 'world' },
-  { id: 'behind-the-screen', length: 1260, painter: 'interior', entry: 254, still: 'room-still' },
-  { id: 'computer-engineering', length: 1140, painter: 'engineering', foreground: 'passage', entry: 340, reveal: 155, still: 'engineering-still' },
-  { id: 'archive', length: 1160, painter: 'archive', foreground: 'passage', entry: 315, reveal: 140, still: 'archive-still' },
-  { id: 'workshop', length: 1220, painter: 'workshop', foreground: 'passage', entry: 260, reveal: 125, still: 'workshop-still' },
-  { id: 'robotics-lab', length: 1260, painter: 'lab', foreground: 'passage', entry: 385, reveal: 325, still: 'lab-still' },
-  { id: 'on-stage', length: 1490, painter: 'theater', foreground: 'passage', entry: 285, reveal: 870, stillAt: 760, still: 'theater-still' },
-  { id: 'after-hours', length: 1840, painter: 'screening', entry: 335, reveal: 205, stop: 1035, still: 'screening-still' },
+  { id: 'marquee', length: 1430, painter: 'exterior', architecture: 'threshold', still: 'world' },
+  { id: 'behind-the-screen', length: 1260, entry: 254, still: 'room-still' },
+  { id: 'computer-engineering', length: 1140, architecture: 'passage', entry: 340, still: 'engineering-still' },
+  { id: 'archive', length: 1160, painter: 'archive', architecture: 'passage', entry: 315, still: 'archive-still' },
+  { id: 'workshop', length: 1220, painter: 'workshop', architecture: 'passage', entry: 260, still: 'workshop-still' },
+  { id: 'robotics-lab', length: 1260, painter: 'lab', architecture: 'passage', entry: 385, still: 'lab-still' },
+  { id: 'on-stage', length: 1490, painter: 'theater', architecture: 'passage', entry: 285, stillAt: 760, still: 'theater-still' },
+  { id: 'after-hours', length: 1840, painter: 'screening', entry: 335, stop: 1035, still: 'screening-still' },
 ];
 
 let routeLength = 0;
@@ -20,6 +20,16 @@ for (const scene of scenes) {
 
 const openingScene = scenes[0];
 const projectionScene = scenes[1];
+const engineeringScene = scenes[2];
+const corridor = {
+  painter: 'interior',
+  start: projectionScene.start,
+  end: engineeringScene.end,
+  length: engineeringScene.end - projectionScene.start,
+  engineeringOffset: engineeringScene.start - projectionScene.start,
+};
+const scenery = [openingScene, corridor, ...scenes.slice(3)];
+const doorways = scenes.filter(scene => scene.architecture);
 const archiveScene = scenes.find(scene => scene.id === 'archive');
 const workshopScene = scenes.find(scene => scene.id === 'workshop');
 const labScene = scenes.find(scene => scene.id === 'robotics-lab');
@@ -45,8 +55,9 @@ const stops = scenes.map(() => {
   progressBar.append(stop);
   return stop;
 });
-const projectPanels = new Map(scenes.filter(scene => scene.reveal !== undefined)
+const projectPanels = new Map(scenes.slice(2)
   .map(scene => [scene, document.getElementById(scene.id)]));
+const captions = createCaptionSequence(new Map([[projectionScene, interior], ...projectPanels]));
 const workshopPanel = projectPanels.get(workshopScene);
 const gate = createGate(projectPanels.get(archiveScene).querySelector('.gate'), () => {
   if (playing) scheduleFrame();
@@ -69,6 +80,7 @@ let distance;
 let activeScene = openingScene;
 let lastScroll;
 let direction = 1;
+let pendingChapter;
 let moving = false;
 let frame = 0;
 let idleTimer;
@@ -122,20 +134,22 @@ function paint(renderer, view, actor, facing, state, walking = false) {
   context.fillStyle = '#211827';
   context.fillRect(0, top, width, worldHeight);
 
-  const visible = scenes.filter(scene => scene.end > camera && scene.start < camera + width);
-  for (const scene of visible) {
+  for (const room of scenery) {
+    if (room.end <= camera || room.start >= camera + width) continue;
     context.save();
     context.beginPath();
-    context.rect(scene.start - camera, top, scene.length, worldHeight);
+    context.rect(room.start - camera, top, room.length, worldHeight);
     context.clip();
-    art[scene.painter](view, scene, state);
+    art[room.painter](view, room, state);
     context.restore();
   }
 
-  art.detective(actor - camera, facing, walking ? (actor - start) / 16 : 0, walking);
-  for (const scene of visible) {
-    if (scene.foreground) art[scene.foreground](view, scene);
+  for (const doorway of doorways) {
+    if (doorway.end >= camera - 24 && doorway.end <= camera + width + 24) {
+      art[doorway.architecture](view, doorway);
+    }
   }
+  art.detective(actor - camera, facing, walking ? (actor - start) / 16 : 0, walking);
   art.finish(view);
 }
 
@@ -154,17 +168,16 @@ function renderWalk() {
   const scroll = clamp(window.scrollY, 0, distance);
   const progress = distance > 0 ? scroll / distance : 0;
   const actor = start + (finish - start) * progress;
+  const reverse = lastScroll !== undefined && scroll < lastScroll;
   if (lastScroll !== undefined && lastScroll !== scroll) direction = Math.sign(scroll - lastScroll);
   if (scroll === 0 && !moving) direction = 1;
   lastScroll = scroll;
   view.camera = cameraFor(view, actor);
 
   const scene = scenes.findLast(scene => actor >= scene.start) ?? openingScene;
+  const jumped = pendingChapter === scene;
+  pendingChapter = undefined;
   const titleOpacity = 1 - clamp((actor - start - 54) / 275, 0, 1);
-  const projectionOpacity = Math.min(
-    clamp((actor - projectionScene.start - 125) / 122, 0, 1),
-    clamp((projectionScene.end - actor) / 120, 0, 1),
-  );
   const workshopLight = clamp((actor - workshopScene.start - 415) / 230, 0, 1);
   const theaterOffset = actor - theaterScene.start;
   const stageProgress = clamp((theaterOffset - 435) / 435, 0, 1);
@@ -173,23 +186,19 @@ function renderWalk() {
   const setLight = clamp((screeningOffset - 630) / 162, 0, 1);
   stage.style.setProperty('--route-progress', progress);
   stage.style.setProperty('--title-opacity', titleOpacity);
-  stage.style.setProperty('--projection-opacity', projectionOpacity);
   const percent = String(Math.round(progress * 100));
   if (progressBar.getAttribute('aria-valuenow') !== percent) progressBar.setAttribute('aria-valuenow', percent);
   stops.forEach((stop, index) => stop.toggleAttribute('data-passed', actor >= scenes[index].start));
   opening.toggleAttribute('data-hidden', titleOpacity < .15);
-  interior.toggleAttribute('data-revealed', projectionOpacity === 1);
-  for (const [project, panel] of projectPanels) {
-    panel.toggleAttribute('hidden', project !== scene || actor - project.start < project.reveal);
-  }
+  captions.update(scene, jumped || direction > 0, reverse && !jumped);
   workshopPanel.dataset.phase = workshopLight < .5 ? 'explain' : 'practice';
   const beat = setLight < .5 ? 'Learning Shapes' : 'The Empty Set';
   if (screeningBeat.textContent !== beat) screeningBeat.textContent = beat;
-  robot.setAtBench(!projectPanels.get(labScene).hidden);
+  robot.setVisit(scene === labScene, actor >= labScene.start + 325);
   selectScene(scene);
 
   paint(world, view, actor, direction, {
-    projection: projectionOpacity > 0 ? screen : null,
+    projection: scene === projectionScene ? screen : null,
     gateOn: gate.on,
     workshopLight,
     stageProgress,
@@ -263,7 +272,9 @@ function jumpTo(scene) {
   }
 
   const progress = scene === openingScene ? 0 : (scene.start + scene.entry - start) / (finish - start);
+  pendingChapter = scene;
   window.scrollTo(0, distance * progress);
+  scheduleFrame();
 }
 
 function setMode(preserveScene) {
@@ -274,11 +285,11 @@ function setMode(preserveScene) {
   moving = false;
   clearTimeout(idleTimer);
   journey.classList.toggle('is-playing', playing);
+  captions.reset(playing);
   if (!playing) {
-    for (const panel of projectPanels.values()) panel.hidden = false;
     delete workshopPanel.dataset.phase;
     screeningBeat.textContent = 'Learning Shapes · The Empty Set';
-    robot.setAtBench(false);
+    robot.setVisit(false);
   }
   layout();
   if (selected) jumpTo(selected);

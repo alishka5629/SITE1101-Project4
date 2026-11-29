@@ -1,6 +1,10 @@
 'use strict';
 
 const stageCenter = 716;
+function stageVerticalOffset(view) {
+  return view.mobile && view.height <= 640 ? 32 : 0;
+}
+
 const stagePoses = [
   // Progress, step, left elbow and hand, right elbow and hand, and foot spacing.
   [0,   -28, -32, -130, -35, -99,  30, -130,  37, -94,  24],
@@ -21,7 +25,7 @@ function shakespearePose(progress) {
   return { step, left: [lx, ly, lhx, lhy], right: [rx, ry, rhx, rhy], stance, walking };
 }
 
-function createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, glow, curtain, valance, zigzag, sconce, projector }) {
+function createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, glow, valance, projector }) {
   function display(x, y, width, height, highlight) {
     rect(x - 9, y - 8, width + 18, height + 18, '#261927');
     rect(x - 5, y - 4, width + 10, height + 9, '#a97662');
@@ -35,15 +39,7 @@ function createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, g
     ctx.fillText(text, x, y);
   }
 
-  function engineering(view, scene) {
-    ctx.save();
-    ctx.translate(scene.start - view.camera, 0);
-    const width = scene.length;
-    rect(0, -900, width, 1540, '#251525');
-    curtain(0, width);
-    valance(width);
-    zigzag(width);
-    for (const x of [94, 459, 823, 1055]) sconce(x);
+  function engineering() {
     glow(249, 481, 158, '#f1ba7977');
     glow(638, 481, 164, '#91cec27b');
     display(116, 413, 267, 150, '#5e674f');
@@ -67,7 +63,6 @@ function createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, g
       ctx.fillStyle = ['#cae4e0', '#edc981', '#9dd2bd'][i];
       ctx.fillText(text, 518, 477 + 24 * i);
     });
-    ctx.restore();
   }
 
   function drape(x, width, bottom, color) {
@@ -150,6 +145,7 @@ function createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, g
     rect(0, 613, width, 650, gradient(0, 613, 0, 880, '#4a3239', '#25202d'));
     line('#bd928362', 2, 0, 613, width, 613);
     line('#8b636b55', 1, 0, 645, width, 645);
+    ctx.translate(0, stageVerticalOffset(view));
     rect(342, 238, 788, 367, '#211926');
     rect(361, 249, 750, 335, gradient(0, 249, 0, 584, '#201725', '#382333'));
     rect(334, 575, 804, 29, '#654045');

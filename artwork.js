@@ -463,7 +463,8 @@ function createArtwork(ctx) {
     curtain(0, width);
     valance(width);
     zigzag(width);
-    for (const x of [165, 388, 865, 1150, 1440, 1710]) sconce(x);
+    for (const x of [165, 388, 865, 1150]) sconce(x);
+    for (const x of [94, 459, 823, 1055]) sconce(scene.engineeringOffset + x);
     const offset = view.camera - scene.start;
     const beam = projection && {
       left: offset + projection.left / view.scale,
@@ -472,6 +473,8 @@ function createArtwork(ctx) {
       bottom: (projection.bottom - view.offsetY) / view.scale,
     };
     projector(595, beam);
+    ctx.translate(scene.engineeringOffset, 0);
+    narrative.engineering();
     ctx.restore();
   }
 
@@ -545,6 +548,6 @@ function createArtwork(ctx) {
   }
 
   const projects = createProjectArtwork(ctx, { rect, polygon, line, ellipse, gradient, glow, ground });
-  const narrative = createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, glow, curtain, valance, zigzag, sconce, projector });
+  const narrative = createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, glow, valance, projector });
   return { exterior, interior, threshold, detective, finish, ground, ...projects, ...narrative };
 }

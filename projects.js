@@ -46,7 +46,8 @@ function createRobotDemo(section, reduceMotion) {
   }
 
   let frame = 0;
-  let reachedBench = false;
+  let inLab = false;
+  let ranThisVisit = false;
 
   function draw(progress) {
     const { width, height } = canvas;
@@ -106,6 +107,7 @@ function createRobotDemo(section, reduceMotion) {
   }
 
   function run() {
+    ranThisVisit = inLab;
     cancelAnimationFrame(frame);
     draw(0);
     status.textContent = 'Running';
@@ -133,17 +135,16 @@ function createRobotDemo(section, reduceMotion) {
   draw(0);
 
   return {
-    setAtBench(atBench) {
-      if (atBench === reachedBench) return;
-      reachedBench = atBench;
-      if (atBench) {
-        if (!reduceMotion.matches) run();
-      } else {
+    setVisit(present, atBench) {
+      if (inLab && !present) {
         cancelAnimationFrame(frame);
         frame = 0;
+        ranThisVisit = false;
         draw(0);
         status.textContent = 'Ready to run';
       }
+      inLab = present;
+      if (inLab && atBench && !ranThisVisit && !reduceMotion.matches) run();
     },
   };
 }
