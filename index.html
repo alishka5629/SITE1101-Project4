@@ -8,6 +8,7 @@
   <title>After the Premiere — Ali Dzhafarov</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./project-art.js" defer></script>
+  <script src="./narrative-art.js" defer></script>
   <script src="./artwork.js" defer></script>
   <script src="./projects.js" defer></script>
   <script src="./main.js" defer></script>
@@ -19,13 +20,19 @@
 
       <header class="masthead">
         <span class="portfolio"><span class="film-mark" aria-hidden="true"></span><span>SITE 1101<span class="portfolio-kind"> Portfolio</span></span></span>
-        <nav class="scenes" aria-label="Scenes">
-          <a href="#marquee" aria-current="location">The Marquee</a>
-          <a href="#behind-the-screen">Behind the Screen</a>
-          <a href="#archive">The Archive</a>
-          <a href="#workshop">The Workshop</a>
-          <a href="#robotics-lab">The Robotics Lab</a>
-        </nav>
+        <details class="chapter-menu">
+          <summary><span class="chapter-current">The Marquee</span><span class="chapter-toggle">Chapters</span></summary>
+          <nav class="scenes" aria-label="Chapters">
+            <a href="#marquee" aria-current="location">The Marquee</a>
+            <a href="#behind-the-screen">Meet Ali</a>
+            <a href="#computer-engineering">Why Computer Engineering?</a>
+            <a href="#archive">The Archive</a>
+            <a href="#workshop">The Workshop</a>
+            <a href="#robotics-lab">The Robotics Lab</a>
+            <a href="#on-stage">On Stage</a>
+            <a href="#after-hours">After Hours</a>
+          </nav>
+        </details>
       </header>
 
       <section class="opening" id="marquee" aria-labelledby="title">
@@ -39,8 +46,20 @@
       <section class="interior" id="behind-the-screen" aria-labelledby="interior-title">
         <canvas class="room-still" id="room-still" aria-hidden="true"></canvas>
         <div class="projection" id="projection">
-          <h2 id="interior-title">Behind the Screen</h2>
-          <p>I’m Ali Dzhafarov, a Computer Engineering student at ADA University. I’m into programming, film, and music. Lately, I’ve been trying out ideas by building small projects.</p>
+          <div class="projection-copy">
+            <p class="room-label">Behind the Screen</p>
+            <h2 id="interior-title">Meet Ali</h2>
+            <p class="intro-copy">I’m Ali Dzhafarov, a Computer Engineering student at ADA University. I’m into programming, film, and music.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="project corridor-chapter" id="computer-engineering" aria-labelledby="engineering-title">
+        <canvas class="room-still" id="engineering-still" aria-hidden="true"></canvas>
+        <div class="project-card">
+          <p class="room-label">Behind the Screen</p>
+          <h2 id="engineering-title">Why Computer Engineering?</h2>
+          <p class="project-copy">I’ve always been interested in engineering. I chose computer engineering because I like both hardware and software. I want to understand how the circuits inside a computer work and how to write the programs it runs.</p>
         </div>
       </section>
 
@@ -90,6 +109,25 @@
               <button type="button" class="replay">Run Again</button>
             </div>
           </figure>
+        </div>
+      </section>
+
+      <section class="project theater-chapter" id="on-stage" aria-labelledby="stage-title">
+        <canvas class="room-still" id="theater-still" aria-hidden="true"></canvas>
+        <div class="project-card">
+          <p class="room-label">On Stage</p>
+          <h2 id="stage-title">Playing Shakespeare</h2>
+          <p class="project-copy">I played William Shakespeare in a short stage performance. Before rehearsals, I didn’t really know what acting involved. I had a lot of fun at rehearsals, especially working with our director. He helped me get into the role and make my performance feel real.</p>
+        </div>
+      </section>
+
+      <section class="project screening-chapter" id="after-hours" aria-labelledby="screening-title">
+        <canvas class="room-still" id="screening-still" aria-hidden="true"></canvas>
+        <div class="project-card">
+          <p class="room-label">After Hours</p>
+          <h2 id="screening-title">The Next Reel</h2>
+          <p class="project-copy">Lately, I’ve been getting into machine learning. I’d like to build my own AI someday. I’d also like to get involved in the film industry one day.</p>
+          <p class="screening-beat" aria-label="Current screening moment">Learning Shapes</p>
         </div>
       </section>
 

@@ -545,5 +545,6 @@ function createArtwork(ctx) {
   }
 
   const projects = createProjectArtwork(ctx, { rect, polygon, line, ellipse, gradient, glow, ground });
-  return { exterior, interior, threshold, detective, finish, ground, ...projects };
+  const narrative = createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, glow, curtain, valance, zigzag, sconce, projector });
+  return { exterior, interior, threshold, detective, finish, ground, ...projects, ...narrative };
 }

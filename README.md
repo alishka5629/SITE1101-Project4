@@ -1,6 +1,6 @@
 # After the Premiere
 
-A playable SITE 1101 portfolio by Ali Dzhafarov. Follow a detective from a seaside cinema into a projection room, a film archive, a classroom workshop, and a robotics lab.
+A playable SITE 1101 portfolio by Ali Dzhafarov. Follow a detective past a seaside cinema, through the project rooms, onto a theater stage, and into a late-night screening.
 
 ## Local preview
 
@@ -12,12 +12,14 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). On Windows, `py -m http.server 8000 --bind 127.0.0.1` also works if Python is available through the launcher. No installation or build step is required. The root can also be served directly by GitHub Pages.
 
-Scroll down with a wheel, keyboard, or an upward touch swipe to walk forward. Scroll back up to retrace the route. The scene links jump to the corresponding part of the walk. In The Archive, use A and B to test the OR gate. In The Robotics Lab, use **Run Again** to replay the illustrated EV3 demo.
+Scroll down with a wheel, keyboard, or an upward touch swipe to walk forward. Scroll back up to retrace the route and the stage performance. Choose a chapter from the menu to jump there and put its shareable link in the address bar. In The Archive, use A and B to test the OR gate. In The Robotics Lab, use **Run Again** to replay the illustrated EV3 demo.
 
-With reduced motion enabled, the five scenes appear as regular sections. The OR gate stays interactive, and the robot demo advances in steps when you choose **Run Again**.
+With reduced motion enabled, the eight chapters appear as regular sections with still illustrations. The OR gate stays interactive, and the robot demo advances in steps when you choose **Run Again**.
 
 ## Extending the route
 
-`main.js` owns the ordered route and translates native scroll position into character and camera positions. `artwork.js` draws the opening, the projection room, and the detective. `project-art.js` draws the project rooms, and `projects.js` implements the OR gate and illustrated robot demo. To add End Credits, append a scene definition, add its painter and navigation link, and update the route’s final stop. Scenes share one ground line so the character can keep walking as their edges meet.
+`main.js` owns the ordered route and translates native scroll position into character and camera positions. `artwork.js` draws the opening, the projection room, and the detective. `project-art.js` draws the project rooms, `projects.js` implements the OR gate and EV3 demo, and `narrative-art.js` draws the corridor displays, theater, and final screening. Scenes share one ground line so the character can keep walking as their edges meet.
+
+To add an approved portrait, place the image in the project and add an image with the `projection-portrait` class and descriptive alt text before `.projection-copy` in `index.html`. The projector frames the caption and image together.
 
 Movement reference: [`detectPageVerticalPosition()` and `moveLayers()`](https://github.com/huidge/Resume_Robby-Leonardi/blob/master/main.js#L134).

@@ -2,10 +2,13 @@
 
 const scenes = [
   { id: 'marquee', length: 1430, painter: 'exterior', foreground: 'threshold', still: 'world' },
-  { id: 'behind-the-screen', length: 1240, painter: 'interior', foreground: 'passage', entry: 254, still: 'room-still' },
+  { id: 'behind-the-screen', length: 1260, painter: 'interior', entry: 254, still: 'room-still' },
+  { id: 'computer-engineering', length: 1140, painter: 'engineering', foreground: 'passage', entry: 340, reveal: 155, still: 'engineering-still' },
   { id: 'archive', length: 1160, painter: 'archive', foreground: 'passage', entry: 315, reveal: 140, still: 'archive-still' },
   { id: 'workshop', length: 1220, painter: 'workshop', foreground: 'passage', entry: 260, reveal: 125, still: 'workshop-still' },
-  { id: 'robotics-lab', length: 1790, painter: 'lab', entry: 385, reveal: 325, stop: 680, still: 'lab-still' },
+  { id: 'robotics-lab', length: 1260, painter: 'lab', foreground: 'passage', entry: 385, reveal: 325, still: 'lab-still' },
+  { id: 'on-stage', length: 1490, painter: 'theater', foreground: 'passage', entry: 285, reveal: 870, stillAt: 760, still: 'theater-still' },
+  { id: 'after-hours', length: 1840, painter: 'screening', entry: 335, reveal: 205, stop: 1035, still: 'screening-still' },
 ];
 
 let routeLength = 0;
@@ -20,6 +23,7 @@ const projectionScene = scenes[1];
 const archiveScene = scenes.find(scene => scene.id === 'archive');
 const workshopScene = scenes.find(scene => scene.id === 'workshop');
 const labScene = scenes.find(scene => scene.id === 'robotics-lab');
+const theaterScene = scenes.find(scene => scene.id === 'on-stage');
 const finalScene = scenes.at(-1);
 const journey = document.querySelector('#journey');
 const stage = document.querySelector('#stage');
@@ -27,7 +31,11 @@ const opening = document.querySelector('#marquee');
 const interior = document.querySelector('#behind-the-screen');
 const projection = document.querySelector('#projection');
 const cue = document.querySelector('.scroll-cue');
+const chapterMenu = document.querySelector('.chapter-menu');
+const menuToggle = chapterMenu.querySelector('summary');
+const chapterCurrent = menuToggle.querySelector('.chapter-current');
 const links = [...document.querySelectorAll('.scenes a')];
+const screeningBeat = document.querySelector('.screening-beat');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const stillMode = matchMedia('(prefers-reduced-motion: reduce), (max-height: 355px)');
 const progressBar = document.querySelector('.route-line');
@@ -93,7 +101,16 @@ function openingCamera({ width, mobile }) {
 }
 
 function cameraFor(view, actor) {
-  return clamp(actor - view.width * .29, openingCamera(view), Math.max(0, routeLength - view.width));
+  const followed = actor - view.width * .29;
+  let camera = followed;
+  if (view.mobile) {
+    const offset = actor - theaterScene.start;
+    const focus = clamp((offset - 345) / 165, 0, 1) * clamp((1120 - offset) / 190, 0, 1);
+    const center = theaterScene.start + stageCenter;
+    const framed = clamp(followed, center - view.width * .64, center - view.width * .36);
+    camera += (framed - camera) * focus;
+  }
+  return clamp(camera, openingCamera(view), Math.max(0, routeLength - view.width));
 }
 
 function paint(renderer, view, actor, facing, state, walking = false) {
@@ -126,8 +143,10 @@ function selectScene(scene) {
   if (scene === activeScene) return;
   activeScene = scene;
   for (const link of links) {
-    if (link.hash === `#${scene.id}`) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
+    if (link.hash === `#${scene.id}`) {
+      link.setAttribute('aria-current', 'location');
+      chapterCurrent.textContent = link.textContent;
+    } else link.removeAttribute('aria-current');
   }
 }
 
@@ -147,6 +166,11 @@ function renderWalk() {
     clamp((projectionScene.end - actor) / 120, 0, 1),
   );
   const workshopLight = clamp((actor - workshopScene.start - 415) / 230, 0, 1);
+  const theaterOffset = actor - theaterScene.start;
+  const stageProgress = clamp((theaterOffset - 435) / 435, 0, 1);
+  const curtainOpen = clamp((theaterOffset - 315) / 165, 0, 1);
+  const screeningOffset = actor - finalScene.start;
+  const setLight = clamp((screeningOffset - 630) / 162, 0, 1);
   stage.style.setProperty('--route-progress', progress);
   stage.style.setProperty('--title-opacity', titleOpacity);
   stage.style.setProperty('--projection-opacity', projectionOpacity);
@@ -159,6 +183,8 @@ function renderWalk() {
     panel.toggleAttribute('hidden', project !== scene || actor - project.start < project.reveal);
   }
   workshopPanel.dataset.phase = workshopLight < .5 ? 'explain' : 'practice';
+  const beat = setLight < .5 ? 'Learning Shapes' : 'The Empty Set';
+  if (screeningBeat.textContent !== beat) screeningBeat.textContent = beat;
   robot.setAtBench(!projectPanels.get(labScene).hidden);
   selectScene(scene);
 
@@ -166,6 +192,10 @@ function renderWalk() {
     projection: projectionOpacity > 0 ? screen : null,
     gateOn: gate.on,
     workshopLight,
+    stageProgress,
+    curtainOpen,
+    setLight,
+    shapeProgress: clamp((screeningOffset - 220) / 315, 0, 1),
   }, moving);
 }
 
@@ -207,12 +237,17 @@ function drawStill(scene) {
   }
   const actor = scene === openingScene
     ? openingCamera(still) + still.width * .29
-    : scene.start + scene.entry + (scene === labScene ? 65 : 165);
+    : scene.start + (scene.stillAt ?? scene.entry + (scene === labScene ? 65 : 165));
   still.camera = clamp(cameraFor(still, actor), scene.start, scene.end - still.width);
   paint(renderer, still, actor, 1, {
     projection: scene === projectionScene ? measureProjection() : null,
     gateOn: gate.on,
     workshopLight: .5,
+    stageProgress: 1,
+    curtainOpen: 1,
+    setLight: 1,
+    shapeProgress: 1,
+    still: true,
   });
 }
 
@@ -242,6 +277,7 @@ function setMode(preserveScene) {
   if (!playing) {
     for (const panel of projectPanels.values()) panel.hidden = false;
     delete workshopPanel.dataset.phase;
+    screeningBeat.textContent = 'Learning Shapes · The Empty Set';
     robot.setAtBench(false);
   }
   layout();
@@ -266,11 +302,25 @@ window.addEventListener('scroll', () => {
 
 for (const link of links) {
   link.addEventListener('click', event => {
-    if (!playing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    chapterMenu.open = false;
+    menuToggle.focus({ preventScroll: true });
     jumpTo(scenes.find(scene => link.hash === `#${scene.id}`));
   });
 }
+
+chapterMenu.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && chapterMenu.open) {
+    chapterMenu.open = false;
+    menuToggle.focus({ preventScroll: true });
+  }
+});
+
+document.addEventListener('pointerdown', event => {
+  if (chapterMenu.open && !chapterMenu.contains(event.target)) chapterMenu.open = false;
+});
 
 cue.addEventListener('click', event => {
   if (!playing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -280,8 +330,9 @@ cue.addEventListener('click', event => {
 
 window.addEventListener('resize', layout, { passive: true });
 window.addEventListener('hashchange', () => {
-  const scene = sceneFromHash();
-  if (scene && playing) jumpTo(scene);
+  const scene = location.hash ? sceneFromHash() : openingScene;
+  if (scene) jumpTo(scene);
 });
 stillMode.addEventListener('change', () => setMode(true));
+history.scrollRestoration = 'manual';
 setMode(false);
