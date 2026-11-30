@@ -72,10 +72,26 @@ function createProjectArtwork(ctx, { rect, polygon, line, ellipse, gradient, glo
     rect(x + 84, 384, 51, 3, '#ffd69c');
   }
 
-  function archive(width, { gateOn }) {
+  function archive(width, { gateOn, reelProgress }) {
     room(width, '#26212c', '#655056', '#aa785e', '#483b43');
     for (const x of [84, 575, 813, 1030]) cabinet(x, 352);
     workbench(297, gateOn);
+    const beam = gradient(488, 393, 567, 415, '#fbd48973', '#db9d5542', '#db9d5500');
+    polygon(beam, 488, 391, 566, 360, 566, 443, 488, 399);
+    rect(461, 387, 27, 14, '#4a343b');
+    rect(485, 390, 4, 8, '#ffcf96');
+    const pose = reelPose(reelProgress);
+    const y = 410 + pose.drop * 60;
+    ctx.save();
+    ctx.globalAlpha = pose.opacity;
+    ellipse(535, y, 16, 16, '#b78966');
+    ellipse(535, y, 13, 13, '#5d4647');
+    for (let i = 0; i < 5; i++) {
+      const angle = i * 2 * Math.PI / 5 + reelProgress * Math.PI * 4;
+      ellipse(535 + Math.cos(angle) * 7, y + Math.sin(angle) * 7, 2.8, 2.8, '#251e2c');
+    }
+    ellipse(535, y, 2, 2, '#f0bd85');
+    ctx.restore();
     const reflection = gradient(0, 647, 0, 685, '#b37f5844', '#674a6600');
     rect(0, 647, width, 38, reflection);
   }

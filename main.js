@@ -8,7 +8,8 @@ const scenes = [
   { id: 'workshop', length: 1220, painter: 'workshop', architecture: 'passage', entry: 260, still: 'workshop-still' },
   { id: 'robotics-lab', length: 1260, painter: 'lab', architecture: 'passage', entry: 385, still: 'lab-still' },
   { id: 'on-stage', length: 1490, painter: 'theater', architecture: 'passage', entry: 285, stillAt: 760, still: 'theater-still' },
-  { id: 'after-hours', length: 1840, painter: 'screening', entry: 335, stop: 1035, still: 'screening-still' },
+  { id: 'after-hours', length: 1500, painter: 'screening', architecture: 'passage', entry: 335, still: 'screening-still' },
+  { id: 'end-credits', length: 1740, painter: 'credits', entry: 335, stop: 645, still: 'credits-still' },
 ];
 
 let routeLength = 0;
@@ -34,10 +35,12 @@ const archiveScene = scenes.find(scene => scene.id === 'archive');
 const workshopScene = scenes.find(scene => scene.id === 'workshop');
 const labScene = scenes.find(scene => scene.id === 'robotics-lab');
 const theaterScene = scenes.find(scene => scene.id === 'on-stage');
+const screeningScene = scenes.find(scene => scene.id === 'after-hours');
 const finalScene = scenes.at(-1);
 const journey = document.querySelector('#journey');
 const stage = document.querySelector('#stage');
 const opening = document.querySelector('#marquee');
+const credits = document.querySelector('#end-credits');
 const interior = document.querySelector('#behind-the-screen');
 const projection = document.querySelector('#projection');
 const cue = document.querySelector('.scroll-cue');
@@ -47,7 +50,7 @@ const chapterCurrent = menuToggle.querySelector('.chapter-current');
 const links = [...document.querySelectorAll('.scenes a')];
 const screeningBeat = document.querySelector('.screening-beat');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const stillMode = matchMedia('(prefers-reduced-motion: reduce), (max-height: 355px)');
+const stillMode = matchMedia('(prefers-reduced-motion: reduce), (max-height: 400px)');
 const progressBar = document.querySelector('.route-line');
 const stops = scenes.map(() => {
   const stop = document.createElement('span');
@@ -55,7 +58,7 @@ const stops = scenes.map(() => {
   progressBar.append(stop);
   return stop;
 });
-const projectPanels = new Map(scenes.slice(2)
+const projectPanels = new Map(scenes.slice(2, -1)
   .map(scene => [scene, document.getElementById(scene.id)]));
 const captions = createCaptionSequence(new Map([[projectionScene, interior], ...projectPanels]));
 const workshopPanel = projectPanels.get(workshopScene);
@@ -64,6 +67,8 @@ const gate = createGate(projectPanels.get(archiveScene).querySelector('.gate'), 
   else drawStill(archiveScene);
 });
 const robot = createRobotDemo(projectPanels.get(labScene), motion);
+const clockEgg = createSceneEgg(document.querySelector('#foyer-clock'), motion, false, 'The clock ran backward.', scheduleFrame);
+const reelEgg = createSceneEgg(document.querySelector('#archive-reel'), motion, true, 'The reel returned to the light.', scheduleFrame);
 const renderers = new Map(scenes.map(({ still }) => {
   const canvas = document.getElementById(still);
   const context = canvas.getContext('2d', { alpha: false });
@@ -84,6 +89,11 @@ let pendingChapter;
 let moving = false;
 let frame = 0;
 let idleTimer;
+let seenCredits = false;
+try {
+  seenCredits = localStorage.getItem('premiere-credits-seen') === 'true';
+} catch { /* The portfolio shortcut also works when storage is unavailable. */ }
+opening.toggleAttribute('data-returning', seenCredits);
 
 function clamp(value, low, high) {
   return Math.min(Math.max(value, low), high);
@@ -154,6 +164,13 @@ function paint(renderer, view, actor, facing, state, walking = false) {
 }
 
 function selectScene(scene) {
+  if (scene === finalScene && !seenCredits) {
+    seenCredits = true;
+    opening.setAttribute('data-returning', '');
+    try {
+      localStorage.setItem('premiere-credits-seen', 'true');
+    } catch { /* Access to the credits does not depend on storage. */ }
+  }
   if (scene === activeScene) return;
   activeScene = scene;
   for (const link of links) {
@@ -182,7 +199,7 @@ function renderWalk() {
   const theaterOffset = actor - theaterScene.start;
   const stageProgress = clamp((theaterOffset - 435) / 435, 0, 1);
   const curtainOpen = clamp((theaterOffset - 315) / 165, 0, 1);
-  const screeningOffset = actor - finalScene.start;
+  const screeningOffset = actor - screeningScene.start;
   const setLight = clamp((screeningOffset - 630) / 162, 0, 1);
   stage.style.setProperty('--route-progress', progress);
   stage.style.setProperty('--title-opacity', titleOpacity);
@@ -190,6 +207,8 @@ function renderWalk() {
   if (progressBar.getAttribute('aria-valuenow') !== percent) progressBar.setAttribute('aria-valuenow', percent);
   stops.forEach((stop, index) => stop.toggleAttribute('data-passed', actor >= scenes[index].start));
   opening.toggleAttribute('data-hidden', titleOpacity < .15);
+  credits.toggleAttribute('data-active', scene === finalScene);
+  credits.inert = scene !== finalScene;
   captions.update(scene, jumped || direction > 0, reverse && !jumped);
   workshopPanel.dataset.phase = workshopLight < .5 ? 'explain' : 'practice';
   const beat = setLight < .5 ? 'Learning Shapes' : 'The Empty Set';
@@ -200,10 +219,13 @@ function renderWalk() {
   paint(world, view, actor, direction, {
     projection: scene === projectionScene ? screen : null,
     gateOn: gate.on,
+    clockProgress: clockEgg.progress,
+    reelProgress: reelEgg.progress,
     workshopLight,
     stageProgress,
     curtainOpen,
     setLight,
+    screeningLight: 1 - clamp((screeningOffset - 600) / 520, 0, 1),
     shapeProgress: clamp((screeningOffset - 220) / 315, 0, 1),
   }, moving);
 }
@@ -251,10 +273,13 @@ function drawStill(scene) {
   paint(renderer, still, actor, 1, {
     projection: scene === projectionScene ? measureProjection() : null,
     gateOn: gate.on,
+    clockProgress: 0,
+    reelProgress: 0,
     workshopLight: .5,
     stageProgress: 1,
     curtainOpen: 1,
     setLight: 1,
+    screeningLight: 1,
     shapeProgress: 1,
     still: true,
   });
@@ -286,6 +311,7 @@ function setMode(preserveScene) {
   clearTimeout(idleTimer);
   journey.classList.toggle('is-playing', playing);
   captions.reset(playing);
+  credits.inert = playing;
   if (!playing) {
     delete workshopPanel.dataset.phase;
     screeningBeat.textContent = 'Learning Shapes · The Empty Set';
@@ -337,6 +363,14 @@ cue.addEventListener('click', event => {
   if (!playing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
   window.scrollBy(0, Math.min(260, innerHeight * .34));
+});
+
+credits.querySelector('.replay-route').addEventListener('click', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  history.replaceState(null, '', location.pathname + location.search);
+  window.scrollTo(0, 0);
+  location.reload();
 });
 
 window.addEventListener('resize', layout, { passive: true });

@@ -241,7 +241,7 @@ function createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, g
     ctx.restore();
   }
 
-  function screening(view, scene, { setLight, shapeProgress, still }) {
+  function screening(view, scene, { setLight, shapeProgress, screeningLight, still }) {
     ctx.save();
     ctx.translate(scene.start - view.camera, 0);
     const width = scene.length;
@@ -253,12 +253,46 @@ function createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, g
     const compact = still && view.mobile;
     const x = compact ? view.camera - scene.start + 15 : 239;
     const screenWidth = compact ? view.width * .51 : 380;
+    ctx.save();
+    ctx.globalAlpha = screeningLight;
     glow(x + screenWidth * .48, 465, 192, '#aac9dc52');
+    glow(1075, 584, 270, '#9ba6d735');
     shapesScreen(x, screenWidth, shapeProgress);
-    projector(x - 128, { left: x, right: x + screenWidth, top: 407, bottom: 407 + 175 * screenWidth / 380 });
+    ctx.restore();
+    projector(x - 128, { left: x, right: x + screenWidth, top: 407, bottom: 407 + 175 * screenWidth / 380 }, screeningLight);
     emptySet(compact ? x + view.width * .73 : 927, setLight, compact ? .62 : 1);
+    glow(1380, 492, 170, '#ffd3943f');
+    rect(1332, 395, 99, 217, '#221a29');
+    rect(1342, 402, 79, 209, gradient(1342, 402, 1421, 611, '#6a4651', '#2d293a'));
+    rect(1405, 490, 4, 26, '#d59c73');
     ctx.restore();
   }
 
-  return { engineering, theater, screening };
+  function credits(view, scene) {
+    ctx.save();
+    ctx.translate(scene.start - view.camera, 0);
+    const { length } = scene;
+    rect(0, -900, length, 1515, gradient(0, 45, 0, 613, '#171626', '#35283b', '#775055'));
+    ellipse(810, 238, 23, 23, '#fae3b899');
+    polygon('#3c3042', 0, 510, 390, 509, 579, 454, 727, 479, 885, 465, 1012, 443, 1180, 496, 1393, 448, length, 505, length, 616, 0, 616);
+    rect(0, 534, length, 79, gradient(0, 534, 0, 613, '#59434e', '#342c40', '#29283a'));
+    for (let i = 0; i < 55; i++) {
+      const x = 8 + (i * 107) % (length - 45);
+      const y = 534 + (i * 47) % 64;
+      rect(x, y, 5 + i % 29, 1, '#d1a29451');
+    }
+    rect(0, 613, length, 800, gradient(0, 613, 0, 880, '#413240', '#241e2d'));
+    rect(0, 610, length, 3, '#aa786f');
+    for (const y of [645, 708, 786, 881]) line('#e1b49b29', 1, 0, y, length, y);
+    for (const x of [238, 1220]) {
+      glow(x, 437, 116, '#ffba7763');
+      ellipse(x, 643, 70, 12, '#c0916355');
+      line('#251e2c', 9, x, 609, x, 430);
+      rect(x - 14, 423, 28, 14, '#2e232e');
+      rect(x - 10, 434, 20, 4, '#f6bd7c');
+    }
+    ctx.restore();
+  }
+
+  return { engineering, theater, screening, credits };
 }

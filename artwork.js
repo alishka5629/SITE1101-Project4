@@ -411,9 +411,11 @@ function createArtwork(ctx) {
     rect(x - 2, 451, 4, 13, '#ba7556');
   }
 
-  function projector(x, beam) {
+  function projector(x, beam, lightLevel = 1) {
     const y = 473;
-    if (beam) {
+    if (beam && lightLevel > 0) {
+      ctx.save();
+      ctx.globalAlpha *= lightLevel;
       const lens = x + 39;
       let edge = [beam.left, beam.bottom, beam.right, beam.bottom];
       if (lens <= beam.left) edge = [beam.left, beam.top, beam.left, beam.bottom];
@@ -429,6 +431,7 @@ function createArtwork(ctx) {
         const ySpot = y + (ay + (by - ay) * spread - y) * t;
         ellipse(xSpot, ySpot, .55 + noise(i + 2700), .7, '#ffe7bc9c');
       }
+      ctx.restore();
     }
     polygon('#2b1a29', x - 40, 500, x + 33, 500, x + 24, 611, x + 37, 621, x - 43, 621, x - 29, 611);
     rect(x - 29, 507, 10, 104, '#784b49');
@@ -441,8 +444,12 @@ function createArtwork(ctx) {
     rect(x - 30, 465, 42, 24, '#594252');
     for (let i = 0; i < 5; i++) rect(x - 24, 470 + i * 3.5, 22, 1, '#211c2b');
     rect(x + 24, 466, 16, 15, '#64414a');
+    ellipse(x + 39, y + 1, 3.8, 7.2, '#665366');
+    ctx.save();
+    ctx.globalAlpha *= lightLevel;
     glow(x + 39, y, 27, '#ffe0a56e');
     ellipse(x + 39, y + 1, 3.8, 7.2, '#ffe8bc');
+    ctx.restore();
     for (const [dx, dy, radius] of [[-22, 437, 22], [16, 441, 17]]) {
       ellipse(x + dx, dy, radius + 2, radius + 2, '#201921');
       ellipse(x + dx, dy, radius, radius, '#b48d74');
@@ -455,7 +462,23 @@ function createArtwork(ctx) {
     }
   }
 
-  function interior(view, scene, { projection }) {
+  function foyerClock(x, y, progress) {
+    ellipse(x, y, 42, 42, '#2a1b2a');
+    ellipse(x, y, 38, 38, '#c1976c');
+    ellipse(x, y, 33, 33, '#312839');
+    for (let i = 0; i < 12; i++) {
+      const angle = i * Math.PI / 6;
+      line('#dbbb8e', i % 3 === 0 ? 2.5 : 1, x + Math.cos(angle) * 26, y + Math.sin(angle) * 26,
+        x + Math.cos(angle) * 30, y + Math.sin(angle) * 30);
+    }
+    const minutes = -Math.PI / 3 - progress * Math.PI * 4;
+    const hours = Math.PI * .7 - progress * Math.PI * 2;
+    line('#f3d5a2', 1.65, x, y, x + Math.cos(minutes) * 25, y + Math.sin(minutes) * 25);
+    line('#f3d5a2', 2.6, x, y, x + Math.cos(hours) * 17, y + Math.sin(hours) * 17);
+    ellipse(x, y, 2.5, 2.5, '#f3cc91');
+  }
+
+  function interior(view, scene, { projection, clockProgress }) {
     ctx.save();
     ctx.translate(scene.start - view.camera, 0);
     const width = scene.length;
@@ -465,6 +488,7 @@ function createArtwork(ctx) {
     zigzag(width);
     for (const x of [165, 388, 865, 1150]) sconce(x);
     for (const x of [94, 459, 823, 1055]) sconce(scene.engineeringOffset + x);
+    foyerClock(282, 392, clockProgress);
     const offset = view.camera - scene.start;
     const beam = projection && {
       left: offset + projection.left / view.scale,

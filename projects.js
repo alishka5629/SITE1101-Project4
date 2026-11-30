@@ -1,5 +1,45 @@
 'use strict';
 
+function reelPose(progress) {
+  if (progress < .22) return { opacity: 1 - progress / .22, drop: 0 };
+  if (progress < .45) return { opacity: 0, drop: -1 };
+  const fall = Math.min(1, (progress - .45) / .45);
+  return { opacity: 1, drop: fall * fall - 1 };
+}
+
+function createSceneEgg(button, motion, isReel, message, redraw) {
+  const notice = button.nextElementSibling;
+  let progress = 0;
+  let frame = 0;
+  let lightTimer;
+
+  button.addEventListener('click', () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(lightTimer);
+    button.setAttribute('data-egg-lit', '');
+    notice.textContent = '';
+    const start = performance.now();
+    function step(now) {
+      progress = motion.matches ? 1 : Math.min(1, Math.max(0, (now - start) / 1450));
+      button.style.setProperty('--egg-turn', `${-720 * progress}deg`);
+      if (isReel) {
+        const reel = reelPose(progress);
+        button.style.setProperty('--egg-fade', reel.opacity);
+        button.style.setProperty('--egg-drop', `${reel.drop * 12}px`);
+      }
+      redraw();
+      if (progress < 1) frame = requestAnimationFrame(step);
+      else {
+        notice.textContent = message;
+        lightTimer = setTimeout(() => button.removeAttribute('data-egg-lit'), 450);
+      }
+    }
+    frame = requestAnimationFrame(step);
+  });
+
+  return { get progress() { return progress; } };
+}
+
 function createGate(panel, onChange) {
   const inputs = [...panel.querySelectorAll('button')];
   const lamp = panel.querySelector('output');
