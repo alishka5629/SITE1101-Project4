@@ -18,12 +18,8 @@ a { color: inherit; }
 button { font: inherit; }
 :focus-visible { outline: 2px solid #ffcf98; outline-offset: 5px; }
 .shell { width: min(calc(100% - 2.5rem), 73rem); margin-inline: auto; }
-.site-top, .site-top-slot { position: sticky; top: 0; z-index: 3; flex: none; }
-.site-top-slot { pointer-events: none; }
-.site-top-slot > .site-top { position: relative; z-index: auto; pointer-events: auto; }
-.site-top { background: #1b141b; border-bottom: 1px solid var(--line); }
+.site-top { position: sticky; top: 0; z-index: 3; flex: none; background: #1b141b; border-bottom: 1px solid var(--line); }
 .top-row { min-height: 5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.site-top.is-compact .top-row { min-height: 3.5rem; }
 .brand { display: inline-flex; align-items: center; gap: .7rem; white-space: nowrap; font: 400 clamp(1rem, 2vw, 1.45rem)/1 var(--serif); text-decoration: none; }
 .brand-frame { width: 1.65rem; height: 1rem; flex: none; border: 1px solid var(--amber); background: linear-gradient(90deg, #a7625244 18%, var(--amber) 18% 23%, transparent 23% 77%, var(--amber) 77% 82%, #a7625244 82%); }
 .top-row nav { display: flex; gap: clamp(.7rem, 2.4vw, 2.2rem); }
@@ -96,8 +92,6 @@ h3 { font: 400 1.44rem/1.1 var(--serif); color: var(--amber); }
   :root { --portfolio-header-height: 6.5rem; }
   .top-row { flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; padding-block: .75rem; }
   .top-row nav { order: 3; width: 100%; gap: 1.4rem; }
-  .site-top.is-compact .top-row { min-height: 0; row-gap: 0; padding-block: .125rem; }
-  .site-top.is-compact :is(.top-row nav a, .play-link) { display: inline-flex; align-items: center; min-height: 2.5rem; padding-block: .35rem; }
   .play-link { font-size: .78rem; }
   .home, .about-intro, .project-grid, .gallery { grid-template-columns: 1fr; }
   .home h1 em { display: inline; }
@@ -106,6 +100,7 @@ h3 { font: 400 1.44rem/1.1 var(--serif); color: var(--amber); }
 }
 
 @media (max-width: 355px) {
+  :root { --portfolio-header-height: 7.5rem; }
   .brand { font-size: .9rem; gap: .35rem; }
   .brand-frame { width: 1rem; }
 }

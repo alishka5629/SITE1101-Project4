@@ -1,28 +1,13 @@
 'use strict';
 
 const header = document.querySelector('.site-top');
-const headerSlot = document.createElement('div');
-headerSlot.className = 'site-top-slot';
-header.before(headerSlot);
-headerSlot.append(header);
 
-function setHeaderSize(compact) {
-  header.classList.toggle('is-compact', compact);
+function updateHeaderOffset() {
   document.documentElement.style.setProperty('--portfolio-header-height', `${header.getBoundingClientRect().height}px`);
 }
 
-function measureHeader() {
-  header.classList.remove('is-compact');
-  // Keep the expanded header's space in the page so shrinking cannot shift the content.
-  headerSlot.style.minHeight = `${header.getBoundingClientRect().height}px`;
-  setHeaderSize(window.scrollY >= 24);
-}
-
-window.addEventListener('resize', measureHeader, { passive: true });
-window.addEventListener('scroll', () => {
-  const compact = window.scrollY >= 24;
-  if (compact !== header.classList.contains('is-compact')) setHeaderSize(compact);
-}, { passive: true });
+updateHeaderOffset();
+new ResizeObserver(updateHeaderOffset).observe(header, { box: 'border-box' });
 
 document.addEventListener('focusin', ({ target }) => {
   if (!header.contains(target) && target.matches(':focus-visible') &&
@@ -30,8 +15,6 @@ document.addEventListener('focusin', ({ target }) => {
     target.scrollIntoView({ block: 'start' });
   }
 });
-
-measureHeader();
 
 const player = document.querySelector('.video-frame');
 const poster = player?.querySelector('.video-poster');
