@@ -26,6 +26,6 @@ With reduced motion enabled or on a short viewport, the chapters appear as regul
 
 `main.js` owns the ordered route and translates native scroll position into character and camera positions. `artwork.js` draws the opening, the projection room, and the detective. `project-art.js` draws the project rooms, `projects.js` implements the OR gate and EV3 demo, and `narrative-art.js` draws the corridor displays, theater, and final screening. Scenes share one ground line so the character can keep walking as their edges meet.
 
-The game and portfolio use the same optimized portrait. Other media live in `assets/`, including the simulator preview from the [EV3 Line Lab repository](https://github.com/alishka5629/ev3-line-lab/blob/HEAD/docs/preview.jpg). The Hour of Code page currently uses the game’s Workshop illustration as its lead image until the classroom photo is available as a file.
+Media live in `assets/`, including the Hour of Code classroom photo and the simulator preview from the [EV3 Line Lab repository](https://github.com/alishka5629/ev3-line-lab/blob/HEAD/docs/preview.jpg).
 
 Movement reference: [`detectPageVerticalPosition()` and `moveLayers()`](https://github.com/huidge/Resume_Robby-Leonardi/blob/master/main.js#L134).

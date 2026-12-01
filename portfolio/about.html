@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#1b141b">
   <title>About · After the Premiere</title>
   <link rel="stylesheet" href="./portfolio.css">
+  <link rel="stylesheet" href="../assets/social-links.css">
   <script src="./portfolio.js" defer></script>
   <style>
     .about-intro { row-gap: 0; }
@@ -16,6 +17,20 @@
     .about-quote .quote-credit { display: block; margin-top: .35rem; color: var(--amber); font-size: .8125rem; line-height: 1.4; }
     .portrait-caption { margin: .75rem .2rem .3rem; overflow-wrap: break-word; }
     .text-block .filmmaking-heading { margin-top: 1.5rem; }
+    .favorites .film-list, .favorites .track-list { list-style: none; margin: .85rem 0 0; padding: 0; }
+    .film-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; max-width: 38rem; }
+    .film-card { display: grid; height: 100%; grid-template-rows: auto 1fr; border: 1px solid var(--line); background: #2d1d27; text-decoration: none; }
+    .film-card:hover { border-color: var(--amber); }
+    .film-card img { width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: contain; }
+    .film-card span { padding: .55rem .6rem; font: 400 1rem/1.3 var(--serif); overflow-wrap: anywhere; }
+    .favorites .special-mention { margin-top: .8rem; font-size: .9375rem; }
+    .favorites .social-link { margin-top: .6rem; }
+    .favorites .tracks-heading { margin-top: 1.5rem; }
+    .track-list { display: grid; gap: .7rem; }
+    .track-list li { display: flex; align-items: center; gap: .7rem; }
+    .track-list img { flex: none; width: 3rem; height: 3rem; object-fit: contain; }
+    .track-list strong { display: block; color: var(--ink); line-height: 1.25; }
+    .track-list span { display: block; margin-top: .15rem; color: var(--muted); font-size: .875rem; }
 
     @media (min-width: 701px) {
       .about-intro { grid-template-rows: max-content 1fr; }
@@ -26,6 +41,10 @@
     @media (max-width: 700px) {
       .about-intro { row-gap: 2.5rem; }
       .about-sections > .text-block:first-child { margin-top: 0; }
+    }
+
+    @media (max-width: 520px) {
+      .film-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -74,13 +93,50 @@
         <h2>What’s Next</h2>
         <p>What interests me most about machine learning is training a model myself. I’d like to see how its results change as it learns.</p>
       </section>
+      <section class="text-block favorites" aria-labelledby="favorites-title">
+        <h2 id="favorites-title">On My Screen &amp; In My Head</h2>
+        <h3>On My Screen</h3>
+        <ul class="film-list" role="list">
+          <li><a class="film-card" href="https://letterboxd.com/film/mulholland-drive/">
+            <img src="../assets/mulholland-drive-poster.jpg" alt="" width="500" height="750" loading="lazy">
+            <span>Mulholland Drive</span>
+          </a></li>
+          <li><a class="film-card" href="https://letterboxd.com/film/open-your-eyes/">
+            <img src="../assets/open-your-eyes-poster.jpg" alt="" width="500" height="750" loading="lazy">
+            <span>Open Your Eyes (Abre los ojos)</span>
+          </a></li>
+          <li><a class="film-card" href="https://letterboxd.com/film/2001-a-space-odyssey/">
+            <img src="../assets/2001-a-space-odyssey-poster.jpg" alt="" width="500" height="750" loading="lazy">
+            <span>2001: A Space Odyssey</span>
+          </a></li>
+        </ul>
+        <p class="special-mention">Special mention · Twin Peaks</p>
+        <a class="social-link" href="https://boxd.it/dHsXT"><img src="../assets/letterboxd.svg" alt="" width="20" height="20"> More on Letterboxd</a>
+        <h3 class="tracks-heading">In My Head</h3>
+        <ul class="track-list" role="list">
+          <li>
+            <img src="../assets/the-wall-cover.jpg" alt="" width="400" height="400" loading="lazy">
+            <div><strong>Comfortably Numb</strong><span>Pink Floyd</span></div>
+          </li>
+          <li>
+            <img src="../assets/heroes-cover.jpg" alt="" width="400" height="400" loading="lazy">
+            <div><strong>Heroes</strong><span>David Bowie</span></div>
+          </li>
+          <li>
+            <img src="../assets/innuendo-cover.jpg" alt="" width="400" height="400" loading="lazy">
+            <div><strong>Innuendo</strong><span>Queen</span></div>
+          </li>
+        </ul>
+      </section>
     </div>
   </main>
   <footer class="site-bottom"><div class="shell footer-row">
     <span>Ali Dzhafarov</span>
-    <a href="https://github.com/alishka5629/SITE1101-Project4" aria-label="View the portfolio repository on GitHub">
-      <svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.71-2.78.6-3.37-1.17-3.37-1.17-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.82.09-.65.35-1.08.64-1.33-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.99 1.03-2.69-.1-.26-.45-1.28.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 7c.85 0 1.69.11 2.49.33 1.91-1.3 2.75-1.03 2.75-1.03.55 1.37.2 2.39.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.58c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
-    </a>
+    <nav class="social-links" aria-label="Social links">
+      <a class="social-link" href="https://github.com/alishka5629/SITE1101-Project4"><img src="../assets/github.svg" alt="" width="20" height="20"> GitHub Repo</a>
+      <a class="social-link" href="https://boxd.it/dHsXT"><img src="../assets/letterboxd.svg" alt="" width="20" height="20"> Letterboxd</a>
+      <a class="social-link" href="https://www.instagram.com/witson____/"><img src="../assets/instagram.svg" alt="" width="20" height="20"> Instagram</a>
+    </nav>
   </div></footer>
 </body>
 </html>

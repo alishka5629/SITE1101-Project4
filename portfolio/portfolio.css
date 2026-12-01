@@ -32,8 +32,7 @@ button { font: inherit; }
 .play-link { color: var(--amber); }
 .play-link:hover, .top-row nav a:hover { color: #ffe2b9; }
 .site-bottom { margin-top: auto; border-top: 1px solid var(--line); background: #1b141bd9; }
-.footer-row { display: flex; min-height: 4.5rem; align-items: center; justify-content: space-between; color: var(--muted); }
-.footer-row a { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; color: var(--amber); border: 1px solid var(--line); }
+.footer-row { display: flex; flex-wrap: wrap; min-height: 4.5rem; align-items: center; justify-content: space-between; gap: .65rem 1rem; padding-block: .65rem; color: var(--muted); }
 
 .home { min-height: min(48rem, 77vh); padding-block: clamp(3rem, 8vw, 7rem); display: grid; grid-template-columns: 1.18fr .82fr; align-items: center; gap: clamp(2rem, 7vw, 6rem); }
 .pretitle, .kicker { color: var(--amber); font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
