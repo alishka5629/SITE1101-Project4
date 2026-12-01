@@ -2,17 +2,20 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .4rem .55rem;
+  min-width: 0;
+  gap: .25rem .45rem;
 }
 
 .social-link {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: .4rem;
+  gap: .5rem;
+  width: max-content;
+  height: auto;
   min-height: 2.75rem;
-  padding: .35rem .65rem;
-  border: 1px solid #efb78066;
-  background: #1b141b88;
+  padding: .35rem .5rem;
+  border: 1px solid transparent;
   color: #ffe5c9;
   font-size: .875rem;
   font-weight: 650;
@@ -29,5 +32,6 @@
   object-fit: contain;
 }
 
-.social-link:hover { border-color: #efb780; background: #efb78026; color: #fff0dc; }
-.social-link:focus-visible { outline: 2px solid #ffe1ad; outline-offset: 3px; }
+.social-link .letterboxd-icon { width: 1.75rem; }
+.social-link:hover { border-color: #efb78077; background: #efb78016; color: #fff0dc; }
+.social-link:focus-visible { outline: 2px solid #ffe1ad; outline-offset: 2px; }
