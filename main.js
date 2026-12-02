@@ -112,10 +112,13 @@ function sizeCanvas(renderer) {
   return { width: width / scale, height, density, scale, mobile, offsetY: height * .803 - art.ground * scale, camera: 0 };
 }
 
-function measureProjection() {
-  const left = projection.offsetLeft;
-  const top = projection.offsetTop;
-  return { left, top, right: left + projection.offsetWidth, bottom: top + projection.offsetHeight };
+function measureProjection({ canvas }, { density }) {
+  // Match the beam to the displayed canvas even if a scrollbar changes its width.
+  const scaleX = canvas.width / (canvas.clientWidth * density);
+  const scaleY = canvas.height / (canvas.clientHeight * density);
+  const left = projection.offsetLeft * scaleX;
+  const top = projection.offsetTop * scaleY;
+  return { left, top, right: left + projection.offsetWidth * scaleX, bottom: top + projection.offsetHeight * scaleY };
 }
 
 function openingCamera({ width, mobile }) {
@@ -241,11 +244,11 @@ function scheduleFrame() {
 function layout() {
   if (playing) {
     view = sizeCanvas(world);
-    screen = measureProjection();
     start = openingCamera(view) + view.width * .29;
     finish = finalScene.start + finalScene.stop;
     journey.style.height = `${stage.clientHeight + Math.round((finish - start) * 1.14)}px`;
     distance = document.scrollingElement.scrollHeight - document.scrollingElement.clientHeight;
+    screen = measureProjection(world, view);
     stops.forEach((stop, index) => {
       const fraction = clamp((scenes[index].start - start) / (finish - start), 0, 1);
       stop.style.setProperty('--stop', `${fraction * 100}%`);
@@ -271,7 +274,7 @@ function drawStill(scene) {
     : scene.start + (scene.stillAt ?? scene.entry + (scene === labScene ? 65 : 165));
   still.camera = clamp(cameraFor(still, actor), scene.start, scene.end - still.width);
   paint(renderer, still, actor, 1, {
-    projection: scene === projectionScene ? measureProjection() : null,
+    projection: scene === projectionScene ? measureProjection(renderer, still) : null,
     gateOn: gate.on,
     clockProgress: 0,
     reelProgress: 0,

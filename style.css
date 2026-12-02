@@ -521,3 +521,69 @@ h1 em { display: block; color: #ffca94; font-weight: inherit; }
   .projection { top: 18%; padding: .9rem 1.1rem; }
   .projection .intro-copy { font-size: 1.1rem; }
 }
+
+@media (min-width: 701px) and (min-height: 401px) {
+  #behind-the-screen { --projection-top: calc(22dvh + clamp(0px, (100vw - 700px) * .032, 1rem)); }
+  #projection {
+    --projection-extra: clamp(0px, (100vw - 700px) * .096, 3rem);
+    width: calc(min(45%, 33rem) + var(--projection-extra));
+    grid-template-columns: minmax(0, calc((100% - var(--projection-extra) - 1rem) / 3)) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 701px) and (min-height: 401px), (401px <= height <= 440px) {
+  #behind-the-screen {
+    display: grid;
+    /* Let the top gap shrink before the content reaches the route indicators. */
+    grid-template-rows: minmax(var(--projection-top-floor, 5.25rem), var(--projection-top)) auto;
+    align-content: start;
+    padding-bottom: max(3rem, calc(env(safe-area-inset-bottom) + 1.25rem));
+  }
+  #projection {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    justify-self: end;
+    margin-inline-end: var(--gutter);
+  }
+}
+
+@media (min-width: 701px) and (min-height: 521px) {
+  #projection {
+    --projection-block-padding: min(clamp(1.4rem, 3.4vw, 3rem), calc(.75rem + (100dvh - 520px) * .18));
+    padding-block: var(--projection-block-padding);
+  }
+}
+
+@media (min-width: 1380px) and (521px <= height <= 575px) {
+  /* Use the space under the portrait when the text needs the full available height. */
+  #projection .egg-action {
+    position: absolute;
+    inset: auto auto var(--projection-block-padding) clamp(1.4rem, 3.4vw, 3rem);
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 701px) and (401px <= height <= 620px), (401px <= height <= 440px) {
+  #behind-the-screen { padding-bottom: 2rem; }
+}
+
+@media (min-width: 701px) and (401px <= height <= 520px) {
+  #behind-the-screen { --projection-top: 21dvh; --projection-top-floor: 3.4rem; }
+  #projection {
+    --projection-extra: clamp(clamp(0px, (460px - 100dvh) * .55, 2rem), (100vw - 700px) * .096, 3rem);
+    padding-block: clamp(.5rem, .5rem + (100dvh - 400px) * .16, 1.2rem);
+  }
+}
+
+@media (max-width: 700px) and (401px <= height <= 440px) {
+  #behind-the-screen { --projection-top: 18dvh; --projection-top-floor: 4.125rem; }
+  #projection {
+    --projection-block-padding: clamp(.16rem, .16rem + (100dvh - 400px) * .38, .9rem);
+    width: min(calc(100% - 2 * var(--gutter)), 27rem);
+    justify-self: center;
+    margin-inline: 0;
+    padding-block: var(--projection-block-padding);
+    outline-offset: max(-7px, calc(-1 * var(--projection-block-padding)));
+  }
+}
