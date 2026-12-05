@@ -39,7 +39,7 @@
 #hour-of-code { --still-focus: 36% 54%; }
 #robotics { --still-focus: 60% 56%; }
 #ev3-line-lab { --still-focus: 48% 47%; }
-#cinema-monitor-az { --still-focus: 50% 38%; }
+#cinema-monitor-az { --still-focus: 50% 80%; }
 .lobby-still {
   position: relative;
   overflow: hidden;
@@ -56,19 +56,6 @@
   background: linear-gradient(158deg, #ffe0b822, transparent 34%);
 }
 .lobby-still img { width: 100%; height: 100%; object-fit: cover; object-position: var(--still-focus); }
-.presale-still {
-  display: grid;
-  height: 100%;
-  place-content: center;
-  gap: .4rem;
-  padding: .75rem;
-  color: var(--ink);
-  background: radial-gradient(ellipse at 50% 0%, #724740 0%, #352338 58%, #1d1721 100%);
-  text-align: center;
-}
-.presale-still span { color: var(--amber); font-size: .86rem; }
-.presale-still strong { font: 400 clamp(1.3rem, 2.6vw, 2rem)/1.1 var(--serif); }
-.presale-still small { color: var(--muted); font-size: .72rem; }
 .lobby-card-copy {
   display: flex;
   flex: 1;
@@ -186,9 +173,10 @@ body:has(.project-preview[open]) { overflow: hidden; }
 .telegram-preview:has(input[value="presale"]:checked) [data-telegram-view="menu"],
 .telegram-preview:has(input[value="menu"]:checked) [data-telegram-view="presale"] { display: none; }
 .telegram-preview figure { display: grid; gap: .55rem; }
-.telegram-preview img { width: auto; max-height: min(54dvh, 34rem); margin-inline: auto; object-fit: contain; }
+.telegram-preview img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--line); }
+.telegram-preview [data-telegram-view="presale"] img { object-position: 50% 89%; }
+.telegram-preview [data-telegram-view="menu"] img { object-position: 50% 91%; }
 .telegram-preview figcaption, .telegram-stills p { color: var(--muted); font-size: .95rem; line-height: 1.55; }
-.missing-screenshot { display: grid; min-height: 8rem; place-items: center; padding: .75rem; border: 1px solid var(--line); background: #201824; color: var(--muted); text-align: center; }
 
 .cinema-detail { width: min(calc(100% - 2.5rem), 73rem); }
 .cinema-workflow .lead { margin-top: 0; }
@@ -200,6 +188,7 @@ body:has(.project-preview[open]) { overflow: hidden; }
 .telegram-stills h2 { font-size: clamp(1.5rem, 3vw, 2.15rem); }
 .telegram-stills p { margin-top: .45rem; }
 .telegram-stills img { width: 100%; height: auto; border: 1px solid var(--line); }
+.telegram-stills .text-link { justify-self: start; margin: 0; }
 @media (min-width: 720px) {
   .preview-interior { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
   .cinema-workflow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: clamp(1.4rem, 4vw, 3.5rem); }
