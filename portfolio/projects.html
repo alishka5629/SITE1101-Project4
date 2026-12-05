@@ -7,7 +7,10 @@
   <title>Projects · After the Premiere</title>
   <link rel="stylesheet" href="./portfolio.css?v=3">
   <link rel="stylesheet" href="../assets/social-links.css?v=2">
+  <link rel="stylesheet" href="./project-lobby.css">
   <script src="./portfolio.js?v=2" defer></script>
+  <script src="../projects.js" defer></script>
+  <script src="./project-lobby.js" defer></script>
 </head>
 <body>
   <header class="site-top">
@@ -21,18 +24,144 @@
       <a class="play-link" href="../index.html">Play Interactive About</a>
     </div>
   </header>
-  <main class="shell editorial"><h1>Projects</h1>
-    <div class="project-grid">
-      <a class="project-tile" href="./hardware.html"><img src="../assets/or-gate-demonstration.webp" alt="Ali holding the wired breadboard during the OR gate demonstration" width="1440" height="810" loading="lazy">
-        <div class="tile-copy"><p class="kicker">Project 1</p><h2>How Does Hardware Work?</h2></div></a>
-      <a class="project-tile" href="./hour-of-code.html"><img src="../assets/hour-of-code-cover.jpg" alt="Ali Dzhafarov pointing to a classroom display with block code during Hour of Code" width="1440" height="805" loading="lazy">
-        <div class="tile-copy"><p class="kicker">Project 2</p><h2>Hour of Code</h2></div></a>
-      <a class="project-tile" href="./robotics.html"><img src="../assets/working-with-ev3.jpg" alt="Ali holding an EV3 robot beside a laptop" width="1440" height="810" loading="lazy">
-        <div class="tile-copy"><p class="kicker">Project 3</p><h2>LEGO EV3 Line-Following Robot</h2></div></a>
-      <a class="project-tile" href="./ev3-line-lab.html"><img src="../assets/ev3-line-lab.jpg" alt="EV3 Line Lab interface with a simulated track and a source editor" width="1440" height="810" loading="lazy">
-        <div class="tile-copy"><p class="kicker">Additional project</p><h2>EV3 Line Lab</h2></div></a>
+  <main class="shell lobby-main">
+    <header class="lobby-heading">
+      <h1>Projects</h1>
+    </header>
+    <div class="lobby-grid">
+      <article class="lobby-card" id="hardware">
+        <div class="lobby-still">
+          <img src="../assets/or-gate-demonstration.webp" alt="Ali holding the wired breadboard during the OR gate demonstration" width="1919" height="1076">
+        </div>
+        <div class="lobby-card-copy">
+          <h2>How Does Hardware Work?</h2>
+          <p class="lobby-contribution">I assembled the OR gate circuit and explained how it worked in our project video.</p>
+          <div class="lobby-actions">
+            <button class="button preview-trigger" type="button" data-preview-open aria-haspopup="dialog" aria-label="Quick Preview: How Does Hardware Work?" hidden>Quick Preview</button>
+            <a class="button lobby-link" href="./hardware.html" aria-label="View Project: How Does Hardware Work?">View Project <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </article>
+      <article class="lobby-card" id="hour-of-code">
+        <div class="lobby-still">
+          <img src="../assets/hour-of-code-cover.jpg" alt="Ali pointing to a classroom display with block code during Hour of Code" width="1440" height="805" loading="lazy">
+        </div>
+        <div class="lobby-card-copy">
+          <h2>Hour of Code</h2>
+          <p class="lobby-contribution">I led a Bug Arena session for 24 ninth-grade students and helped them build and test their programs.</p>
+          <div class="lobby-actions">
+            <button class="button preview-trigger" type="button" data-preview-open aria-haspopup="dialog" aria-label="Quick Preview: Hour of Code" hidden>Quick Preview</button>
+            <a class="button lobby-link" href="./hour-of-code.html" aria-label="View Project: Hour of Code">View Project <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </article>
+      <article class="lobby-card" id="robotics">
+        <div class="lobby-still">
+          <img src="../assets/working-with-ev3.jpg" alt="Ali holding the EV3 robot beside a laptop" width="1440" height="807" loading="lazy">
+        </div>
+        <div class="lobby-card-copy">
+          <h2>LEGO EV3 Line-Following Robot</h2>
+          <p class="lobby-contribution">I led the team and wrote the programs that made our LEGO EV3 robot follow a black line.</p>
+          <div class="lobby-actions">
+            <button class="button preview-trigger" type="button" data-preview-open aria-haspopup="dialog" aria-label="Quick Preview: LEGO EV3 Line-Following Robot" hidden>Quick Preview</button>
+            <a class="button lobby-link" href="./robotics.html" aria-label="View Project: LEGO EV3 Line-Following Robot">View Project <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </article>
+      <article class="lobby-card" id="ev3-line-lab">
+        <div class="lobby-still">
+          <img src="../assets/ev3-line-lab.jpg" alt="EV3 Line Lab with a simulated track and source editor" width="1440" height="810" loading="lazy">
+        </div>
+        <div class="lobby-card-copy">
+          <h2>EV3 Line Lab</h2>
+          <p class="lobby-contribution">I built a browser simulator to test how the robot responded to line-following code.</p>
+          <div class="lobby-actions">
+            <button class="button preview-trigger" type="button" data-preview-open aria-haspopup="dialog" aria-label="Quick Preview: EV3 Line Lab" hidden>Quick Preview</button>
+            <a class="button lobby-link" href="./ev3-line-lab.html" aria-label="View Project: EV3 Line Lab">View Project <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </article>
+      <article class="lobby-card" id="cinema-monitor-az">
+        <div class="lobby-still">
+          <div class="presale-still" aria-label="Dune: Part Three Park Cinema alert, screenshot pending">
+            <span>Park Cinema presale</span>
+            <strong>Dune: Part Three</strong>
+            <small>Screenshot pending</small>
+          </div>
+        </div>
+        <div class="lobby-card-copy">
+          <h2>Cinema Monitor AZ</h2>
+          <p class="lobby-contribution">I built a tool that monitors cinema websites and sends Telegram alerts when it detects new ticket presales.</p>
+          <div class="lobby-actions">
+            <button class="button preview-trigger" type="button" data-preview-open aria-haspopup="dialog" aria-label="Quick Preview: Cinema Monitor AZ" hidden>Quick Preview</button>
+            <a class="button lobby-link" href="./cinema-monitor-az.html" aria-label="View Project: Cinema Monitor AZ">View Project <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </article>
     </div>
   </main>
+
+  <dialog class="project-preview" aria-labelledby="preview-title">
+    <header class="preview-header">
+      <h2 id="preview-title" aria-live="polite"></h2>
+      <form method="dialog"><button class="button preview-close" autofocus>Close <span aria-hidden="true">×</span></button></form>
+    </header>
+    <div class="preview-interior">
+      <div class="preview-media"></div>
+      <div class="preview-copy">
+        <p class="preview-contribution"></p>
+        <a class="button primary preview-action">View Project</a>
+      </div>
+    </div>
+    <nav class="preview-navigation" aria-label="Project previews">
+      <button class="button" type="button" data-preview-step="-1"><span aria-hidden="true">←</span> Previous</button>
+      <span class="preview-position"></span>
+      <button class="button" type="button" data-preview-step="1">Next <span aria-hidden="true">→</span></button>
+    </nav>
+  </dialog>
+
+  <template id="preview-hardware">
+    <img class="preview-still" src="../assets/breadboard.jpg" alt="Hands point to connections on the assembled OR gate circuit" width="1440" height="808">
+    <div class="lobby-gate" role="group" aria-label="Try the OR gate">
+      <div class="gate-inputs">
+        <button class="button" type="button" aria-pressed="false"><strong>A</strong> <span>Off</span></button>
+        <button class="button" type="button" aria-pressed="false"><strong>B</strong> <span>Off</span></button>
+      </div>
+      <span class="gate-symbol" aria-hidden="true">OR</span>
+      <div class="gate-indicator">
+        <span class="gate-light" aria-hidden="true"></span>
+        <output aria-live="polite">Lamp off</output>
+      </div>
+    </div>
+  </template>
+  <template id="preview-hour-of-code">
+    <img class="preview-still" src="../assets/hour-of-code-classroom.webp" alt="Ali and students waving in the computer lab during Hour of Code" width="1440" height="804">
+  </template>
+  <template id="preview-robotics">
+    <img class="preview-still" src="../assets/ev3-on-track.jpg" alt="The physical EV3 robot on its black tape course" width="1440" height="804">
+  </template>
+  <template id="preview-ev3-line-lab">
+    <img class="preview-still" src="../assets/ev3-line-lab.jpg" alt="The browser simulator showing a line-following track beside the program editor" width="1440" height="810">
+  </template>
+  <template id="preview-cinema-monitor-az">
+    <div class="telegram-preview">
+      <fieldset class="telegram-options">
+        <legend>Telegram views</legend>
+        <div>
+          <label><input type="radio" name="telegram-view" value="presale" checked><span>Presale Alert</span></label>
+          <label><input type="radio" name="telegram-view" value="menu"><span>Bot Menu</span></label>
+        </div>
+      </fieldset>
+      <figure data-telegram-view="presale">
+        <div class="missing-screenshot">Presale Alert screenshot pending</div>
+        <figcaption>A Park Cinema notification for Dune: Part Three, with links to the film and trailer.</figcaption>
+      </figure>
+      <figure data-telegram-view="menu">
+        <div class="missing-screenshot">Bot Menu screenshot pending</div>
+        <figcaption>The bot menu offers Park Cinema, CineMastercard, search, and tracked films.</figcaption>
+      </figure>
+    </div>
+  </template>
   <footer class="site-bottom"><div class="shell footer-row">
     <span>Ali Dzhafarov</span>
     <nav class="social-links" aria-label="Social links">
