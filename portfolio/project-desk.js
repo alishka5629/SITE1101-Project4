@@ -16,7 +16,7 @@ let scrollFrame = 0;
 let scrollAnchor;
 let pendingProject;
 let exposure;
-let exposureNumber = 0;
+const deskCopySelector = '.desk-copy, .desk-simulator-caption';
 
 const previewLength = 5000;
 let previewPlaying = !deskMotion.matches;
@@ -109,185 +109,88 @@ function clampDeskValue(value, min, max) {
   return Math.max(min, Math.min(value, max));
 }
 
-function sampleWarmUpRun() {
-  const centerX = 320;
-  const centerY = 180;
-  const radiusX = 212;
-  const radiusY = 102;
-  const halfTape = 7;
-  const stepsPerSecond = 120;
-  let x = centerX;
-  let y = centerY + radiusY + halfTape;
-  let heading = 0;
-  const frames = [];
-
-  // Approximate the simulator's normalized reflectance and basic proportional edge follower.
-  for (let step = 0; step <= 5.5 * stepsPerSecond; step++) {
-    const sensorX = x + 20 * Math.cos(heading) - centerX;
-    const sensorY = y + 20 * Math.sin(heading) - centerY;
-    const oval = Math.hypot(sensorX / radiusX, sensorY / radiusY);
-    const gradient = Math.hypot(sensorX / radiusX ** 2, sensorY / radiusY ** 2) / oval;
-    const distance = Math.abs(oval - 1) / gradient;
-    const light = clampDeskValue(50 + ((distance - halfTape) / 6) * 50, 0, 100);
-    const error = light - 50;
-    const turn = clampDeskValue(.65 * error, -34, 34);
-    const speed = 18 * clampDeskValue(1 - Math.abs(error) / 45, 0, 1);
-    const left = speed - turn;
-    const right = speed + turn;
-
-    frames.push({ x, y, heading, light, left, right });
-    const distanceScale = 8 / stepsPerSecond;
-    x += Math.cos(heading) * speed * distanceScale;
-    y += Math.sin(heading) * speed * distanceScale;
-    heading += (left - right) * distanceScale / 36;
-  }
-  return frames;
-}
-
-function createDeskRun(panel) {
-  const button = panel.querySelector('[data-run-demo]');
-  const message = panel.querySelector('[data-demo-status]');
-  const robot = panel.querySelector('.demo-robot');
-  const trace = panel.querySelector('.demo-trace');
-  const light = panel.querySelector('[data-demo-value="light"]');
-  const leftWheel = panel.querySelector('[data-demo-value="left"]');
-  const rightWheel = panel.querySelector('[data-demo-value="right"]');
-  const poses = sampleWarmUpRun();
-  let frame = 0;
-
-  function draw(index, moving) {
-    const pose = poses[index];
-    const points = poses.slice(0, index + 1).filter((_, step) => step % 5 === 0 || step === index);
-    trace.setAttribute('d', points.map((point, step) => `${step ? 'L' : 'M'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' '));
-    robot.setAttribute('transform', `translate(${pose.x.toFixed(2)} ${pose.y.toFixed(2)}) rotate(${(pose.heading * 180 / Math.PI).toFixed(2)})`);
-    light.textContent = `${Math.round(pose.light)} / 100`;
-    leftWheel.textContent = `${moving ? Math.round(pose.left) : 0}%`;
-    rightWheel.textContent = `${moving ? Math.round(pose.right) : 0}%`;
-  }
-
-  function stop() {
-    if (!frame) return;
-    cancelAnimationFrame(frame);
-    frame = 0;
-    leftWheel.textContent = rightWheel.textContent = '0%';
-    message.textContent = 'Demo stopped';
-  }
-
-  function finish() {
-    frame = 0;
-    draw(poses.length - 1, false);
-    message.textContent = 'Demo complete';
-  }
-
-  button.addEventListener('click', () => {
-    cancelAnimationFrame(frame);
-    message.textContent = 'Following the tape';
-    if (deskMotion.matches) {
-      finish();
-      return;
-    }
-    draw(0, true);
-    const started = performance.now();
-    function advance(now) {
-      const index = Math.max(0, Math.floor((now - started) * .12));
-      if (index >= poses.length - 1 || deskMotion.matches) {
-        finish();
-        return;
-      }
-      draw(index, true);
-      frame = requestAnimationFrame(advance);
-    }
-    frame = requestAnimationFrame(advance);
-  });
-  draw(0, false);
-  return stop;
-}
-
-const labPanel = desk.querySelector('#desk-ev3-line-lab');
-const stopDeskRun = createDeskRun(labPanel);
-
-function revealDeskThumb(thumb) {
-  const rail = deskStrip.getBoundingClientRect();
-  const card = thumb.getBoundingClientRect();
-  if (card.left < rail.left + 4) deskStrip.scrollLeft += card.left - rail.left - 6;
-  else if (card.right > rail.right - 4) deskStrip.scrollLeft += card.right - rail.right + 6;
-}
-
 function deskShot(panel) {
-  return panel.querySelector('.desk-media > img:not([hidden]), .desk-media > svg, .desk-video:not([hidden]) .video-poster img');
+  return panel.querySelector('.desk-media > img:not([hidden]), .desk-video:not([hidden]) .video-poster img, .desk-simulator img, .desk-phone-screen img:not([hidden])');
+}
+
+function stopDeskExposure() {
+  cancelAnimationFrame(exposure.frame);
+  for (const copy of exposure.incoming) copy.style.removeProperty('opacity');
 }
 
 function clearDeskExposure() {
   if (!exposure) return;
-  exposure.animation.cancel();
+  stopDeskExposure();
   exposure.layer.remove();
   exposure = undefined;
 }
 
-function freezeDeskMedia(panel) {
-  const media = panel.querySelector('.desk-media');
-  const shot = deskShot(panel);
-  const frame = media.getBoundingClientRect();
-  const bounds = shot.getBoundingClientRect();
-  const css = getComputedStyle(shot);
+function freezeDeskPanel(panel) {
   const layer = document.createElement('div');
-  const still = shot.cloneNode(true);
   layer.className = 'desk-exposure';
   layer.setAttribute('aria-hidden', 'true');
-  layer.style.background = getComputedStyle(media).background;
+  layer.inert = true;
 
-  if (still instanceof SVGElement) {
-    // Each held SVG has its own paint definitions while the live track stays mounted.
-    const prefix = `exposure-${++exposureNumber}-`;
-    for (const definition of still.querySelectorAll('[id]')) {
-      const old = definition.id;
-      definition.id = prefix + old;
-      for (const node of still.querySelectorAll(`[fill="url(#${old})"]`)) node.setAttribute('fill', `url(#${definition.id})`);
-    }
-  }
-
-  Object.assign(still.style, {
-    inset: bounds.width ? `${bounds.top - frame.top}px auto auto ${bounds.left - frame.left}px` : '0',
-    width: bounds.width ? `${bounds.width}px` : '100%',
-    height: bounds.height ? `${bounds.height}px` : '100%',
-    objectFit: css.objectFit,
-    objectPosition: css.objectPosition,
-    transform: 'none',
-  });
+  const still = panel.cloneNode(true);
+  still.removeAttribute('id');
+  for (const node of still.querySelectorAll('[id]')) node.removeAttribute('id');
+  stopDeskVideos(still);
   layer.append(still);
 
   if (exposure) {
-    // Hold the blend currently on screen rather than restarting an intermediate cut.
+    // Keep the current blend as the starting point for the next dissolve.
     const residue = exposure.layer;
-    const opacity = Number(getComputedStyle(residue).opacity);
-    exposure.animation.cancel();
+    stopDeskExposure();
     exposure = undefined;
-    if (opacity > .015) {
-      residue.style.opacity = opacity;
+    if (Number(residue.style.opacity) > .015) {
       layer.append(residue);
       const held = layer.querySelectorAll('.desk-exposure');
-      if (held.length > deskThumbs.length) held[held.length - 1].remove();
+      if (held.length > 7) held[held.length - 1].remove();
     } else residue.remove();
   }
 
   return layer;
 }
 
-function dissolveDeskMedia(panel, layer) {
-  panel.querySelector('.desk-media').append(layer);
-  const animation = layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: 'ease-in-out', fill: 'forwards' });
-  exposure = { layer, animation };
-  animation.onfinish = () => {
-    if (exposure?.layer === layer) clearDeskExposure();
-  };
+function paintDeskDissolve(transition, elapsed) {
+  const progress = clampDeskValue(elapsed / 500, 0, 1);
+  transition.layer.style.opacity = 1 - progress ** 2 * (3 - 2 * progress);
+
+  const fadeOut = 1 - Math.min(1, elapsed / 225) ** 2;
+  const fadeIn = 1 - (1 - clampDeskValue((elapsed - 230) / 245, 0, 1)) ** 2;
+  for (const { node, opacity } of transition.outgoing) node.style.opacity = opacity * fadeOut;
+  for (const node of transition.incoming) node.style.opacity = fadeIn;
+}
+
+function dissolveDeskPanel(panel, layer) {
+  deskScreen.append(layer);
+  const outgoing = [...layer.querySelectorAll(deskCopySelector)].map(node => ({
+    node, opacity: Number(node.style.opacity || 1),
+  }));
+  const incoming = [...panel.querySelectorAll(deskCopySelector)];
+  const transition = { layer, outgoing, incoming, frame: 0 };
+  const started = performance.now();
+
+  function advance(now) {
+    const elapsed = Math.max(0, now - started);
+    if (elapsed >= 500) {
+      clearDeskExposure();
+      return;
+    }
+    paintDeskDissolve(transition, elapsed);
+    transition.frame = requestAnimationFrame(advance);
+  }
+
+  exposure = transition;
+  paintDeskDissolve(transition, 0);
+  transition.frame = requestAnimationFrame(advance);
 }
 
 function displayDeskProject(index, automatic) {
   const previous = deskPanels[activeProject];
   const moveFocus = !automatic && previous?.contains(document.activeElement);
-  const layer = previous && !deskMotion.matches ? freezeDeskMedia(previous) : undefined;
+  const layer = previous && !deskMotion.matches ? freezeDeskPanel(previous) : undefined;
   if (previous) stopDeskVideos(previous);
-  if (previous === labPanel) stopDeskRun();
 
   activeProject = index;
   if (automatic) scrollAnchor = { y: window.scrollY, slot: index + .5 };
@@ -299,15 +202,13 @@ function displayDeskProject(index, automatic) {
     thumb.tabIndex = active ? 0 : -1;
     panel.hidden = !active;
     panel.inert = !active;
-    panel.classList.toggle('is-cut', active);
   }
 
-  if (layer) dissolveDeskMedia(deskPanels[index], layer);
+  if (layer) dissolveDeskPanel(deskPanels[index], layer);
   previewElapsed = 0;
   paintDeskProgress();
   const thumb = deskThumbs[index];
   if (moveFocus) thumb.focus({ preventScroll: true });
-  if (!automatic) revealDeskThumb(thumb);
 }
 
 function selectDeskProject(index, automatic = false) {
@@ -366,14 +267,10 @@ function revealDeskScreen() {
   }
 }
 
-function jumpToDeskProject(index, fromPointer) {
+function jumpToDeskProject(index) {
   setDeskPreview(false);
-  scrollAnchor = undefined;
+  scrollAnchor = { y: window.scrollY, slot: index + .5 };
   selectDeskProject(index);
-  if (desk.hasAttribute('data-scroll')) {
-    const { start, length } = deskScrollRange();
-    window.scrollTo(0, start + length * (index + .5) / deskThumbs.length);
-  } else if (fromPointer) revealDeskScreen();
 }
 
 deskStrip.setAttribute('role', 'tablist');
@@ -388,7 +285,7 @@ for (const [index, thumb] of deskThumbs.entries()) {
   thumb.addEventListener('click', event => {
     if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
-    jumpToDeskProject(index, event.detail > 0);
+    jumpToDeskProject(index);
   });
 
   thumb.addEventListener('keydown', event => {
@@ -402,7 +299,7 @@ for (const [index, thumb] of deskThumbs.entries()) {
       default: return;
     }
     event.preventDefault();
-    jumpToDeskProject(next, false);
+    jumpToDeskProject(next);
     deskThumbs[next].focus({ preventScroll: true });
   });
 }

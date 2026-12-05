@@ -7,10 +7,10 @@
   <title>Projects · After the Premiere</title>
   <link rel="stylesheet" href="./portfolio.css?v=3">
   <link rel="stylesheet" href="../assets/social-links.css?v=2">
-  <link rel="stylesheet" href="./project-desk.css?v=2">
+  <link rel="stylesheet" href="./project-desk.css?v=3">
   <script src="./portfolio.js?v=2" defer></script>
   <script src="../projects.js" defer></script>
-  <script src="./project-desk.js?v=2" defer></script>
+  <script src="./project-desk.js?v=3" defer></script>
 </head>
 <body>
   <header class="site-top">
@@ -46,7 +46,7 @@
               <span>LEGO Robotics</span>
             </a>
             <a class="desk-thumb" id="thumb-ev3-line-lab" data-panel="desk-ev3-line-lab" href="./ev3-line-lab.html">
-              <span class="desk-thumb-image"><img src="../assets/ev3-line-lab.jpg" alt="" width="1440" height="810"></span>
+              <span class="desk-thumb-image"><img src="../assets/ev3-line-lab-bonus.webp" alt="" width="1919" height="1043"></span>
               <span>EV3 Line Lab</span>
             </a>
             <a class="desk-thumb" id="thumb-cinema-monitor-az" data-panel="desk-cinema-monitor-az" href="./cinema-monitor-az.html">
@@ -58,7 +58,7 @@
         </div>
 
         <div class="desk-screen" hidden>
-          <section class="desk-panel" id="desk-hardware" aria-labelledby="title-hardware">
+          <section class="desk-panel desk-hardware" id="desk-hardware" aria-labelledby="title-hardware">
             <div class="desk-media">
               <img src="../assets/breadboard.jpg" alt="Hands working on the assembled OR gate" width="1440" height="808">
             </div>
@@ -80,7 +80,7 @@
             </div>
           </section>
 
-          <section class="desk-panel" id="desk-hour-of-code" aria-labelledby="title-hour-of-code" hidden>
+          <section class="desk-panel desk-hour-of-code" id="desk-hour-of-code" aria-labelledby="title-hour-of-code" hidden>
             <div class="desk-media">
               <img data-desk-media="classroom" src="../assets/hour-of-code-classroom.webp" alt="Ali and students waving in the computer lab during Hour of Code" width="1440" height="804" loading="lazy">
               <img data-desk-media="group" src="../assets/hour-of-code-group.webp" alt="Classroom group selfie with students holding up certificates" width="1440" height="1080" loading="lazy" hidden>
@@ -125,70 +125,40 @@
             </div>
           </section>
 
-          <section class="desk-panel" id="desk-ev3-line-lab" aria-labelledby="title-ev3-line-lab" hidden>
-            <div class="desk-media">
-              <svg class="desk-track" viewBox="0 0 640 360" role="img" aria-labelledby="desk-track-title">
-                <title id="desk-track-title">Top-down view of a robot following the outside edge of a black oval</title>
-                <defs>
-                  <pattern id="track-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                    <path d="M0 24V0H24" fill="none" stroke="#795d49" stroke-opacity=".25"/>
-                  </pattern>
-                  <linearGradient id="track-paper" x2="0" y2="1">
-                    <stop stop-color="#e9d5b6"/>
-                    <stop offset="1" stop-color="#c9a784"/>
-                  </linearGradient>
-                </defs>
-                <rect width="640" height="360" fill="url(#track-paper)"/>
-                <rect width="640" height="360" fill="url(#track-grid)"/>
-                <ellipse cx="320" cy="180" rx="212" ry="102" fill="none" stroke="#211b20" stroke-width="14"/>
-                <path class="demo-trace" d="M320 289" fill="none" stroke="#d17f46" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                <g class="demo-robot" transform="translate(320 289)">
-                  <rect x="-17" y="-18" width="18" height="7" rx="2" fill="#211b20"/>
-                  <rect x="-17" y="11" width="18" height="7" rx="2" fill="#211b20"/>
-                  <rect x="-20" y="-12" width="35" height="24" rx="4" fill="#eadac6" stroke="#33232e" stroke-width="2"/>
-                  <rect x="-11" y="-7" width="12" height="14" rx="2" fill="#63706a"/>
-                  <circle cx="5" cy="0" r="3" fill="#a84d54"/>
-                  <path d="M15 0H20" stroke="#33232e" stroke-width="4"/>
-                  <circle class="demo-sensor" cx="20" cy="0" r="3.5" fill="#e9a95e" stroke="#472b36"/>
-                </g>
-              </svg>
-            </div>
+          <section class="desk-panel desk-lab" id="desk-ev3-line-lab" aria-labelledby="title-ev3-line-lab" hidden>
             <div class="desk-copy">
-              <h2 id="title-ev3-line-lab">EV3 Line Lab</h2>
+              <h2 id="title-ev3-line-lab"><a class="desk-project-link" href="./ev3-line-lab.html">EV3 Line Lab</a></h2>
               <p>I built a browser simulator to test how the robot responded to line-following code.</p>
-              <div class="desk-demo">
-                <p class="desk-note">In this simplified warm-up, a light sensor reads the tape’s edge and the controller adjusts the speed of each wheel.</p>
-                <dl class="desk-telemetry">
-                  <div><dt>Light</dt><dd data-demo-value="light">50 / 100</dd></div>
-                  <div><dt>Left wheel</dt><dd data-demo-value="left">0%</dd></div>
-                  <div><dt>Right wheel</dt><dd data-demo-value="right">0%</dd></div>
-                </dl>
-                <div class="desk-run">
-                  <button class="button" type="button" data-run-demo>Run Demo</button>
-                  <p class="desk-note" role="status" data-demo-status>Ready</p>
-                </div>
-              </div>
-              <div class="desk-actions">
-                <a class="button primary desk-project-link" href="./ev3-line-lab.html">View Project</a>
-                <a class="text-link" href="https://alishka5629.github.io/ev3-line-lab/">Open Full Simulator</a>
-              </div>
+            </div>
+            <div class="desk-media desk-lab-media">
+              <a class="desk-simulator" href="https://alishka5629.github.io/ev3-line-lab/">
+                <img src="../assets/ev3-line-lab-bonus.webp" alt="The Lab Bonus track, EV3 robot, and code editor in EV3 Line Lab" width="1919" height="1043">
+                <span class="desk-simulator-caption">Open Simulator</span>
+              </a>
             </div>
           </section>
 
           <section class="desk-panel" id="desk-cinema-monitor-az" aria-labelledby="title-cinema-monitor-az" hidden>
             <div class="desk-media desk-telegram">
-              <img data-desk-media="presale" src="../assets/cinema-monitor-presale.jpg" alt="Park Cinema Telegram presale alert for Dune: Part Three" width="1080" height="2340" loading="lazy">
-              <img data-desk-media="menu" src="../assets/cinema-monitor-menu.jpg" alt="Cinema Monitor AZ v7 bot menu with Park Cinema, CineMastercard, search, and tracked films" width="1080" height="2340" loading="lazy" hidden>
+              <div class="desk-phone">
+                <div class="desk-phone-screen">
+                  <img data-desk-media="presale" src="../assets/cinema-monitor-presale.jpg" alt="Park Cinema Telegram presale alert for Dune: Part Three" width="1080" height="2340" loading="lazy">
+                  <img data-desk-media="menu" src="../assets/cinema-monitor-menu.jpg" alt="Cinema Monitor AZ v7 bot menu with Park Cinema, CineMastercard, search, and tracked films" width="1080" height="2340" loading="lazy" hidden>
+                </div>
+              </div>
             </div>
             <div class="desk-copy">
               <h2 id="title-cinema-monitor-az">Cinema Monitor AZ</h2>
               <p>I built a tool that monitors cinema websites and sends Telegram alerts when it detects new ticket presales.</p>
+              <p class="desk-note desk-deployment">Deployed on Cloudflare Workers</p>
               <div class="desk-options" role="group" aria-label="Telegram views">
                 <button class="button" type="button" data-desk-choice="presale" aria-pressed="true">Presale Alert</button>
                 <button class="button" type="button" data-desk-choice="menu" aria-pressed="false">Bot Menu</button>
               </div>
-              <p class="desk-note" data-desk-caption="presale">A Park Cinema alert for Dune: Part Three, with links to the film and trailer.</p>
-              <p class="desk-note" data-desk-caption="menu" hidden>The Telegram bot menu lists Park Cinema, CineMastercard, search, and tracked films.</p>
+              <div class="desk-telegram-captions">
+                <p class="desk-note" data-desk-caption="presale">A Park Cinema alert for Dune: Part Three, with links to the film and trailer.</p>
+                <p class="desk-note" data-desk-caption="menu" hidden>The Telegram bot menu lists Park Cinema, CineMastercard, search, and tracked films.</p>
+              </div>
               <a class="button primary desk-project-link" href="./cinema-monitor-az.html">View Project</a>
             </div>
           </section>
