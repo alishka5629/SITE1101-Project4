@@ -30,6 +30,9 @@
 }
 .desk-screen {
   grid-area: screen;
+  display: grid;
+  grid-template-areas: "projection";
+  overflow-anchor: none;
   padding: clamp(.38rem, .8vw, .66rem);
   border: 1px solid #a97762;
   background:
@@ -37,8 +40,16 @@
     linear-gradient(145deg, #442735, #241824 73%);
   box-shadow: 0 1.1rem 2.65rem #150f17a0, 0 0 1.65rem #df9a662c, inset 0 1px #f9c69558;
 }
-.desk-panel { display: grid; min-width: 0; background: #231922; border: 1px solid #89625272; }
+.desk-panel {
+  grid-area: projection;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  background: #231922;
+  border: 1px solid #89625272;
+}
 .desk-screen [hidden], .desk-screen[hidden] { display: none; }
+.desk-screen .desk-panel[hidden] { display: grid; visibility: hidden; }
 .desk-media {
   position: relative;
   display: grid;
@@ -67,6 +78,21 @@
 .desk-video .video-poster:focus-visible { outline-offset: -5px; }
 .desk-video .play-medallion { width: clamp(3rem, 7vw, 4.9rem); }
 .desk-track { display: block; background: #d7b995; }
+.desk-exposure {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+}
+.desk-exposure > :is(img, svg) { position: absolute; max-width: none; }
+.desk-exposure::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(125deg, #ffd19b10, transparent 50%, #4728401a);
+}
 .desk-telegram {
   background: radial-gradient(ellipse at center, #493146, #1a1420 75%);
 }
@@ -146,8 +172,24 @@
 .desk-telemetry dt { color: var(--amber); }
 .desk-telemetry dd { margin: .1rem 0 0; }
 
-.desk-strip {
+.desk-reel {
   grid-area: strip;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .55rem;
+}
+.desk-playback {
+  min-width: 7.75rem;
+  padding-inline: .65rem;
+  border-color: #b27b5b80;
+  background: #392639;
+  color: var(--ink);
+  font-size: .82rem;
+  white-space: nowrap;
+}
+.desk-playback[hidden] { display: none; }
+.desk-strip {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: .48rem;
@@ -158,6 +200,7 @@
 }
 .desk-thumb {
   --thumb-focus: center;
+  position: relative;
   display: grid;
   grid-template-rows: auto 1fr;
   gap: .33rem;
@@ -180,7 +223,19 @@
   border-color: var(--amber);
   color: #fff4e3;
   background: #583446;
-  box-shadow: inset 0 -2px #efb780;
+}
+.desk-thumb[aria-selected="true"]::before,
+.desk-thumb[aria-selected="true"]::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  content: '';
+}
+.desk-thumb[aria-selected="true"]::before { background: #efb78038; }
+.desk-thumb[aria-selected="true"]::after {
+  background: var(--amber);
+  transform: scaleX(var(--desk-progress, 0));
+  transform-origin: left;
 }
 .desk-thumb:focus-visible { outline-offset: 2px; }
 .desk-thumb-image { display: block; aspect-ratio: 16 / 8.5; overflow: hidden; background: #16121b; }
@@ -190,7 +245,7 @@
 #thumb-cinema-monitor-az { --thumb-focus: 50% 80%; }
 
 @media (min-width: 720px) {
-  .desk-panel { grid-template-columns: minmax(0, 1.6fr) minmax(16.5rem, 1fr); }
+  .desk-panel { grid-template-columns: minmax(0, 1.6fr) minmax(16.5rem, 1fr); grid-template-rows: minmax(0, 1fr); }
   .desk-media { align-self: stretch; aspect-ratio: auto; min-height: clamp(20rem, 40vw, 27.5rem); }
   .desk-thumb-image { width: 100%; height: clamp(3.9rem, 7vw, 5rem); aspect-ratio: auto; }
 }
@@ -200,11 +255,15 @@
   .desk-copy p { font-size: .95rem; }
 }
 @media (max-width: 659px) {
-  .desk-strip { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(6.35rem, 32%); overflow-x: auto; scrollbar-width: thin; }
-  .desk-thumb > span:last-child { min-height: 2rem; font-size: .75rem; }
-  .desk-telegram { aspect-ratio: 4 / 3; }
+  .desk-reel { grid-template-columns: minmax(0, 1fr); }
+  .desk-playback { justify-self: end; }
+  .desk-strip { gap: .28rem; padding: .35rem; }
+  .desk-thumb { padding: .15rem; min-width: 0; }
+  .desk-thumb > span:last-child { min-height: 2.15rem; padding-inline: 0; font-size: .68rem; overflow-wrap: anywhere; }
+  .desk-media { aspect-ratio: 16 / 10; }
+  .desk-copy { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .desk-panel.is-cut { animation: desk-cut 145ms ease-out; }
-  @keyframes desk-cut { from { opacity: .76; } to { opacity: 1; } }
+  .desk-panel.is-cut .desk-copy > :is(h2, p:first-of-type) { animation: desk-caption-fade 180ms ease-out; }
+  @keyframes desk-caption-fade { from { opacity: .72; } to { opacity: 1; } }
 }

@@ -7,10 +7,10 @@
   <title>Projects · After the Premiere</title>
   <link rel="stylesheet" href="./portfolio.css?v=3">
   <link rel="stylesheet" href="../assets/social-links.css?v=2">
-  <link rel="stylesheet" href="./project-desk.css">
+  <link rel="stylesheet" href="./project-desk.css?v=2">
   <script src="./portfolio.js?v=2" defer></script>
   <script src="../projects.js" defer></script>
-  <script src="./project-desk.js" defer></script>
+  <script src="./project-desk.js?v=2" defer></script>
 </head>
 <body>
   <header class="site-top">
@@ -31,28 +31,31 @@
     </header>
     <section class="project-desk" aria-label="Project editing desk">
       <div class="desk-stage">
-        <nav class="desk-strip" aria-label="Choose a project">
-          <a class="desk-thumb" id="thumb-hardware" data-panel="desk-hardware" href="./hardware.html">
-            <span class="desk-thumb-image"><img src="../assets/or-gate-demonstration.webp" alt="" width="1919" height="1076"></span>
-            <span>Hardware</span>
-          </a>
-          <a class="desk-thumb" id="thumb-hour-of-code" data-panel="desk-hour-of-code" href="./hour-of-code.html">
-            <span class="desk-thumb-image"><img src="../assets/hour-of-code-cover.jpg" alt="" width="1440" height="805"></span>
-            <span>Hour of Code</span>
-          </a>
-          <a class="desk-thumb" id="thumb-robotics" data-panel="desk-robotics" href="./robotics.html">
-            <span class="desk-thumb-image"><img src="../assets/working-with-ev3.jpg" alt="" width="1440" height="807"></span>
-            <span>LEGO Robotics</span>
-          </a>
-          <a class="desk-thumb" id="thumb-ev3-line-lab" data-panel="desk-ev3-line-lab" href="./ev3-line-lab.html">
-            <span class="desk-thumb-image"><img src="../assets/ev3-line-lab.jpg" alt="" width="1440" height="810"></span>
-            <span>EV3 Line Lab</span>
-          </a>
-          <a class="desk-thumb" id="thumb-cinema-monitor-az" data-panel="desk-cinema-monitor-az" href="./cinema-monitor-az.html">
-            <span class="desk-thumb-image"><img src="../assets/cinema-monitor-presale.jpg" alt="" width="1080" height="2340"></span>
-            <span>Cinema Monitor AZ</span>
-          </a>
-        </nav>
+        <div class="desk-reel">
+          <nav class="desk-strip" aria-label="Choose a project">
+            <a class="desk-thumb" id="thumb-hardware" data-panel="desk-hardware" href="./hardware.html">
+              <span class="desk-thumb-image"><img src="../assets/or-gate-demonstration.webp" alt="" width="1919" height="1076"></span>
+              <span>Hardware</span>
+            </a>
+            <a class="desk-thumb" id="thumb-hour-of-code" data-panel="desk-hour-of-code" href="./hour-of-code.html">
+              <span class="desk-thumb-image"><img src="../assets/hour-of-code-cover.jpg" alt="" width="1440" height="805"></span>
+              <span>Hour of Code</span>
+            </a>
+            <a class="desk-thumb" id="thumb-robotics" data-panel="desk-robotics" href="./robotics.html">
+              <span class="desk-thumb-image"><img src="../assets/working-with-ev3.jpg" alt="" width="1440" height="807"></span>
+              <span>LEGO Robotics</span>
+            </a>
+            <a class="desk-thumb" id="thumb-ev3-line-lab" data-panel="desk-ev3-line-lab" href="./ev3-line-lab.html">
+              <span class="desk-thumb-image"><img src="../assets/ev3-line-lab.jpg" alt="" width="1440" height="810"></span>
+              <span>EV3 Line Lab</span>
+            </a>
+            <a class="desk-thumb" id="thumb-cinema-monitor-az" data-panel="desk-cinema-monitor-az" href="./cinema-monitor-az.html">
+              <span class="desk-thumb-image"><img src="../assets/cinema-monitor-presale.jpg" alt="" width="1080" height="2340"></span>
+              <span>Cinema Monitor AZ</span>
+            </a>
+          </nav>
+          <button class="button desk-playback" type="button" hidden>Pause Preview</button>
+        </div>
 
         <div class="desk-screen" hidden>
           <section class="desk-panel" id="desk-hardware" aria-labelledby="title-hardware">
