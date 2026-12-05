@@ -16,7 +16,6 @@ let scrollFrame = 0;
 let scrollAnchor;
 let pendingProject;
 let exposure;
-const deskCopySelector = '.desk-copy, .desk-simulator-caption';
 
 const previewLength = 5000;
 let previewPlaying = !deskMotion.matches;
@@ -110,7 +109,7 @@ function clampDeskValue(value, min, max) {
 }
 
 function deskShot(panel) {
-  return panel.querySelector('.desk-media > img:not([hidden]), .desk-video:not([hidden]) .video-poster img, .desk-simulator img, .desk-phone-screen img:not([hidden])');
+  return panel.querySelector('.desk-media > img:not([hidden]), .desk-video:not([hidden]) .video-poster img, .desk-phone-screen img:not([hidden])');
 }
 
 function stopDeskExposure() {
@@ -164,10 +163,10 @@ function paintDeskDissolve(transition, elapsed) {
 
 function dissolveDeskPanel(panel, layer) {
   deskScreen.append(layer);
-  const outgoing = [...layer.querySelectorAll(deskCopySelector)].map(node => ({
+  const outgoing = [...layer.querySelectorAll('.desk-copy')].map(node => ({
     node, opacity: Number(node.style.opacity || 1),
   }));
-  const incoming = [...panel.querySelectorAll(deskCopySelector)];
+  const incoming = [...panel.querySelectorAll('.desk-copy')];
   const transition = { layer, outgoing, incoming, frame: 0 };
   const started = performance.now();
 

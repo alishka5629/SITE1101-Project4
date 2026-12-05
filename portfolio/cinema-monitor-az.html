@@ -7,7 +7,7 @@
   <title>Cinema Monitor AZ · After the Premiere</title>
   <link rel="stylesheet" href="./portfolio.css?v=3">
   <link rel="stylesheet" href="../assets/social-links.css?v=2">
-  <link rel="stylesheet" href="./project-lobby.css">
+  <link rel="stylesheet" href="./project-lobby.css?v=2">
   <script src="./portfolio.js?v=2" defer></script>
 </head>
 <body>
@@ -26,34 +26,47 @@
     <a class="text-link back" href="./projects.html">Back to Projects</a>
     <h1>Cinema Monitor AZ</h1>
 
-    <div class="cinema-workflow">
-      <p class="lead">I built a tool that monitors cinema websites and sends Telegram alerts when it detects new ticket presales.</p>
-      <section class="text-block">
-        <h2>How it works</h2>
-        <ol class="workflow-steps">
-          <li>Checks cinema listings for changes.</li>
-          <li>Detects when a new ticket presale appears.</li>
-          <li>Sends a Telegram notification with links to the film and trailer.</li>
-        </ol>
-      </section>
-    </div>
+    <p class="lead">I wanted to be one of the first to see Avengers: Doomsday and buy my ticket as soon as presales opened. So I built a Telegram bot that checks local cinema listings and alerts me when tickets go on sale.</p>
+
+    <section class="text-block cinema-workflow" aria-labelledby="cinema-workflow-title">
+      <h2 id="cinema-workflow-title">How it works</h2>
+      <ol class="workflow-steps" aria-label="Presale alert flow">
+        <li>Park Cinema + CineMastercard</li>
+        <li>Cloudflare Worker</li>
+        <li>Telegram</li>
+      </ol>
+      <p>Every five minutes, a Cloudflare Worker checks listings from both cinemas. When it detects a new presale, the bot sends a Telegram alert with links to the film and trailer.</p>
+      <figure class="cinema-chart">
+        <img src="../assets/cinema-monitor-scheduled-runs.png" alt="Cloudflare Observability event chart showing 28 successful events and zero errors" width="1518" height="245" loading="lazy">
+        <figcaption>Scheduled runs in Cloudflare Workers.</figcaption>
+      </figure>
+      <dl class="cinema-stack">
+        <div><dt>Cloudflare Workers</dt><dd>I deployed the monitor using Wrangler.</dd></div>
+        <div><dt>Durable Objects</dt><dd>A Durable Object keeps the bot's current state.</dd></div>
+        <div><dt>Workers KV</dt><dd>Stores a backup the bot can load when the Durable Object has no saved state.</dd></div>
+      </dl>
+    </section>
 
     <div class="telegram-stills">
       <figure>
         <figcaption>
           <h2>Presale Alert</h2>
-          <p>The Park Cinema notification announces a Dune: Part Three presale and links to the film and trailer.</p>
+          <p>The Dune: Part Three alert names Park Cinema and links to the film and trailer.</p>
         </figcaption>
-        <img src="../assets/cinema-monitor-presale.jpg" alt="Full Telegram screenshot of the Dune: Part Three Park Cinema presale alert with film and trailer buttons" width="1080" height="2340" loading="lazy">
-        <a class="text-link" href="../assets/cinema-monitor-presale.jpg">View full-size alert</a>
+        <a class="telegram-preview" href="../assets/cinema-monitor-presale-en.webp">
+          <span class="telegram-preview-image"><img src="../assets/cinema-monitor-presale-en.webp" alt="English-localized Telegram presale alert for Dune: Part Three" width="1080" height="2340" loading="lazy"></span>
+          <span>View full-size alert</span>
+        </a>
       </figure>
       <figure>
         <figcaption>
           <h2>Bot Menu</h2>
-          <p>The Telegram bot menu offers Park Cinema, CineMastercard, search, and tracked films.</p>
+          <p>The menu offers both cinemas, search, and a list of tracked films.</p>
         </figcaption>
-        <img src="../assets/cinema-monitor-menu.jpg" alt="Full Telegram screenshot of the Cinema Monitor AZ — v7 menu with Park Cinema, CineMastercard, search, and tracked films" width="1080" height="2340" loading="lazy">
-        <a class="text-link" href="../assets/cinema-monitor-menu.jpg">View full-size bot menu</a>
+        <a class="telegram-preview" href="../assets/cinema-monitor-menu-en.webp">
+          <span class="telegram-preview-image telegram-preview-menu"><img src="../assets/cinema-monitor-menu-en.webp" alt="English-localized Cinema Monitor AZ v7 menu in Telegram" width="1080" height="2340" loading="lazy"></span>
+          <span>View full-size bot menu</span>
+        </a>
       </figure>
     </div>
   </main>
