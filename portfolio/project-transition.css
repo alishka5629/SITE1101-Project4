@@ -5,13 +5,18 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--page);
+  view-transition-class: project-cover;
 }
+.project-card-link { color: var(--ink); text-decoration: none; }
+.project-card-link:focus-visible { outline-offset: -3px; }
+.project-card-link:is(:hover, :focus-visible) :is(h2, h3) { color: var(--accent); }
+.project-card-link:is(:hover, :focus-visible) .button { background: var(--accent-hover); }
 .project-visual > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .project-visual--hardware > img { object-position: 52% 57%; }
 .project-visual--simulator > img { object-fit: contain; }
 .project-phone {
   position: absolute;
-  inset-block: .65rem;
+  inset-block: 3%;
   display: grid;
   aspect-ratio: 2 / 3;
   max-width: calc(100% - 1.3rem);
@@ -26,10 +31,12 @@
 .project-phone-screen img[hidden] { display: none; }
 
 [data-showcase-case] { padding-top: clamp(1.3rem, 4vh, 2.4rem); }
-[data-showcase-case] .back { margin-bottom: .9rem; }
-[data-showcase-case] h1 { font-size: clamp(2.35rem, 5vw, 4.45rem); }
+[data-showcase-case] .back { margin: 0 0 clamp(1.15rem, 3vw, 2rem); }
+.case-heading { margin-bottom: clamp(1.15rem, 3vw, 2rem); }
+[data-showcase-case] .case-heading h1 { margin: .28rem 0 .48rem; font-size: clamp(2.9rem, 6.2vw, 6.25rem); line-height: .96; text-wrap: pretty; }
+.case-role { color: var(--muted); line-height: 1.5; }
 .case-hero, .case-hero-media {
-  width: min(100%, 108svh);
+  width: 100%;
   margin-bottom: clamp(1.15rem, 3vw, 1.8rem);
 }
 .case-hero {
@@ -49,6 +56,10 @@
 .case-credits { display: grid; gap: .75rem; margin: 1rem 0 0; color: var(--muted); }
 .case-credits dt { color: var(--accent); font-weight: 650; }
 .case-credits dd { margin: .25rem 0 0; }
+.detail :is(.text-block, .lead-media, .gallery) { max-width: 54rem; }
+.cinema-detail { max-width: 61rem; }
+.cinema-detail .telegram-stills { max-width: 54rem; }
+.telegram-stills .telegram-preview { width: min(100%, 19rem); }
 
 @media (max-width: 839px) {
   .project-visual--telegram { aspect-ratio: 5 / 4; }
@@ -57,12 +68,14 @@
   @view-transition { navigation: auto; }
   ::view-transition { pointer-events: none; }
 
-  ::view-transition-group(project-art) {
-    animation-duration: 550ms;
+  ::view-transition-group(*.project-cover) {
+    animation-duration: 500ms;
     animation-timing-function: cubic-bezier(.22, .7, .26, 1);
   }
-  ::view-transition-old(project-art) { display: none; }
-  ::view-transition-new(project-art) { animation: none; }
-  .project-arrival::view-transition-new(root) { animation: case-arrival 440ms ease-out 100ms both; }
+  ::view-transition-old(*.project-cover) { display: none; }
+  ::view-transition-new(*.project-cover) { animation: none; }
+  .project-arrival::view-transition-group(root) { animation-duration: 500ms; }
+  .project-arrival::view-transition-old(root) { animation: case-arrival 220ms ease-out reverse both; }
+  .project-arrival::view-transition-new(root) { animation: case-arrival 350ms ease-out 150ms both; }
   @keyframes case-arrival { from { opacity: 0; } to { opacity: 1; } }
 }

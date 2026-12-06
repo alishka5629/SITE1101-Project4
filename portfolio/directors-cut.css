@@ -51,14 +51,14 @@
 .directors-cut .top-row nav { margin-inline: auto; }
 .directors-cut .search-toggle { margin-inline: 0; }
 .cut-main { width: min(calc(100% - clamp(2rem, 8vw, 8rem)), 72rem); margin-inline: auto; }
-.cut-main h1, .cut-main h2, .case-dossier h2 {
+.cut-main h1, .cut-main h2, .directors-cut :is(.case-heading h1, .detail h2, .desk-heading h1, .desk-copy h2) {
   font-family: var(--serif);
   font-weight: 400;
   letter-spacing: -.025em;
 }
 .cut-main h1 { font-size: clamp(4rem, 9.8vw, 9.25rem); line-height: .87; text-wrap: initial; }
 .cut-main h2 { font-size: clamp(2.9rem, 5vw, 5rem); line-height: .97; }
-.cut-main p, .case-dossier p { line-height: 1.65; }
+.cut-main p { line-height: 1.65; }
 .cut-label {
   color: var(--accent);
   font: 500 .72rem/1.5 var(--mono);
@@ -173,40 +173,26 @@
 .reel-flow { display: block; }
 .cut-frame {
   min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.cut-frame-link {
   display: grid;
-  grid-template-columns: 1.6fr 1fr;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: clamp(.9rem, 2.8vw, 2rem);
   align-items: center;
   padding: clamp(.8rem, 2vw, 1.45rem);
-  border: 1px solid var(--line);
-  background: #202031;
 }
 .cut-frame + .reel-flow { margin-top: 1rem; }
-.cut-frame:nth-of-type(even) { background: #252333; }
+.cut-frame:nth-of-type(even) { background: color-mix(in srgb, var(--surface), var(--line) 14%); }
 .cut-frame h3 { font: 400 clamp(2rem, 3.2vw, 3.7rem)/1 var(--serif); margin-block: .35rem .7rem; }
 .cut-frame p:not(.cut-label) { color: var(--muted); max-width: 42ch; }
 .cut-frame .button { margin-top: 1rem; }
-.cut-frame-media {
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  background: radial-gradient(ellipse at 50% 15%, #302a39, #11111b 74%);
-  border: 1px solid #484255;
-  aspect-ratio: 16 / 9;
-}
-.cut-frame-media img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
-.cut-frame-media.contain img { object-fit: contain; }
-.cut-frame-media.phone img {
-  width: min(100%, 17.5rem);
-  height: 100%;
-  position: absolute;
-  object-fit: cover;
-  object-position: 50% 76%;
-}
-.cut-frame-media.phone { position: relative; }
+.cut-frame-media { border: 1px solid var(--line); }
 .stack-enabled .cut-frame {
   position: sticky;
   top: var(--reel-offset);
+  scroll-margin-top: 3.5rem;
   box-shadow: 0 -.32rem 1.1rem #10101880;
 }
 .stack-enabled .cut-frame + .reel-flow { margin-top: clamp(3rem, 13vh, 8rem); }
@@ -303,31 +289,6 @@
 .cut-credits p { color: var(--muted); margin-top: .65rem; }
 .cut-credits .button { margin-top: 1rem; }
 
-.case-dossier {
-  position: fixed;
-  inset: 0 0 0 auto;
-  margin: 0;
-  max-width: 100%;
-  max-height: 100%;
-  width: min(100%, 35rem);
-  height: 100%;
-  padding: clamp(1rem, 3vw, 2.15rem);
-  border: 0;
-  border-inline-start: 1px solid var(--line);
-  background: #1e1e2c;
-  color: var(--ink);
-  overscroll-behavior: contain;
-}
-.case-dossier::backdrop { background: #080811b8; }
-.case-dossier[open] { animation: dossier-in 270ms cubic-bezier(.21,.72,.3,1) both; }
-@keyframes dossier-in { from { transform: translateX(100%); } }
-.case-dossier header { display: flex; justify-content: space-between; align-items: center; gap: .65rem; margin-bottom: .75rem; }
-.case-dossier h2 { font-size: clamp(2.5rem, 5vw, 3.8rem); line-height: 1; }
-.case-dossier h3 { margin: 1rem 0 .25rem; }
-.case-dossier img { width: 100%; max-height: min(21rem, 56vh); object-fit: contain; margin-top: 1rem; border: 1px solid var(--line); background: #11111b; }
-.case-dossier [data-dossier-media] .text-link { margin-top: .45rem; }
-.case-dossier .button.primary { margin-top: 1.1rem; }
-
 @media (max-width: 54rem) {
   .directors-cut .top-row { padding-inline: .65rem; column-gap: .6rem; }
   .directors-cut .top-row nav { margin-inline: 0; }
@@ -335,10 +296,9 @@
   .cut-hero { min-height: auto; }
 }
 @media (max-width: 44rem) {
-  .cut-hero, .cut-split, .cut-skills, .cut-bench, .cut-media-collections, .cut-frame { grid-template-columns: minmax(0,1fr); }
+  .cut-hero, .cut-split, .cut-skills, .cut-bench, .cut-media-collections, .cut-frame-link { grid-template-columns: minmax(0,1fr); }
   .cut-hero { gap: 1.65rem; }
   .cut-portrait { width: min(100%, 16rem); }
-  .cut-frame-media.phone { aspect-ratio: 5 / 4; }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   [data-magnet] { translate: var(--magnet-x, 0) var(--magnet-y, 0); transition: translate 160ms ease-out; }
@@ -355,6 +315,5 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .case-dossier[open] { animation: none; }
   .directors-cut .top-row::before { transition: none; }
 }

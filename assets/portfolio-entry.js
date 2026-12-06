@@ -33,13 +33,16 @@
     }
 
     window.addEventListener('pageswap', event => {
-      if (name) skipEntry(event.viewTransition);
-      else prepareEntry(event, event.activation, event.activation?.entry, home);
+      if (!name) prepareEntry(event, event.activation, event.activation?.entry, home);
     });
     window.addEventListener('pagereveal', event => {
       if (!name) skipEntry(event.viewTransition);
       else {
         const activation = window.navigation?.activation;
+        const source = activation?.from?.url && new URL(activation.from.url);
+        // Project transitions on portfolio Home are handled by project-transition.js.
+        if (source?.origin !== game.origin ||
+            (source.pathname !== game.pathname && source.pathname !== game.pathname + 'index.html')) return;
         prepareEntry(event, activation, activation?.from, game);
       }
     });

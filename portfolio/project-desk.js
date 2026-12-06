@@ -74,7 +74,7 @@ function selectDeskTelegram(view) {
   for (const choice of telegramChoices) {
     choice.setAttribute('aria-pressed', String(choice.dataset.deskChoice === telegramView));
   }
-  telegramLink.href = './cinema-monitor-az.html' + (telegramView === 'menu' ? '?view=menu' : '');
+  telegramLink.href = './cinema-monitor-az.html?from=showcase' + (telegramView === 'menu' ? '&view=menu' : '');
 }
 
 telegramChoices.forEach(choice => choice.addEventListener('click', () => {
@@ -141,10 +141,11 @@ function paintDeskDissolve(transition, elapsed) {
 
 function dissolveDeskPanel(panel, layer) {
   deskScreen.append(layer);
-  const outgoing = [...layer.querySelectorAll('.desk-copy')].map(node => ({
+  const textAndControls = '.desk-copy, .desk-interactions';
+  const outgoing = [...layer.querySelectorAll(textAndControls)].map(node => ({
     node, opacity: Number(node.style.opacity || 1),
   }));
-  const incoming = [...panel.querySelectorAll('.desk-copy')];
+  const incoming = [...panel.querySelectorAll(textAndControls)];
   const transition = { layer, outgoing, incoming, frame: 0 };
   const started = performance.now();
 
@@ -223,6 +224,8 @@ for (const [index, thumb] of deskThumbs.entries()) {
     if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     history.replaceState({ ...history.state, showcase: { project: caseKeys[index], view: telegramView } }, '');
     setDeskPreview(false);
+    pendingProject = undefined;
+    clearDeskExposure();
   });
 
   thumb.addEventListener('click', event => {

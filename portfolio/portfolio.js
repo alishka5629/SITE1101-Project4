@@ -9,6 +9,13 @@ function updateHeaderOffset() {
 updateHeaderOffset();
 new ResizeObserver(updateHeaderOffset).observe(header, { box: 'border-box' });
 
+if (document.documentElement.classList.contains('directors-cut')) {
+  const setHeaderMode = () => header.classList.toggle('is-floating', scrollY > 60);
+  setHeaderMode();
+  window.addEventListener('scroll', setHeaderMode, { passive: true });
+  window.addEventListener('pageshow', setHeaderMode);
+}
+
 document.addEventListener('focusin', ({ target }) => {
   if (!header.contains(target) && !target.closest('dialog') && target.matches(':focus-visible') &&
       target.getBoundingClientRect().top < header.getBoundingClientRect().bottom + 8) {

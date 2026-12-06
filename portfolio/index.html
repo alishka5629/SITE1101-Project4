@@ -10,14 +10,16 @@
   <style media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>
   <noscript><style>@view-transition { navigation: none; }</style></noscript>
   <link rel="stylesheet" href="../assets/portfolio-entry.css?v=2">
-  <script src="../assets/portfolio-entry.js?v=2" defer blocking="render"></script>
+  <script src="../assets/portfolio-entry.js?v=3" defer blocking="render"></script>
   <link rel="stylesheet" href="./backstage.css">
-  <script src="./portfolio.js?v=3" defer></script>
-  <link rel="stylesheet" href="./directors-cut.css">
+  <script src="./portfolio.js?v=4" defer></script>
+  <link rel="stylesheet" href="./directors-cut.css?v=2">
+  <link rel="stylesheet" href="./project-transition.css?v=4">
   <script src="./contact-config.js" defer></script>
   <script src="./contact.js" defer></script>
   <script src="./backstage.js" defer></script>
-  <script src="./directors-cut.js" defer></script>
+  <script src="./directors-cut.js?v=2" defer blocking="render"></script>
+  <script src="./project-transition.js?v=2" defer blocking="render"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
@@ -90,53 +92,63 @@
         </div>
         <div class="reel-flow" aria-hidden="true"></div>
         <article class="cut-frame" id="frame-hardware" data-project="hardware">
-          <div class="cut-frame-media" data-view-media><img src="../assets/breadboard.jpg" alt="Hands working on the assembled OR gate" width="1440" height="809" loading="lazy"></div>
-          <div>
-            <p class="cut-label">Project 01</p>
-            <h3>How Does Hardware Work?</h3>
-            <p>I assembled the OR gate and explained how it worked in our team video.</p>
-            <a class="button" href="./hardware.html" data-open-case data-magnet aria-label="Open case for How Does Hardware Work?">Open Case</a>
-          </div>
+          <a class="cut-frame-link project-card-link" href="./hardware.html?from=home" aria-labelledby="frame-action-hardware frame-title-hardware">
+            <div class="cut-frame-media project-visual project-visual--hardware" data-view-media><img src="../assets/breadboard.jpg" alt="Hands working on the assembled OR gate" width="1440" height="809" loading="lazy"></div>
+            <div class="cut-frame-copy">
+              <p class="cut-label">Project 01</p>
+              <h3 id="frame-title-hardware">How Does Hardware Work?</h3>
+              <p>I assembled the OR gate and explained how it worked in our team video.</p>
+              <span class="button primary" id="frame-action-hardware">View Project</span>
+            </div>
+          </a>
         </article>
         <div class="reel-flow" aria-hidden="true"></div>
         <article class="cut-frame" id="frame-hour-of-code" data-project="hour-of-code">
-          <div class="cut-frame-media" data-view-media><img src="../assets/hour-of-code-classroom.webp" alt="Ali and the students in the computer lab" width="1440" height="804" loading="lazy"></div>
-          <div>
-            <p class="cut-label">Project 02</p>
-            <h3>Hour of Code</h3>
-            <p>I led a Bug Arena session for 24 ninth-grade students and guided them through the coding exercise.</p>
-            <a class="button" href="./hour-of-code.html" data-open-case data-magnet aria-label="Open case for Hour of Code">Open Case</a>
-          </div>
+          <a class="cut-frame-link project-card-link" href="./hour-of-code.html?from=home" aria-labelledby="frame-action-hour-of-code frame-title-hour-of-code">
+            <div class="cut-frame-media project-visual" data-view-media><img src="../assets/hour-of-code-classroom.webp" alt="Ali and the students in the computer lab" width="1440" height="804" loading="lazy"></div>
+            <div class="cut-frame-copy">
+              <p class="cut-label">Project 02</p>
+              <h3 id="frame-title-hour-of-code">Hour of Code</h3>
+              <p>I led a Bug Arena session for 24 ninth-grade students and guided them through the coding exercise.</p>
+              <span class="button primary" id="frame-action-hour-of-code">View Project</span>
+            </div>
+          </a>
         </article>
         <div class="reel-flow" aria-hidden="true"></div>
         <article class="cut-frame" id="frame-robotics" data-project="robotics">
-          <div class="cut-frame-media" data-view-media><img src="../assets/ev3-on-track.jpg" alt="A LEGO EV3 robot on a black tape course" width="1440" height="804" loading="lazy"></div>
-          <div>
-            <p class="cut-label">Project 03</p>
-            <h3>LEGO EV3 Line-Following Robot</h3>
-            <p>I led the team and wrote the code that made our LEGO EV3 follow a black line.</p>
-            <a class="button" href="./robotics.html" data-open-case data-magnet aria-label="Open case for LEGO EV3 Line-Following Robot">Open Case</a>
-          </div>
+          <a class="cut-frame-link project-card-link" href="./robotics.html?from=home" aria-labelledby="frame-action-robotics frame-title-robotics">
+            <div class="cut-frame-media project-visual" data-view-media><img src="../assets/ev3-on-track.jpg" alt="A LEGO EV3 robot on a black tape course" width="1440" height="804" loading="lazy"></div>
+            <div class="cut-frame-copy">
+              <p class="cut-label">Project 03</p>
+              <h3 id="frame-title-robotics">LEGO EV3 Line-Following Robot</h3>
+              <p>I led the team and wrote the code that made our LEGO EV3 follow a black line.</p>
+              <span class="button primary" id="frame-action-robotics">View Project</span>
+            </div>
+          </a>
         </article>
         <div class="reel-flow" aria-hidden="true"></div>
         <article class="cut-frame" id="frame-ev3-line-lab" data-project="ev3-line-lab">
-          <div class="cut-frame-media contain" data-view-media><img src="../assets/ev3-line-lab-bonus.webp" alt="Lab Bonus track and code editor in the EV3 simulator" width="1919" height="1043" loading="lazy"></div>
-          <div>
-            <p class="cut-label">Project 04</p>
-            <h3>EV3 Line Lab</h3>
-            <p>I built a browser simulator to test how the robot responded to line-following code.</p>
-            <a class="button" href="./ev3-line-lab.html" data-open-case data-magnet aria-label="Open case for EV3 Line Lab">Open Case</a>
-          </div>
+          <a class="cut-frame-link project-card-link" href="./ev3-line-lab.html?from=home" aria-labelledby="frame-action-ev3-line-lab frame-title-ev3-line-lab">
+            <div class="cut-frame-media project-visual project-visual--simulator" data-view-media><img src="../assets/ev3-line-lab-bonus.webp" alt="Lab Bonus track and code editor in the EV3 simulator" width="1919" height="1043" loading="lazy"></div>
+            <div class="cut-frame-copy">
+              <p class="cut-label">Project 04</p>
+              <h3 id="frame-title-ev3-line-lab">EV3 Line Lab</h3>
+              <p>I built a browser simulator to test how the robot responded to line-following code.</p>
+              <span class="button primary" id="frame-action-ev3-line-lab">View Project</span>
+            </div>
+          </a>
         </article>
         <div class="reel-flow" aria-hidden="true"></div>
         <article class="cut-frame" id="frame-cinema-monitor-az" data-project="cinema-monitor-az">
-          <div class="cut-frame-media phone" data-view-media><img src="../assets/cinema-monitor-presale-en.webp" alt="Dune: Part Three presale alert in Telegram" width="1080" height="2340" loading="lazy"></div>
-          <div>
-            <p class="cut-label">Project 05</p>
-            <h3>Cinema Monitor AZ</h3>
-            <p>I built a bot that checks local cinema listings and sends Telegram presale alerts.</p>
-            <a class="button" href="./cinema-monitor-az.html" data-open-case data-magnet aria-label="Open case for Cinema Monitor AZ">Open Case</a>
-          </div>
+          <a class="cut-frame-link project-card-link" href="./cinema-monitor-az.html?from=home" aria-labelledby="frame-action-cinema-monitor-az frame-title-cinema-monitor-az">
+            <div class="cut-frame-media project-visual project-visual--telegram" data-view-media><div class="project-phone"><div class="project-phone-screen"><img src="../assets/cinema-monitor-presale-en.webp" alt="Dune: Part Three presale alert in Telegram" width="1080" height="2340" loading="lazy"></div></div></div>
+            <div class="cut-frame-copy">
+              <p class="cut-label">Project 05</p>
+              <h3 id="frame-title-cinema-monitor-az">Cinema Monitor AZ</h3>
+              <p>I built a bot that checks local cinema listings and sends Telegram presale alerts.</p>
+              <span class="button primary" id="frame-action-cinema-monitor-az">View Project</span>
+            </div>
+          </a>
         </article>
       </div>
     </section>
@@ -301,15 +313,6 @@
       <a class="button primary" href="../index.html">Return to After the Premiere</a>
     </section>
   </main>
-  <dialog class="case-dossier" aria-labelledby="dossier-title" aria-describedby="dossier-label">
-    <header><p class="cut-label" id="dossier-label">Project dossier</p><button class="button" type="button" data-dossier-close autofocus>Close</button></header>
-    <h2 id="dossier-title"></h2>
-    <h3>My contribution</h3><p data-dossier-contribution></p>
-    <h3>Technical approach</h3><p data-dossier-approach></p>
-    <h3>Stack</h3><p data-dossier-stack></p>
-    <div data-dossier-media></div>
-    <a class="button primary" data-dossier-link>Read Full Case</a>
-  </dialog>
   <span class="cut-label cut-view" aria-hidden="true" hidden>View</span>
   <footer class="site-bottom"><div class="shell footer-row">
     <span>Ali Dzhafarov</span>

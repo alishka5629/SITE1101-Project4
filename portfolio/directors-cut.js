@@ -25,7 +25,6 @@
 
   function updatePage() {
     queuedUpdate = undefined;
-    masthead.classList.toggle("is-floating", scrollY > 60);
     const headerEdge = masthead.getBoundingClientRect().bottom;
     const activeChapter = chapters.findLastIndex(({ section }) =>
       section.getBoundingClientRect().top <= headerEdge + innerHeight * .29);
@@ -39,7 +38,7 @@
     timeline.style.setProperty("--timeline-fill", reduced.matches ? 1 : fill);
 
     if (!stack.matches) return;
-    const cut = frameTop() + 6;
+    const cut = frameTop() + 10;
     activeFrame = Math.max(0, frames.findLastIndex(frame =>
       frame.previousElementSibling.getBoundingClientRect().top <= cut));
     const number = activeFrame + 1;
@@ -69,7 +68,7 @@
   next.addEventListener("click", () => alignFrame(frames[activeFrame + 1], "smooth"));
   reel.addEventListener("focusin", ({ target }) => {
     const frame = target.closest(".cut-frame");
-    if (!restoringDossier && stack.matches && frame && target.matches(":focus-visible") && frame !== frames[activeFrame]) {
+    if (stack.matches && frame && target.matches(":focus-visible") && frame !== frames[activeFrame]) {
       alignFrame(frame, "instant");
       updatePage();
     }
@@ -89,117 +88,6 @@
     if (location.hash === "#projects" || !location.hash) {
       window.addEventListener("load", () => skillDetails.scrollIntoView(), { once: true });
     }
-  }
-
-  const dossierDetails = {
-    hardware: {
-      approach: "A breadboard circuit combines two input switches. The LED lights when either switch is on. The truth table records all four combinations.",
-      stack: "Breadboard, OR logic circuit, switches, LED",
-    },
-    "hour-of-code": {
-      approach: "Students programmed bugs to turn at random angles on a timer or when they hit a wall, then compared how much of the arena they painted with two- and five-second timers.",
-      stack: "Microsoft MakeCode Arcade, Bug Arena",
-    },
-    robotics: {
-      approach: "The program measures reflected light on black tape and the floor. It uses the midpoint as a target and adjusts the two wheel speeds to follow the line.",
-      stack: "LEGO Mindstorms EV3, reflectance sensor, MakeCode",
-    },
-    "ev3-line-lab": {
-      approach: "The browser simulator runs EV3 MakeCode programs across virtual tracks and supports automatic and manual sensor calibration.",
-      stack: "JavaScript, Three.js, MakeCode",
-    },
-    "cinema-monitor-az": {
-      approach: "A scheduled Worker checks Park Cinema and CineMastercard every five minutes. When it detects a presale, the bot sends a Telegram alert with film and trailer links.",
-      stack: "JavaScript, Cloudflare Workers, Durable Objects, Workers KV, Wrangler, Telegram Bot API",
-    },
-  };
-
-  const dossier = document.querySelector(".case-dossier");
-  const closeButton = dossier.querySelector("[data-dossier-close]");
-  const fullCase = dossier.querySelector("[data-dossier-link]");
-  let dossierOpener;
-  let openingScroll;
-  let closing = false;
-  let restoringDossier = false;
-
-  function syncDossier() {
-    const key = new URLSearchParams(location.search).get("case");
-    const frame = frames.find(item => item.dataset.project === key);
-    closing = false;
-    if (!frame) {
-      if (dossier.open) {
-        restoringDossier = true;
-        dossier.close();
-      }
-      return;
-    }
-
-    const title = frame.querySelector("h3");
-    const photo = frame.querySelector("img").cloneNode(true);
-    photo.loading = "eager";
-    dossier.querySelector("#dossier-title").textContent = title.textContent;
-    dossier.querySelector("[data-dossier-contribution]").textContent = title.nextElementSibling.textContent;
-    dossier.querySelector("[data-dossier-approach]").textContent = dossierDetails[key].approach;
-    dossier.querySelector("[data-dossier-stack]").textContent = dossierDetails[key].stack;
-    const media = dossier.querySelector("[data-dossier-media]");
-    media.replaceChildren(photo);
-    if (key === "cinema-monitor-az") {
-      const original = document.createElement("a");
-      original.className = "text-link";
-      original.href = photo.src;
-      original.textContent = "Open full-size alert";
-      media.append(original);
-    }
-    fullCase.href = frame.querySelector("[data-open-case]").href;
-    dossier.scrollTop = 0;
-    if (!dossier.open) {
-      openingScroll = scrollY;
-      dossier.showModal();
-    }
-    closeButton.focus({ preventScroll: true });
-  }
-
-  function closeDossier() {
-    if (closing) return;
-    if (history.state?.portfolioDossier) {
-      closing = true;
-      history.back();
-    } else {
-      const url = new URL(location.href);
-      url.searchParams.delete("case");
-      history.replaceState(history.state, "", url);
-      syncDossier();
-    }
-  }
-
-  if (typeof dossier.showModal === "function") {
-    for (const frame of frames) {
-      const link = frame.querySelector("[data-open-case]");
-      link.addEventListener("click", event => {
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        dossierOpener = link;
-        const url = new URL(location.href);
-        url.searchParams.set("case", frame.dataset.project);
-        history.pushState({ ...history.state, portfolioDossier: true }, "", url);
-        syncDossier();
-      });
-    }
-    closeButton.addEventListener("click", closeDossier);
-    dossier.addEventListener("cancel", event => {
-      event.preventDefault();
-      closeDossier();
-    });
-    dossier.addEventListener("close", () => {
-      if (dossierOpener) {
-        dossierOpener.focus({ preventScroll: true });
-        // Preserve the opening position even when native focus restoration scrolls a sticky card.
-        window.scrollTo({ top: openingScroll, behavior: "instant" });
-      }
-      restoringDossier = false;
-    });
-    window.addEventListener("popstate", syncDossier);
-    syncDossier();
   }
 
   const gate = document.querySelector("[data-bench-gate]");

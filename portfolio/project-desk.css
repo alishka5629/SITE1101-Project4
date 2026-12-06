@@ -27,6 +27,7 @@
   border: 1px solid var(--line);
   background: var(--surface);
 }
+.desk-project-link { display: grid; }
 .desk-screen[hidden], .desk-panel [hidden] { display: none; }
 /* Inactive panels reserve the same stage and are inert. */
 .desk-panel[hidden] { display: grid; opacity: 0; }
@@ -50,8 +51,8 @@
 }
 .desk-copy h2 { font-size: clamp(1.55rem, 3.2vw, 3rem); letter-spacing: -.032em; text-wrap: balance; }
 .desk-copy p { max-width: 32ch; color: var(--muted); line-height: 1.55; }
-.desk-actions, .desk-options { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; }
-.desk-actions .text-link { font-size: .875rem; }
+.desk-interactions { padding: 0 clamp(1rem, 3vw, 2.25rem) 1rem; }
+.desk-options { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; }
 .desk-options .button { padding-inline: .65rem; font-size: .825rem; }
 
 .desk-reel {
@@ -100,8 +101,16 @@
 #thumb-cinema-monitor-az { --thumb-focus: 50% 77%; }
 
 @media (min-width: 840px) {
-  .desk-panel { grid-template-columns: minmax(0, 1.9fr) minmax(17rem, 1fr); align-content: center; }
+  .desk-panel { grid-template-columns: minmax(0, 1.9fr) minmax(17rem, 1fr); grid-template-rows: 1fr auto; }
+  .desk-project-link { grid-column: 1 / -1; grid-row: 1; grid-template-columns: minmax(0, 1.9fr) minmax(17rem, 1fr); }
+  .desk-interactions { grid-column: 2; grid-row: 2; }
   .desk-copy { padding-block: 1rem; }
+  @supports (grid-template-columns: subgrid) {
+    .desk-project-link { grid-row: 1 / -1; grid-template-columns: subgrid; grid-template-rows: subgrid; }
+    .desk-project-link .desk-media { grid-column: 1; grid-row: 1 / -1; }
+    .desk-project-link .desk-copy { grid-column: 2; grid-row: 1; }
+    .desk-interactions { position: relative; }
+  }
 }
 @media (max-width: 839px) {
   .desk-copy { justify-content: flex-start; }
