@@ -6,11 +6,6 @@
   const home = new URL('portfolio/index.html', game);
 
   if ('onpageswap' in window && 'onpagereveal' in window) {
-    // Opt in only while the native bridge can select and style the correct route.
-    const optIn = document.createElement('style');
-    optIn.textContent = '@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }';
-    document.head.append(optIn);
-
     function skipEntry(transition) {
       if (!transition) return;
       transition.ready.catch(() => {});
