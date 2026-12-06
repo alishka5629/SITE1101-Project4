@@ -3,10 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1b141b">
+  <meta name="theme-color" content="#F5F6F7">
   <title>Ali Dzhafarov · After the Premiere</title>
-  <link rel="stylesheet" href="./portfolio.css?v=3">
+  <link rel="stylesheet" href="./portfolio.css?v=4">
   <link rel="stylesheet" href="../assets/social-links.css?v=2">
+  <link rel="stylesheet" href="../assets/portfolio-entry.css">
+  <script src="../assets/portfolio-entry.js" defer blocking="render"></script>
   <script src="./portfolio.js?v=2" defer></script>
 </head>
 <body>
@@ -22,13 +24,45 @@
     </div>
   </header>
   <main class="shell home">
-    <div class="home-copy">
-      <div class="pretitle"><span></span> SITE 1101 Portfolio</div>
-      <h1>Ali <em>Dzhafarov</em></h1>
-      <p class="lead">I’m Ali Dzhafarov, a Computer Engineering student at ADA University. I’m into programming, film, and music.</p>
-      <div class="actions"><a class="button primary" href="./projects.html">View Projects</a><a class="button" href="../index.html">Play Interactive About</a></div>
-    </div>
-    <figure class="portrait-frame"><img src="../assets/ali-portrait.jpg" alt="Portrait of Ali Dzhafarov" width="768" height="1024"></figure>
+    <section class="home-intro" aria-labelledby="home-name">
+      <div>
+        <h1 id="home-name" data-portfolio-name>Ali Dzhafarov</h1>
+        <p class="home-role">Computer Engineering student at ADA University.</p>
+        <p class="lead">I enjoy figuring out why something fails and trying again until it works. I also want to train a machine learning model myself and see how its results change as it learns.</p>
+        <div class="actions">
+          <a class="button primary" href="./projects.html">View Projects</a>
+          <a class="button" href="../index.html">Play Interactive About</a>
+        </div>
+      </div>
+      <figure class="portrait-frame home-portrait">
+        <img src="../assets/ali-portrait.jpg" alt="Portrait of Ali Dzhafarov" width="768" height="1024">
+      </figure>
+    </section>
+    <section class="home-projects" aria-labelledby="home-projects-title">
+      <h2 id="home-projects-title">Projects</h2>
+      <div class="project-grid">
+        <a class="project-tile" href="./hardware.html">
+          <img src="../assets/breadboard.jpg" alt="" width="1440" height="809" loading="lazy">
+          <h3>How Does Hardware Work?</h3>
+        </a>
+        <a class="project-tile" href="./hour-of-code.html">
+          <img src="../assets/hour-of-code-classroom.webp" alt="" width="1440" height="804" loading="lazy">
+          <h3>Hour of Code</h3>
+        </a>
+        <a class="project-tile" href="./robotics.html">
+          <img src="../assets/ev3-on-track.jpg" alt="" width="1440" height="804" loading="lazy">
+          <h3>LEGO EV3 Line-Following Robot</h3>
+        </a>
+        <a class="project-tile project-tile--simulator" href="./ev3-line-lab.html">
+          <img src="../assets/ev3-line-lab-bonus.webp" alt="" width="1919" height="1043" loading="lazy">
+          <h3>EV3 Line Lab</h3>
+        </a>
+        <a class="project-tile project-tile--telegram" href="./cinema-monitor-az.html">
+          <img src="../assets/cinema-monitor-presale-en.webp" alt="" width="1080" height="2340" loading="lazy">
+          <h3>Cinema Monitor AZ</h3>
+        </a>
+      </div>
+    </section>
   </main>
   <footer class="site-bottom"><div class="shell footer-row">
     <span>Ali Dzhafarov</span>

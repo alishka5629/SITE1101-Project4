@@ -1,4 +1,4 @@
-.cinema-detail { width: min(calc(100% - 2.5rem), 73rem); }
+.cinema-detail { max-width: 73rem; }
 .cinema-detail .lead { max-width: 50rem; }
 .cinema-workflow { max-width: 50rem; }
 .workflow-steps {
@@ -15,7 +15,7 @@
   place-items: center;
   padding: .5rem clamp(.3rem, 1.6vw, .85rem);
   border: 1px solid var(--line);
-  background: #2d1e2a;
+  background: var(--surface);
   color: var(--ink);
   font-size: clamp(.75rem, 2vw, .94rem);
   text-align: center;
@@ -24,7 +24,7 @@
   position: absolute;
   right: 100%;
   width: clamp(.8rem, 2.8vw, 1.65rem);
-  color: var(--amber);
+  color: var(--accent);
   content: '→';
   text-align: center;
 }
@@ -39,7 +39,7 @@
   font-size: .9rem;
 }
 .cinema-stack div { display: grid; gap: .15rem .8rem; }
-.cinema-stack dt { color: var(--amber); font-weight: 650; }
+.cinema-stack dt { color: var(--accent); font-weight: 650; }
 .cinema-stack dd { margin: 0; }
 .telegram-stills {
   display: grid;
@@ -53,7 +53,7 @@
   gap: .65rem;
   padding: clamp(.75rem, 1.8vw, 1rem);
   border: 1px solid var(--line);
-  background: #2d1e2a;
+  background: var(--surface);
 }
 .telegram-stills h2 { font-size: clamp(1.45rem, 2.5vw, 1.8rem); }
 .telegram-stills p { margin-top: .25rem; color: var(--muted); font-size: .9rem; line-height: 1.45; }
@@ -62,7 +62,7 @@
   justify-self: center;
   width: min(100%, 15.75rem);
   gap: .4rem;
-  color: var(--amber);
+  color: var(--accent);
   font-size: .85rem;
   text-align: center;
   text-underline-offset: .16em;
@@ -74,7 +74,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: .4rem;
-  background: #141019;
+  background: var(--ink);
 }
 .telegram-preview-image img {
   position: absolute;

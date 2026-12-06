@@ -4,13 +4,11 @@
   place-items: center;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: #141019;
+  background: var(--page);
 }
 .project-visual > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .project-visual--hardware > img { object-position: 52% 57%; }
-.project-visual--simulator { background: #112124; }
 .project-visual--simulator > img { object-fit: contain; }
-.project-visual--telegram { background: radial-gradient(ellipse at 50% 40%, #57394b, #1a1420 75%); }
 .project-phone {
   position: absolute;
   inset-block: .65rem;
@@ -18,12 +16,11 @@
   aspect-ratio: 2 / 3;
   max-width: calc(100% - 1.3rem);
   padding: .24rem;
-  border: 1px solid #a97762;
+  border: 1px solid var(--line);
   border-radius: 1rem;
-  background: #120f16;
-  box-shadow: 0 .4rem 1.3rem #100b14b0;
+  background: var(--ink);
 }
-.project-phone-screen { position: relative; overflow: hidden; border-radius: .75rem; background: #141019; }
+.project-phone-screen { position: relative; overflow: hidden; border-radius: .75rem; background: var(--page); }
 .project-phone-screen img { position: absolute; top: -76%; left: 0; width: 132%; max-width: none; height: auto; }
 .project-phone-screen img[data-desk-media="menu"] { width: 117%; }
 .project-phone-screen img[hidden] { display: none; }
@@ -36,22 +33,21 @@
   margin-bottom: clamp(1.15rem, 3vw, 1.8rem);
 }
 .case-hero {
-  border: 1px solid #a97762;
-  box-shadow: 0 .75rem 2.5rem #130c158a;
+  border: 1px solid var(--line);
 }
 .case-hero-media { position: relative; }
 .case-hero-media .case-hero { width: 100%; margin: 0; }
 .case-hero-player { position: absolute; inset: 0; height: 100%; min-height: 0; border: 0; background: transparent; }
 .case-hero-player .video-poster { background: transparent; }
-.case-hero-player .video-poster::before { background: #1b13261a; }
 .case-hero-player .video-poster:focus-visible { outline-offset: -4px; }
 .detail > .case-video-link { margin-top: 0; }
 .case-truth-table { width: min(100%, 25rem); margin-top: 1rem; border-collapse: collapse; text-align: left; }
-.case-truth-table caption { margin-bottom: .4rem; color: var(--amber); font-weight: 650; text-align: left; }
+.case-truth-table caption { margin-bottom: .4rem; color: var(--accent); font-weight: 650; text-align: left; }
 .case-truth-table :is(th, td) { padding: .5rem; border: 1px solid var(--line); }
-.case-truth-table th { background: #392639; }
+.case-truth-table td { background: var(--surface); font-family: var(--mono); }
+.case-truth-table th { background: var(--accent-soft); }
 .case-credits { display: grid; gap: .75rem; margin: 1rem 0 0; color: var(--muted); }
-.case-credits dt { color: var(--amber); font-weight: 650; }
+.case-credits dt { color: var(--accent); font-weight: 650; }
 .case-credits dd { margin: .25rem 0 0; }
 
 .desk-gate {
@@ -62,17 +58,16 @@
   gap: .45rem;
   padding: .55rem;
   border: 1px solid var(--line);
-  background: #1b1520;
+  background: var(--page);
 }
 .desk-gate[hidden] { display: none; }
 [data-case-gate] { margin-top: .8rem; }
 .gate-inputs { display: grid; gap: .38rem; }
-.gate-inputs .button { justify-content: space-between; gap: .3rem; padding-inline: .6rem; background: #392639; font-size: .825rem; }
-.gate-inputs .button[aria-pressed="true"] { border-color: var(--amber); background: #efb780; color: #291c24; }
-.gate-symbol { display: grid; width: 2.2rem; height: 2.2rem; place-items: center; border: 1px solid var(--line); color: var(--amber); font: 650 .83rem/1 monospace; }
+.gate-inputs .button { justify-content: space-between; gap: .3rem; padding-inline: .6rem; font-size: .825rem; }
+.gate-symbol { display: grid; width: 2.2rem; height: 2.2rem; place-items: center; border: 1px solid var(--line); color: var(--accent); font: 650 .83rem/1 var(--mono); }
 .gate-indicator { display: grid; justify-items: center; gap: .38rem; text-align: center; font-size: .8rem; }
-.gate-light { width: 1.15rem; height: 1.15rem; border: 1px solid #a06b63; border-radius: 50%; background: #512c3c; }
-.desk-gate[data-on] .gate-light { border-color: #ffe0a9; background: #ffbf68; box-shadow: 0 0 .9rem #ffa453be; }
+.gate-light { width: 1.15rem; height: 1.15rem; border: 1px solid var(--muted); border-radius: 50%; background: var(--line); }
+.desk-gate[data-on] .gate-light { border-color: var(--accent); background: var(--accent); }
 
 @media (max-width: 839px) {
   .project-visual--telegram { aspect-ratio: 5 / 4; }

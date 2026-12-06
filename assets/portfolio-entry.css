@@ -1,0 +1,30 @@
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-entry::view-transition { background: #161b22; }
+  .portfolio-entry::view-transition-group(root),
+  .portfolio-entry::view-transition-group(portfolio-name) { animation-duration: 600ms; }
+
+  .portfolio-entry::view-transition-old(root) {
+    animation: portfolio-scene-out 600ms ease-in-out both;
+    mix-blend-mode: normal;
+  }
+  .portfolio-entry::view-transition-new(root) {
+    animation: portfolio-home-in 600ms ease-in-out both;
+    mix-blend-mode: normal;
+  }
+  .portfolio-entry::view-transition-new(portfolio-name) {
+    animation: portfolio-name-in 600ms ease-out both;
+  }
+
+  @keyframes portfolio-scene-out {
+    0% { opacity: 1; }
+    47%, 100% { opacity: 0; }
+  }
+  @keyframes portfolio-home-in {
+    0%, 37% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes portfolio-name-in {
+    0%, 49% { opacity: 0; }
+    90%, 100% { opacity: 1; }
+  }
+}
