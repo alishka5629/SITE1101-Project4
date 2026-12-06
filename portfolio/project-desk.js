@@ -1,24 +1,23 @@
 'use strict';
 
 const desk = document.querySelector('.project-desk');
-const deskStage = desk.querySelector('.desk-stage');
 const deskScreen = desk.querySelector('.desk-screen');
 const deskStrip = desk.querySelector('.desk-strip');
 const deskPlayback = desk.querySelector('.desk-playback');
-const deskCue = document.querySelector('.desk-scroll-cue');
-const deskHeader = document.querySelector('.site-top');
 const deskThumbs = [...deskStrip.querySelectorAll('.desk-thumb')];
 const deskPanels = deskThumbs.map(thumb => document.getElementById(thumb.dataset.panel));
-const desktopDesk = matchMedia('(min-width: 1050px) and (min-height: 720px)');
 const deskMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let activeProject = -1;
-let scrollFrame = 0;
-let scrollAnchor;
 let pendingProject;
 let exposure;
 
+const caseKeys = deskThumbs.map(thumb => new URL(thumb.href).pathname.split('/').at(-1).replace('.html', ''));
+const requested = new URLSearchParams(location.search);
+const traversed = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+const restored = traversed ? history.state?.showcase : null;
+const initialKey = restored?.project ?? requested.get('project');
 const previewLength = 5000;
-let previewPlaying = !deskMotion.matches;
+let previewPlaying = !deskMotion.matches && !traversed && !caseKeys.includes(initialKey);
 let previewVisible = false;
 let previewHover = false;
 let previewElapsed = 0;
@@ -26,7 +25,7 @@ let previewFrame = 0;
 let previousPreviewTick;
 
 function paintDeskProgress() {
-  deskStrip.style.setProperty('--desk-progress', Math.min(1, previewElapsed / previewLength));
+  desk.style.setProperty('--desk-progress', Math.min(100, previewElapsed / previewLength * 100) + '%');
 }
 
 function previewTick(now) {
@@ -56,60 +55,40 @@ function updateDeskPreviewTimer() {
 function setDeskPreview(playing) {
   previewPlaying = playing;
   if (!playing && pendingProject?.automatic) pendingProject = undefined;
-  deskPlayback.textContent = playing ? 'Pause Preview' : 'Play Preview';
+  deskPlayback.textContent = playing ? 'Pause' : 'Play';
   updateDeskPreviewTimer();
 }
 
 for (const image of deskScreen.querySelectorAll('img')) image.loading = 'eager';
 
-function stopDeskVideos(panel) {
-  for (const host of panel.querySelectorAll('.desk-video')) {
-    host.querySelector('iframe')?.remove();
-    host.querySelector('button').hidden = false;
+const telegramPanel = document.querySelector('#desk-cinema-monitor-az');
+const telegramLink = telegramPanel.querySelector('.desk-project-link');
+const telegramChoices = [...telegramPanel.querySelectorAll('[data-desk-choice]')];
+let telegramView = 'presale';
+
+function selectDeskTelegram(view) {
+  telegramView = view === 'menu' ? 'menu' : 'presale';
+  for (const image of telegramPanel.querySelectorAll('[data-desk-media]')) {
+    image.hidden = image.dataset.deskMedia !== telegramView;
   }
-}
-
-for (const host of deskScreen.querySelectorAll('.desk-video')) {
-  const poster = host.querySelector('.video-poster');
-  poster.addEventListener('click', () => {
-    const frame = document.createElement('iframe');
-    frame.src = `https://www.youtube-nocookie.com/embed/${host.dataset.video}?autoplay=1&playsinline=1&rel=0`;
-    frame.title = `${host.dataset.title} on YouTube`;
-    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    frame.allowFullscreen = true;
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    poster.hidden = true;
-    host.append(frame);
-    frame.focus({ preventScroll: true });
-  });
-}
-
-for (const panel of deskPanels) {
-  const choices = [...panel.querySelectorAll('[data-desk-choice]')];
-  const media = panel.querySelectorAll('[data-desk-media]');
-  const captions = panel.querySelectorAll('[data-desk-caption]');
-
-  for (const choice of choices) {
-    choice.addEventListener('click', event => {
-      if (choice.getAttribute('aria-pressed') === 'true') return;
-      const next = choice.dataset.deskChoice;
-      stopDeskVideos(panel);
-      choices.forEach(button => button.setAttribute('aria-pressed', String(button === choice)));
-      media.forEach(item => { item.hidden = item.dataset.deskMedia !== next; });
-      captions.forEach(item => { item.hidden = item.dataset.deskCaption !== next; });
-      if (event.detail > 0 && !desk.hasAttribute('data-scroll')) revealDeskScreen();
-    });
+  for (const choice of telegramChoices) {
+    choice.setAttribute('aria-pressed', String(choice.dataset.deskChoice === telegramView));
   }
+  telegramLink.href = './cinema-monitor-az.html' + (telegramView === 'menu' ? '?view=menu' : '');
 }
 
-createGate(desk.querySelector('.desk-gate'), () => {});
+telegramChoices.forEach(choice => choice.addEventListener('click', () => {
+  setDeskPreview(false);
+  selectDeskTelegram(choice.dataset.deskChoice);
+}));
+createGate(desk.querySelector('.desk-gate'), () => setDeskPreview(false));
 
 function clampDeskValue(value, min, max) {
   return Math.max(min, Math.min(value, max));
 }
 
 function deskShot(panel) {
-  return panel.querySelector('.desk-media > img:not([hidden]), .desk-video:not([hidden]) .video-poster img, .desk-phone-screen img:not([hidden])');
+  return panel.querySelector('.desk-media img:not([hidden])');
 }
 
 function stopDeskExposure() {
@@ -133,7 +112,6 @@ function freezeDeskPanel(panel) {
   const still = panel.cloneNode(true);
   still.removeAttribute('id');
   for (const node of still.querySelectorAll('[id]')) node.removeAttribute('id');
-  stopDeskVideos(still);
   layer.append(still);
 
   if (exposure) {
@@ -189,10 +167,8 @@ function displayDeskProject(index, automatic) {
   const previous = deskPanels[activeProject];
   const moveFocus = !automatic && previous?.contains(document.activeElement);
   const layer = previous && !deskMotion.matches ? freezeDeskPanel(previous) : undefined;
-  if (previous) stopDeskVideos(previous);
 
   activeProject = index;
-  if (automatic) scrollAnchor = { y: window.scrollY, slot: index + .5 };
 
   for (const [position, thumb] of deskThumbs.entries()) {
     const active = position === index;
@@ -229,46 +205,8 @@ function selectDeskProject(index, automatic = false) {
   else shot.decode().then(commit, commit);
 }
 
-function deskPinTop() {
-  return deskHeader.offsetHeight + .75 * parseFloat(getComputedStyle(document.documentElement).fontSize);
-}
-
-function deskScrollRange() {
-  const start = window.scrollY + desk.getBoundingClientRect().top - deskPinTop();
-  const travel = desk.offsetHeight - deskStage.offsetHeight;
-  const accessible = document.scrollingElement.scrollHeight - window.innerHeight - start;
-  return { start, length: Math.max(1, Math.min(travel, accessible)) };
-}
-
-function syncDeskScroll() {
-  scrollFrame = 0;
-  if (!desk.hasAttribute('data-scroll')) return;
-  const { start, length } = deskScrollRange();
-  const origin = scrollAnchor ?? { y: start, slot: 0 };
-  const position = Math.floor(origin.slot + (window.scrollY - origin.y) / length * deskThumbs.length);
-  selectDeskProject(clampDeskValue(position, 0, deskThumbs.length - 1));
-}
-
-function scheduleDeskScroll() {
-  if (!scrollFrame && desk.hasAttribute('data-scroll')) scrollFrame = requestAnimationFrame(syncDeskScroll);
-}
-
-function refreshDeskLayout() {
-  const fits = desktopDesk.matches && deskPinTop() + deskStage.offsetHeight + 10 <= window.innerHeight;
-  desk.toggleAttribute('data-scroll', fits);
-  deskCue.hidden = !fits;
-  scheduleDeskScroll();
-}
-
-function revealDeskScreen() {
-  if (deskScreen.getBoundingClientRect().top < deskHeader.offsetHeight) {
-    deskScreen.scrollIntoView({ block: 'start' });
-  }
-}
-
 function jumpToDeskProject(index) {
   setDeskPreview(false);
-  scrollAnchor = { y: window.scrollY, slot: index + .5 };
   selectDeskProject(index);
 }
 
@@ -280,6 +218,12 @@ for (const [index, thumb] of deskThumbs.entries()) {
   panel.setAttribute('role', 'tabpanel');
   panel.setAttribute('aria-labelledby', thumb.id);
   panel.tabIndex = 0;
+
+  panel.querySelector('.desk-project-link').addEventListener('click', event => {
+    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    history.replaceState({ ...history.state, showcase: { project: caseKeys[index], view: telegramView } }, '');
+    setDeskPreview(false);
+  });
 
   thumb.addEventListener('click', event => {
     if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -304,14 +248,15 @@ for (const [index, thumb] of deskThumbs.entries()) {
 }
 
 deskScreen.hidden = false;
-selectDeskProject(0);
-refreshDeskLayout();
+selectDeskTelegram(restored?.view ?? requested.get('view'));
+displayDeskProject(Math.max(0, caseKeys.indexOf(initialKey)), false);
 deskPlayback.hidden = false;
+desk.querySelector('.desk-progress').hidden = false;
 setDeskPreview(previewPlaying);
 
 deskPlayback.addEventListener('click', () => setDeskPreview(!previewPlaying));
 desk.addEventListener('focusin', event => {
-  if (event.target !== deskPlayback) setDeskPreview(false);
+  if (event.target.matches(':focus-visible')) setDeskPreview(false);
 });
 desk.addEventListener('pointerdown', event => {
   const control = event.target.closest('button, a');
@@ -328,11 +273,6 @@ deskScreen.addEventListener('pointerleave', event => {
   updateDeskPreviewTimer();
 });
 
-window.addEventListener('wheel', () => setDeskPreview(false), { passive: true });
-window.addEventListener('scroll', () => {
-  setDeskPreview(false);
-  scheduleDeskScroll();
-}, { passive: true });
 document.addEventListener('visibilitychange', updateDeskPreviewTimer);
 deskMotion.addEventListener('change', () => {
   if (!deskMotion.matches) return;
@@ -345,8 +285,13 @@ const deskVisibility = new IntersectionObserver(([entry]) => {
 }, { threshold: .2 });
 deskVisibility.observe(deskScreen);
 
-window.addEventListener('resize', refreshDeskLayout, { passive: true });
-window.addEventListener('pageshow', refreshDeskLayout);
-const deskSize = new ResizeObserver(refreshDeskLayout);
-deskSize.observe(deskStage);
-deskSize.observe(deskHeader);
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  setDeskPreview(false);
+  clearDeskExposure();
+  const saved = history.state?.showcase;
+  if (!saved) return;
+  selectDeskTelegram(saved.view);
+  const index = caseKeys.indexOf(saved.project);
+  if (index >= 0 && index !== activeProject) displayDeskProject(index, false);
+});

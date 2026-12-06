@@ -8,7 +8,9 @@
   <link rel="stylesheet" href="./portfolio.css?v=3">
   <link rel="stylesheet" href="../assets/social-links.css?v=2">
   <link rel="stylesheet" href="./project-lobby.css?v=2">
+  <link rel="stylesheet" href="./project-transition.css">
   <script src="./portfolio.js?v=2" defer></script>
+  <script src="./project-transition.js" defer blocking="render"></script>
 </head>
 <body>
   <header class="site-top">
@@ -22,8 +24,16 @@
       <a class="play-link" href="../index.html">Play Interactive About</a>
     </div>
   </header>
-  <main class="shell editorial detail cinema-detail">
-    <a class="text-link back" href="./projects.html">Back to Projects</a>
+  <main class="shell editorial detail cinema-detail" data-showcase-case="cinema-monitor-az">
+    <a class="text-link back" data-project-back href="./projects.html?project=cinema-monitor-az">Back to Projects</a>
+    <div class="case-hero project-visual project-visual--telegram">
+      <div class="project-phone">
+        <div class="project-phone-screen">
+          <img data-desk-media="presale" src="../assets/cinema-monitor-presale-en.webp" alt="Park Cinema Telegram presale alert for Dune: Part Three" width="1080" height="2340">
+          <img data-desk-media="menu" src="../assets/cinema-monitor-menu-en.webp" alt="Cinema Monitor AZ v7 bot menu with Park Cinema, CineMastercard, search, and tracked films" width="1080" height="2340" hidden>
+        </div>
+      </div>
+    </div>
     <h1>Cinema Monitor AZ</h1>
 
     <p class="lead">I wanted to be one of the first to see Avengers: Doomsday and buy my ticket as soon as presales opened. So I built a Telegram bot that checks local cinema listings and alerts me when tickets go on sale.</p>

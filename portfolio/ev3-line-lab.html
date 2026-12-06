@@ -7,7 +7,9 @@
   <title>EV3 Line Lab · After the Premiere</title>
   <link rel="stylesheet" href="./portfolio.css?v=3">
   <link rel="stylesheet" href="../assets/social-links.css?v=2">
+  <link rel="stylesheet" href="./project-transition.css">
   <script src="./portfolio.js?v=2" defer></script>
+  <script src="./project-transition.js" defer blocking="render"></script>
 </head>
 <body>
   <header class="site-top">
@@ -21,12 +23,14 @@
       <a class="play-link" href="../index.html">Play Interactive About</a>
     </div>
   </header>
-  <main class="shell editorial detail">
-    <a class="text-link back" href="./projects.html">Back to Projects</a>
+  <main class="shell editorial detail" data-showcase-case="ev3-line-lab">
+    <a class="text-link back" data-project-back href="./projects.html?project=ev3-line-lab">Back to Projects</a>
+    <div class="case-hero project-visual project-visual--simulator">
+      <img src="../assets/ev3-line-lab-bonus.webp" alt="The Lab Bonus track, EV3 robot, and code editor in EV3 Line Lab" width="1919" height="1043">
+    </div>
     <p class="kicker">Additional project</p>
     <h1>EV3 Line Lab</h1>
-    <figure class="lead-media still-frame"><img src="../assets/ev3-line-lab.jpg" alt="EV3 Line Lab interface with a simulated track and a source editor" width="1440" height="810"></figure>
-    <div class="actions"><a class="button primary" href="https://alishka5629.github.io/ev3-line-lab/">Launch EV3 Line Lab</a><a class="button" href="https://github.com/alishka5629/ev3-line-lab">View Source</a></div>
+    <div class="actions"><a class="button primary" href="https://alishka5629.github.io/ev3-line-lab/">Open Simulator</a><a class="button" href="https://github.com/alishka5629/ev3-line-lab">View Source</a></div>
     <section class="text-block contribution"><h2>My contribution</h2><p>I built EV3 Line Lab as a standalone browser project to test the programs I wrote for the physical EV3 robot. I wanted to try different tracks and calibration settings in the browser and see how my MakeCode programs responded.</p></section>
 
     <section class="text-block"><h2>What it lets me test</h2><ul class="features"><li>Eight track presets</li><li>A built-in source editor that runs EV3 MakeCode programs</li><li>Automatic or manual sensor calibration</li></ul></section>
