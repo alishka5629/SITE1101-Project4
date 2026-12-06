@@ -1,5 +1,5 @@
 @media (prefers-reduced-motion: no-preference) {
-  .portfolio-entry::view-transition { background: #161b22; }
+  .portfolio-entry::view-transition { background: #14181f; }
   .portfolio-entry::view-transition-group(root),
   .portfolio-entry::view-transition-group(portfolio-name) { animation-duration: 600ms; }
 

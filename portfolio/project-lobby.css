@@ -74,7 +74,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: .4rem;
-  background: var(--ink);
+  background: var(--page);
 }
 .telegram-preview-image img {
   position: absolute;

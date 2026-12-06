@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#F5F6F7">
+  <meta name="theme-color" content="#11151D">
   <title>About · After the Premiere</title>
-  <link rel="stylesheet" href="./portfolio.css?v=4">
+  <link rel="stylesheet" href="./portfolio.css?v=5">
   <link rel="stylesheet" href="../assets/social-links.css?v=2">
-  <script src="./portfolio.js?v=2" defer></script>
+  <link rel="stylesheet" href="./backstage.css">
+  <script src="./portfolio.js?v=3" defer></script>
+  <script src="./backstage.js" defer></script>
   <style>
     .about-intro { row-gap: 0; }
     .about-portrait img { aspect-ratio: 4 / 5; object-position: 50% 25%; }
@@ -25,7 +27,7 @@
       margin-top: 1.2rem;
     }
     .favorites-collections h3 { margin-top: 0; }
-    .film-list, .track-list { list-style: none; margin: .85rem 0 0; padding: 0; }
+    .film-list { list-style: none; margin: .85rem 0 0; padding: 0; }
     .film-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.4rem, 1.3vw, 1.05rem); }
     .film-card { display: grid; height: 100%; align-content: start; border: 1px solid var(--line); background: var(--surface); text-decoration: none; }
     .film-card:hover { border-color: var(--accent); }
@@ -34,12 +36,6 @@
     .film-links { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .35rem .8rem; margin-top: .65rem; }
     .film-links p { margin: 0; font-size: .9375rem; }
     .film-links .social-link { margin-inline-start: auto; }
-    .track-list { --track-gap: clamp(.55rem, 1.3vw, 1.2rem); display: grid; gap: var(--track-gap); }
-    .track-list li { display: grid; grid-template-columns: clamp(4rem, 10.5vw, 6rem) minmax(0, 1fr); align-items: center; gap: .8rem; }
-    .track-list li + li { padding-top: var(--track-gap); border-top: 1px solid var(--line); }
-    .track-list img { width: 100%; height: auto; aspect-ratio: 1; border: 1px solid var(--line); }
-    .track-list strong { display: block; color: var(--ink); line-height: 1.25; }
-    .track-list span { display: block; margin-top: .15rem; color: var(--muted); font-size: .875rem; }
 
     @media (min-width: 701px) {
       .about-intro { grid-template-rows: max-content 1fr; }
@@ -58,6 +54,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#content">Skip to content</a>
   <header class="site-top">
     <div class="shell top-row">
       <a class="brand" href="./index.html"><span class="brand-frame" aria-hidden="true"></span>After the Premiere</a>
@@ -65,11 +62,14 @@
         <a href="./index.html">Home</a>
         <a href="./about.html" aria-current="page">About</a>
         <a href="./projects.html">Projects</a>
+        <a href="./resume.html">Résumé</a>
+        <a href="./index.html#contact">Contact</a>
       </nav>
+      <button class="button search-toggle" type="button" aria-haspopup="dialog" data-search hidden>Search</button>
       <a class="play-link" href="../index.html">Play Interactive About</a>
     </div>
   </header>
-  <main class="shell editorial about-intro">
+  <main id="content" class="shell editorial about-intro">
     <div>
       <h1>About Ali</h1>
       <p class="lead">I’m Ali Dzhafarov, a Computer Engineering student at ADA University.</p>
@@ -103,6 +103,27 @@
         <p>What interests me most about machine learning is training a model myself. I’d like to see how its results change as it learns.</p>
       </section>
     </div>
+    <div class="about-extra">
+      <section class="home-section" aria-labelledby="skills-title">
+        <header class="section-heading"><h2 id="skills-title">Skills in practice</h2><a class="text-link" href="./resume.html">View résumé</a></header>
+        <div class="skill-grid">
+          <section><h3>Languages</h3><div class="skill-links"><a href="./index.html?skill=javascript#projects">JavaScript</a></div><p>Used in <a href="./ev3-line-lab.html">EV3 Line Lab</a> and <a href="./cinema-monitor-az.html">Cinema Monitor AZ</a>.</p></section>
+          <section><h3>Hardware &amp; Robotics</h3><div class="skill-links"><a href="./index.html?skill=logic-gates#projects">Logic gates</a><a href="./index.html?skill=ev3#projects">LEGO EV3</a><a href="./index.html?skill=sensors#projects">Reflectance sensors</a></div><p>Applied in the <a href="./hardware.html">OR gate circuit</a> and the <a href="./robotics.html">line-following robot</a>.</p></section>
+          <section><h3>Web</h3><div class="skill-links"><a href="./index.html?skill=simulator#projects">Browser simulation</a><a href="./index.html?skill=workers#projects">Cloudflare Workers</a><a href="./index.html?skill=telegram#projects">Telegram Bot API</a></div><p>Built a <a href="./ev3-line-lab.html">browser simulator</a> and a <a href="./cinema-monitor-az.html">presale notification bot</a>.</p></section>
+          <section><h3>Tools</h3><div class="skill-links"><a href="./index.html?skill=makecode#projects">MakeCode</a><a href="./index.html?skill=three#projects">Three.js</a><a href="./index.html?skill=wrangler#projects">Wrangler</a></div><p>Used across the <a href="./hour-of-code.html">classroom session</a>, <a href="./ev3-line-lab.html">simulator</a>, and <a href="./cinema-monitor-az.html">bot deployment</a>.</p></section>
+        </div>
+      </section>
+      <section class="home-section" aria-labelledby="timeline-title">
+        <h2 id="timeline-title">Timeline</h2>
+        <ol class="timeline">
+          <li data-timeline><h3>ADA University</h3><p>Studying Computer Engineering.</p></li>
+          <li data-timeline><time datetime="2026-11-28">Nov 28, 2026</time><h3><a href="./hour-of-code.html">Hour of Code</a></h3><p>Led a Bug Arena session for 24 ninth-grade students.</p></li>
+          <li data-timeline><h3><a href="./robotics.html">LEGO EV3 line-following robot</a></h3><p>Led the team and wrote the robot’s line-following programs.</p></li>
+          <li data-timeline><h3>Independent tools</h3><p>Built <a href="./ev3-line-lab.html">EV3 Line Lab</a> to test robot code and <a href="./cinema-monitor-az.html">Cinema Monitor AZ</a> to track ticket presales.</p></li>
+          <li data-timeline><h3><a href="../index.html#on-stage">Shakespeare on stage</a></h3><p>Played William Shakespeare in a short stage performance.</p></li>
+        </ol>
+      </section>
+    </div>
     <section class="text-block favorites" aria-labelledby="favorites-title">
       <h2 id="favorites-title">On My Screen &amp; In My Head</h2>
       <div class="favorites-collections">
@@ -112,15 +133,27 @@
             <li><a class="film-card" href="https://letterboxd.com/film/mulholland-drive/">
               <img src="../assets/mulholland-drive-poster.jpg" alt="" width="500" height="750" loading="lazy">
               <span>Mulholland Drive</span>
-            </a></li>
+            </a>
+            <details class="film-details">
+              <summary aria-label="Film details for Mulholland Drive">Film details</summary>
+              <p><time datetime="2001">2001</time> · Directed by David Lynch</p>
+            </details></li>
             <li><a class="film-card" href="https://letterboxd.com/film/open-your-eyes/">
               <img src="../assets/open-your-eyes-poster.jpg" alt="" width="500" height="750" loading="lazy">
               <span>Open Your Eyes (Abre los ojos)</span>
-            </a></li>
+            </a>
+            <details class="film-details">
+              <summary aria-label="Film details for Open Your Eyes (Abre los ojos)">Film details</summary>
+              <p><time datetime="1997">1997</time> · Directed by Alejandro Amenábar</p>
+            </details></li>
             <li><a class="film-card" href="https://letterboxd.com/film/2001-a-space-odyssey/">
               <img src="../assets/2001-a-space-odyssey-poster.jpg" alt="" width="500" height="750" loading="lazy">
               <span>2001: A Space Odyssey</span>
-            </a></li>
+            </a>
+            <details class="film-details">
+              <summary aria-label="Film details for 2001: A Space Odyssey">Film details</summary>
+              <p><time datetime="1968">1968</time> · Directed by Stanley Kubrick</p>
+            </details></li>
           </ul>
           <div class="film-links">
             <p>Special mention · Twin Peaks</p>
@@ -129,26 +162,32 @@
         </div>
         <div class="favorites-tracks">
           <h3>In My Head</h3>
-          <ul class="track-list" role="list">
-            <li>
-              <img src="../assets/the-wall-cover.jpg" alt="" width="400" height="400" loading="lazy">
-              <div><strong>Comfortably Numb</strong><span>Pink Floyd</span></div>
-            </li>
-            <li>
-              <img src="../assets/heroes-cover.jpg" alt="" width="400" height="400" loading="lazy">
-              <div><strong>Heroes</strong><span>David Bowie</span></div>
-            </li>
-            <li>
-              <img src="../assets/innuendo-cover.jpg" alt="" width="400" height="400" loading="lazy">
-              <div><strong>Innuendo</strong><span>Queen</span></div>
-            </li>
-          </ul>
+          <div class="record-player">
+            <div class="record" data-record aria-hidden="true"><span></span></div>
+            <div class="record-controls" hidden>
+              <label for="track-choice">Track</label>
+              <select id="track-choice">
+                <option>Comfortably Numb — Pink Floyd</option>
+                <option>Heroes — David Bowie</option>
+                <option>Innuendo — Queen</option>
+              </select>
+              <button class="button" type="button" data-record-play aria-pressed="false">Play</button>
+              <output class="record-status" data-record-status role="status">Visual playback</output>
+            </div>
+            <noscript><ul class="track-fallback"><li>Comfortably Numb — Pink Floyd</li><li>Heroes — David Bowie</li><li>Innuendo — Queen</li></ul></noscript>
+          </div>
         </div>
       </div>
     </section>
   </main>
   <footer class="site-bottom"><div class="shell footer-row">
     <span>Ali Dzhafarov</span>
+    <nav class="footer-shortcuts" aria-label="Portfolio shortcuts">
+      <a href="./index.html#lab">Lab</a>
+      <a href="./resume.html">Résumé</a>
+      <a href="./index.html#contact">Contact</a>
+      <a href="../index.html">Play Interactive About</a>
+    </nav>
     <nav class="social-links" aria-label="Social links">
       <a class="social-link" href="https://github.com/alishka5629/SITE1101-Project4"><img src="../assets/github.svg" alt="" width="20" height="20"> GitHub Repo</a>
       <a class="social-link" href="https://boxd.it/dHsXT"><img class="letterboxd-icon" src="../assets/letterboxd-dots.svg" alt="" width="28" height="20"> Letterboxd</a>
