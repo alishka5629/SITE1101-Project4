@@ -102,7 +102,8 @@ button.button { cursor: pointer; }
 @media (max-width: 700px) {
   :root { --portfolio-header-height: 6rem; }
   .top-row { flex-wrap: wrap; justify-content: space-between; gap: .2rem .7rem; padding-block: .55rem; }
-  .top-row nav { order: 3; width: 100%; gap: 1.35rem; }
+  .top-row nav { order: 3; width: 100%; justify-content: space-between; gap: .2rem; }
+  .top-row nav a { white-space: nowrap; font-size: clamp(.71rem, 2.3vw, .875rem); }
   .play-link { font-size: .775rem; }
   .about-intro, .gallery { grid-template-columns: minmax(0, 1fr); }
   .portrait-frame img { max-height: none; }

@@ -100,7 +100,7 @@
   margin-bottom: clamp(1.35rem, 3.8vw, 3rem);
 }
 .cut-heading h2 { margin-top: .32rem; }
-.cut-split, .cut-skills, .cut-bench, .cut-media-collections {
+.cut-split {
   display: grid;
   gap: clamp(1.25rem, 4vw, 3.75rem);
   align-items: start;
@@ -108,21 +108,21 @@
 }
 .cut-split .intro { color: var(--muted); max-width: 38ch; font-size: clamp(1.12rem, 2vw, 1.42rem); }
 .cut-split .text-link { margin-top: .8rem; }
-.cut-cues, .cut-evidence, .cut-tool {
+.cut-cues {
   border: 1px solid var(--line);
   background: var(--surface);
   padding: clamp(1rem, 2.4vw, 1.7rem);
 }
-.cut-cues h3, .cut-evidence h3 { margin-bottom: .55rem; }
-.cut-cues details, .cut-evidence details { border-top: 1px solid var(--line); }
-.cut-cues summary, .cut-evidence summary {
+.cut-cues h3 { margin-bottom: .55rem; }
+.cut-cues details { border-top: 1px solid var(--line); }
+.cut-cues summary {
   color: var(--ink);
   padding: .65rem .15rem;
   cursor: pointer;
   font-weight: 650;
 }
 .cut-main details[open] > summary { color: var(--accent); }
-.cut-cues details p, .cut-evidence details p { color: var(--muted); padding: 0 .15rem .7rem; }
+.cut-cues details p { color: var(--muted); padding: 0 .15rem .7rem; }
 .cut-rail {
   display: none;
   position: fixed;
@@ -140,7 +140,7 @@
   text-decoration: none;
   border-inline-start: 1px solid var(--line);
 }
-.cut-rail a:hover, .cut-rail a[aria-current] {
+.cut-rail a:hover, .cut-rail a.is-current {
   border-inline-start-color: var(--accent);
   color: var(--accent);
   background: var(--accent-soft);
@@ -197,90 +197,6 @@
 }
 .stack-enabled .cut-frame + .reel-flow { margin-top: clamp(3rem, 13vh, 8rem); }
 
-.cut-skills { grid-template-columns: .9fr 1.1fr; }
-.cut-timeline {
-  position: relative;
-  list-style: none;
-  padding-inline-start: 1.2rem;
-  margin: 1.25rem 0 0;
-}
-.cut-timeline::before, .cut-timeline::after {
-  content: "";
-  position: absolute;
-  inset: .25rem auto .3rem 0;
-  width: 1px;
-  background: var(--line);
-}
-.cut-timeline::after {
-  background: var(--accent);
-  transform: scaleY(var(--timeline-fill, 1));
-  transform-origin: top;
-}
-.cut-timeline li { position: relative; padding-bottom: 1.2rem; }
-.cut-timeline li:last-child { padding-bottom: 0; }
-.cut-timeline li::before {
-  content: "";
-  position: absolute;
-  left: -1.43rem;
-  top: .48rem;
-  z-index: 1;
-  width: .48rem;
-  height: .48rem;
-  border: 1px solid var(--accent);
-  border-radius: 50%;
-  background: var(--page);
-}
-.cut-timeline p, .cut-evidence .interests, .cut-tool p { color: var(--muted); }
-.cut-evidence section + section { margin-top: 1.05rem; }
-.cut-evidence details:nth-last-child(1) { border-bottom: 1px solid var(--line); }
-.cut-evidence .interests { border-top: 1px solid var(--line); padding-top: .65rem; }
-
-.cut-tool { display: grid; gap: .9rem; min-width: 0; }
-.cut-tool h3 { font: 400 2rem/1 var(--serif); }
-.cut-tool select {
-  padding: .65rem;
-  border: 1px solid var(--line);
-  border-radius: .3rem;
-  background: var(--page);
-  color: var(--ink);
-  font: inherit;
-}
-.bench-gate, .bench-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
-.bench-gate label { font-weight: 650; }
-.bench-lamp { display: inline-flex; align-items: center; gap: .45rem; margin-inline-start: auto; font: 500 .75rem/1.4 var(--mono); }
-.bench-lamp::before { content: ""; width: 1rem; height: 1rem; border-radius: 50%; border: 1px solid #a18f77; background: #524742; }
-.bench-lamp.on::before { background: #ffd189; box-shadow: 0 0 1rem #efbd68; }
-.bench-table { width: 100%; border-collapse: collapse; text-align: center; font: 500 .78rem/1.5 var(--mono); }
-.bench-table caption { text-align: start; padding: .2rem 0; color: var(--muted); font-size: .75rem; }
-.bench-table :is(th,td) { padding: .43rem; border-bottom: 1px solid var(--line); }
-.bench-table [aria-current="true"] { color: var(--accent); background: #46382d; }
-.bench-table .bench-row-label { min-width: 2.4rem; }
-.cut-tool .bench-track { width: 100%; height: auto; background: #d4c8b3; border: 1px solid var(--line); }
-.bench-track path { fill: none; stroke: #221f29; stroke-width: 10; }
-.bench-track .tire { fill: #241d28; }
-.bench-track .body { fill: #a16c39; stroke: #201b24; stroke-width: 1.4; }
-.bench-track .sensor { fill: #ffd189; stroke: #221f29; }
-.bench-output { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem 1.2rem; font: 500 .76rem/1.5 var(--mono); color: var(--muted); }
-.bench-controls input { accent-color: var(--accent); max-width: 100%; }
-.cut-media-collections { grid-template-columns: 1.6fr 1fr; }
-.cut-media-collections h3 { font: 400 1.9rem/1 var(--serif); margin-bottom: 1rem; }
-.cut-films {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(.5rem, 1.6vw, 1.05rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.cut-films .film-card { display: block; color: var(--ink); font-weight: 650; text-decoration: none; }
-.cut-films img { width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: contain; border: 1px solid var(--line); margin-bottom: .45rem; }
-.cut-films a:hover { color: var(--accent); }
-.cut-films p { color: var(--muted); font-size: .77rem; margin-top: .25rem; }
-.cut-media-collections .film-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .75rem; margin-top: .75rem; font-size: .84rem; }
-.cut-media-collections .record-player { margin-top: 0; background: #20202e; }
-.cut-media-collections .record span { background: linear-gradient(23deg, #8b674b 45%, #efc58b 45% 50%, #9e7955 50%); }
-.cut-contact { margin-top: clamp(2rem, 6vw, 4rem); padding-top: 1.25rem; border-top: 1px solid var(--line); }
-.cut-contact h3 { font: 400 2.25rem/1 var(--serif); margin-bottom: .7rem; }
 .cut-credits {
   padding-block: clamp(2.8rem, 8vw, 6rem);
   border-top: 1px solid var(--line);
@@ -296,7 +212,7 @@
   .cut-hero { min-height: auto; }
 }
 @media (max-width: 44rem) {
-  .cut-hero, .cut-split, .cut-skills, .cut-bench, .cut-media-collections, .cut-frame-link { grid-template-columns: minmax(0,1fr); }
+  .cut-hero, .cut-split, .cut-frame-link { grid-template-columns: minmax(0,1fr); }
   .cut-hero { gap: 1.65rem; }
   .cut-portrait { width: min(100%, 16rem); }
 }
