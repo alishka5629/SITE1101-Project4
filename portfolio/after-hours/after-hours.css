@@ -37,7 +37,9 @@ pre {overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#15121
   .after-hours::before { inset-inline: -.75rem; }
 }
 .midnight-controls {margin-block:1rem;align-items:center}
-.reel {overflow-x:auto;scrollbar-width:thin;padding:1rem .25rem;overscroll-behavior-inline:contain}
+.reel {overflow-x:auto;padding:1rem .25rem;overscroll-behavior-inline:contain}
+#reel {scrollbar-width:none}
+#reel::-webkit-scrollbar {display:none}
 .reel-track {display:flex;width:max-content;gap:.9rem}
 .poster {position:relative;display:grid;align-content:end;text-align:left;overflow:hidden;flex:0 0 clamp(8rem,18vw,11rem);aspect-ratio:2/3;padding:.7rem;isolation:isolate;border-color:color-mix(in srgb,var(--card-accent),var(--line) 55%);border-radius:.3rem;background:#1e1927;color:var(--ink)}
 .poster::before {position:absolute;inset:0;z-index:-1;content:"";background:radial-gradient(ellipse at 35% 24%,color-mix(in srgb,var(--card-accent) 60%,#17131b),#201923 66%);transition:filter .18s}
