@@ -38,12 +38,6 @@ poster?.addEventListener('click', () => {
 });
 
 {
-  const printButton = document.querySelector('[data-print]');
-  if (printButton) {
-    printButton.hidden = false;
-    printButton.addEventListener('click', () => window.print());
-  }
-
   const trigger = document.querySelector('[data-search]');
   if (trigger && typeof HTMLDialogElement !== 'undefined' && 'showModal' in HTMLDialogElement.prototype) {
     const destinations = [
@@ -57,8 +51,7 @@ poster?.addEventListener('click', () => {
       ['Cinema Monitor AZ', './cinema-monitor-az.html', 'cloudflare telegram bot presale'],
       ['Skills', './index.html#skills', 'skill map live playground demos'],
       ['After Hours', './index.html#after-hours', 'movies music midnight reel vibe match'],
-      ['About', './index.html#about', 'bio cue sheet'],
-      ['Résumé', './resume.html', 'cv print resume'],
+      ['About', './index.html#about', 'bio portrait'],
       ['Contact', './index.html#contact', 'social github instagram letterboxd'],
       ['Play Interactive About', '../index.html', 'game film chapters'],
     ];
@@ -67,7 +60,7 @@ poster?.addEventListener('click', () => {
     dialog.setAttribute('aria-labelledby', 'search-title');
     dialog.innerHTML = '<header><h2 id="search-title">Search</h2><form method="dialog"><button class="button">Close</button></form></header>' +
       '<label for="search-query">Find a page or project</label><input id="search-query" type="search" autocomplete="off">' +
-      '<ul class="search-results"></ul><p data-search-empty role="status" hidden>No results. Try a project name, “CV”, or “game”.</p>';
+      '<ul class="search-results"></ul><p data-search-empty role="status" hidden>No results. Try a project name or “game”.</p>';
     const input = dialog.querySelector('input');
     const empty = dialog.querySelector('[data-search-empty]');
     const list = dialog.querySelector('ul');

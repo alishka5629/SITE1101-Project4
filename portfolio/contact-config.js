@@ -4,6 +4,5 @@
 const portfolioContact = Object.freeze({
   email: '',
   linkedin: '',
-  cvPdf: '',
   formEndpoint: '',
 });

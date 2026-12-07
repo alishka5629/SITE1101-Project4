@@ -52,8 +52,6 @@
 .desk-copy h2 { font-size: clamp(1.55rem, 3.2vw, 3rem); letter-spacing: -.032em; text-wrap: balance; }
 .desk-copy p { max-width: 32ch; color: var(--muted); line-height: 1.55; }
 .desk-interactions { padding: 0 clamp(1rem, 3vw, 2.25rem) 1rem; }
-.desk-options { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; }
-.desk-options .button { padding-inline: .65rem; font-size: .825rem; }
 
 .desk-reel {
   grid-area: strip;
@@ -98,7 +96,7 @@
 .desk-thumb:hover, .desk-thumb[aria-selected="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .desk-thumb-image { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--page); }
 .desk-thumb-image img { width: 100%; height: 100%; object-fit: cover; object-position: var(--thumb-focus); }
-#thumb-cinema-monitor-az { --thumb-focus: 50% 77%; }
+#thumb-cinema-monitor-az img { object-fit: contain; }
 
 @media (min-width: 840px) {
   .desk-panel { grid-template-columns: minmax(0, 1.9fr) minmax(17rem, 1fr); grid-template-rows: 1fr auto; }

@@ -8,6 +8,7 @@ const make = (tag,text) => {
   return element;
 };
 const label = word => word[0].toUpperCase() + word.slice(1);
+const years = film => film.endYear ? film.year + "–" + film.endYear : String(film.year);
 
 export function initAfterHours(data) {
   const area = byId("after-hours");
@@ -33,18 +34,27 @@ export function initAfterHours(data) {
     if (film.poster) {
       const image = make("img");
       image.src = film.poster;
-      image.alt = "";
+      image.alt = copy ? "" : film.posterAlt ?? "";
+      if (film.posterWidth && film.posterHeight) {
+        image.width = film.posterWidth;
+        image.height = film.posterHeight;
+      }
       image.loading = "lazy";
+      image.addEventListener("error", () => image.remove(), { once: true });
       element.append(image);
     }
-    element.append(make("strong",film.title),make("small",film.year));
+    element.append(make("strong",film.title),make("small",years(film)));
     return element;
   }
 
   function showFilm(film) {
-    byId("film-info").textContent = film.title + " (" + film.year + ") · " + film.director + ". " + film.note;
+    const attribution = film.creators
+      ? film.type + " created by " + film.creators.join(" and ")
+      : film.director;
+    byId("film-info").textContent = film.title + " (" + years(film) + ") · " + attribution + ". " + film.note;
     const link = byId("film-link");
-    link.href = film.letterboxd;
+    link.href = film.watchUrl ?? film.letterboxd;
+    link.textContent = film.watchUrl ? "View series" : "Open film on Letterboxd ↗";
     link.hidden = false;
   }
 

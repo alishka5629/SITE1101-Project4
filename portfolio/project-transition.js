@@ -54,19 +54,8 @@
 
     const key = study.dataset.showcaseCase;
     const origin = current.searchParams.get('from');
-    const showMenu = key === 'cinema-monitor-az' && current.searchParams.get('view') === 'menu';
-    if (showMenu) {
-      for (const image of hero.querySelectorAll('[data-desk-media]')) {
-        image.hidden = image.dataset.deskMedia !== 'menu';
-      }
-    }
-
-    const fallback = new URL(caseBack.href);
     if (origin === 'home') {
       caseBack.href = new URL('#frame-' + key, home);
-    } else if (showMenu) {
-      fallback.searchParams.set('view', 'menu');
-      caseBack.href = fallback;
     }
 
     caseBack.addEventListener('click', event => {

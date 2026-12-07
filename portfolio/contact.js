@@ -34,20 +34,6 @@
     }
   }
 
-  if (config.cvPdf) {
-    const pdf = new URL(config.cvPdf, location.href);
-    if (pdf.origin === location.origin && /\.pdf$/i.test(pdf.pathname)) {
-      fetch(pdf, { method: 'HEAD' }).then(response => {
-        if (!response.ok || !response.headers.get('content-type')?.startsWith('application/pdf')) return;
-        for (const link of document.querySelectorAll('[data-cv-download]')) {
-          link.href = pdf.href;
-          link.setAttribute('download', '');
-          link.hidden = false;
-        }
-      }).catch(() => {});
-    }
-  }
-
   const form = document.querySelector('[data-contact-form]');
   if (form && /^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(config.formEndpoint)) {
     const status = form.querySelector('[data-form-status]');

@@ -108,21 +108,6 @@
 }
 .cut-split .intro { color: var(--muted); max-width: 38ch; font-size: clamp(1.12rem, 2vw, 1.42rem); }
 .cut-split .text-link { margin-top: .8rem; }
-.cut-cues {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  padding: clamp(1rem, 2.4vw, 1.7rem);
-}
-.cut-cues h3 { margin-bottom: .55rem; }
-.cut-cues details { border-top: 1px solid var(--line); }
-.cut-cues summary {
-  color: var(--ink);
-  padding: .65rem .15rem;
-  cursor: pointer;
-  font-weight: 650;
-}
-.cut-main details[open] > summary { color: var(--accent); }
-.cut-cues details p { color: var(--muted); padding: 0 .15rem .7rem; }
 .cut-rail {
   display: none;
   position: fixed;

@@ -61,26 +61,6 @@ function setDeskPreview(playing) {
 
 for (const image of deskScreen.querySelectorAll('img')) image.loading = 'eager';
 
-const telegramPanel = document.querySelector('#desk-cinema-monitor-az');
-const telegramLink = telegramPanel.querySelector('.desk-project-link');
-const telegramChoices = [...telegramPanel.querySelectorAll('[data-desk-choice]')];
-let telegramView = 'presale';
-
-function selectDeskTelegram(view) {
-  telegramView = view === 'menu' ? 'menu' : 'presale';
-  for (const image of telegramPanel.querySelectorAll('[data-desk-media]')) {
-    image.hidden = image.dataset.deskMedia !== telegramView;
-  }
-  for (const choice of telegramChoices) {
-    choice.setAttribute('aria-pressed', String(choice.dataset.deskChoice === telegramView));
-  }
-  telegramLink.href = './cinema-monitor-az.html?from=showcase' + (telegramView === 'menu' ? '&view=menu' : '');
-}
-
-telegramChoices.forEach(choice => choice.addEventListener('click', () => {
-  setDeskPreview(false);
-  selectDeskTelegram(choice.dataset.deskChoice);
-}));
 createGate(desk.querySelector('.desk-gate'), () => setDeskPreview(false));
 
 function clampDeskValue(value, min, max) {
@@ -222,7 +202,7 @@ for (const [index, thumb] of deskThumbs.entries()) {
 
   panel.querySelector('.desk-project-link').addEventListener('click', event => {
     if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    history.replaceState({ ...history.state, showcase: { project: caseKeys[index], view: telegramView } }, '');
+    history.replaceState({ ...history.state, showcase: { project: caseKeys[index] } }, '');
     setDeskPreview(false);
     pendingProject = undefined;
     clearDeskExposure();
@@ -251,7 +231,6 @@ for (const [index, thumb] of deskThumbs.entries()) {
 }
 
 deskScreen.hidden = false;
-selectDeskTelegram(restored?.view ?? requested.get('view'));
 displayDeskProject(Math.max(0, caseKeys.indexOf(initialKey)), false);
 deskPlayback.hidden = false;
 desk.querySelector('.desk-progress').hidden = false;
@@ -294,7 +273,6 @@ window.addEventListener('pageshow', event => {
   clearDeskExposure();
   const saved = history.state?.showcase;
   if (!saved) return;
-  selectDeskTelegram(saved.view);
   const index = caseKeys.indexOf(saved.project);
   if (index >= 0 && index !== activeProject) displayDeskProject(index, false);
 });
