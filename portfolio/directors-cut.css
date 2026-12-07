@@ -91,6 +91,10 @@
   border: 1px solid #6c6272;
 }
 .cut-act { padding-block: clamp(2.9rem, 7.5vw, 6.75rem); border-top: 1px solid var(--line); }
+.cut-act#about {
+  padding-block: clamp(3.4rem, 8vw, 7.25rem) clamp(1.85rem, 4.4vw, 4rem);
+  scroll-margin-top: .5rem;
+}
 .cut-heading {
   display: flex;
   flex-wrap: wrap;
