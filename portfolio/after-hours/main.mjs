@@ -1,14 +1,14 @@
 import {installSectionNav} from "./scroll-nav.mjs";
 import {initSkills} from "./skills.mjs";
 import {initPlayground} from "./playground.mjs";
-import {initAfterHours} from "./after-hours.mjs?v=2";
+import {initAfterHours} from "./after-hours.mjs?v=3";
 
 const links = [...document.querySelectorAll(".site-top nav a")];
 installSectionNav(document.querySelector(".site-top"),links,links.map(link => document.getElementById(link.hash.slice(1))));
 initSkills();
 initPlayground();
 try {
-  const response = await fetch(new URL("after-hours-data.json?v=2",import.meta.url));
+  const response = await fetch(new URL("after-hours-data.json?v=3",import.meta.url));
   if (!response.ok) throw new Error("Film data load failed");
   initAfterHours(await response.json());
 } catch (error) {

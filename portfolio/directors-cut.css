@@ -103,7 +103,7 @@
 .cut-split {
   display: grid;
   gap: clamp(1.25rem, 4vw, 3.75rem);
-  align-items: start;
+  align-items: center;
   grid-template-columns: 1fr 1fr;
 }
 .cut-split .intro { color: var(--muted); max-width: 38ch; font-size: clamp(1.12rem, 2vw, 1.42rem); }

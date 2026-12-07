@@ -125,6 +125,7 @@ export function initAfterHours(data) {
     button.append(mark,make("strong",record.title),make("small",record.artist));
     button.type = "button";
     button.dataset.record = record.id;
+    button.setAttribute("aria-label",record.title + " by " + record.artist);
     button.setAttribute("aria-pressed","false");
     button.style.setProperty("--sleeve",record.color);
     records.append(button);
@@ -137,7 +138,9 @@ export function initAfterHours(data) {
     renderVinyl();
   });
   function renderVinyl() {
-    byId("turntable").classList.toggle("spinning",playing);
+    const turntable = byId("turntable");
+    turntable.classList.toggle("spinning",playing);
+    turntable.style.setProperty("--record-color",vinyl.color);
     area.style.setProperty("--glow",vinyl.color);
     records.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed",String(item.dataset.record === vinyl.id)));
     playback.textContent = playing ? "Pause record" : "Play record";
@@ -163,6 +166,7 @@ export function initAfterHours(data) {
   byId("coverage").textContent = data.tracks.length + " mood-tagged tracks from " + data.exportCounts.tracks + " in my playlist.";
   for (const id of ["reel-controls","reel","mood-controls","math-details","double-feature"]) byId(id).hidden = false;
   selectFilm(0);
+  byId("turntable").style.setProperty("--record-color",vinyl.color);
   records.firstElementChild.setAttribute("aria-pressed","true");
   animateReel(byId("reel"),cards,byId("reel-next"),byId("reel-prev"),byId("reel-pause"));
 }
