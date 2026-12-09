@@ -53,9 +53,15 @@ export function initAfterHours(data) {
       : film.director;
     byId("film-info").textContent = film.title + " (" + years(film) + ") · " + attribution + ". " + film.note;
     const link = byId("film-link");
-    link.href = film.watchUrl ?? film.letterboxd;
-    link.textContent = film.watchUrl ? "View series" : "Open film on Letterboxd ↗";
-    link.hidden = false;
+    const url = film.watchUrl ?? film.letterboxd;
+    if (url) {
+      link.href = url;
+      link.textContent = film.watchUrl ? "View series" : "Open film on Letterboxd ↗";
+      link.hidden = false;
+    } else {
+      link.removeAttribute("href");
+      link.hidden = true;
+    }
   }
 
   function selectFilm(index) {

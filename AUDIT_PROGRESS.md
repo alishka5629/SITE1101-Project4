@@ -38,6 +38,6 @@ Comparing `checkpoint/pre-audit` (`ddd24a5`) vs. refined `audit/technical-polish
   - Total redundant image payload saved: **1,032.6 KB** across `.desk-strip` and Midnight Reel, with all original files in `assets/` and `assets/posters/` preserved verbatim.
 - **GitHub Pages & External Link Audit**:
   - **0 relative path or case-sensitivity issues** across all 10 HTML pages and `after-hours-data.json` (100% compatible with GitHub Pages `/SITE1101-Project4/` subpath).
-  - **21/23 external URLs returned HTTP 200 OK**.
-  - Noted 2 external responses: `https://boxd.it/dHsXT` returned `403` to automated Python User-Agent (Cloudflare bot check on Letterboxd profile short-links; works in browsers), and `https://www.paramountplus.com/shows/twin_peaks/` returned `404` (Paramount+ show URL changed/geo-gated; left untouched to preserve user content links unless user asks to update).
+  - **21/22 external URLs returned HTTP 200 OK** (with 1 expected `403` Cloudflare bot check on `https://boxd.it/dHsXT` for automated Python User-Agent; works in browsers).
+  - Removed the broken Paramount+ Twin Peaks URL (`https://www.paramountplus.com/shows/twin_peaks/`, HTTP 404; `twin-peaks` and Showtime URLs also returned 404) and guarded `#film-link` in `after-hours.mjs` so Twin Peaks poster, credits, notes, and Vibe Match scores remain intact without a broken link.
 - **Regression Suite**: All functional checks across `/`, `/portfolio/`, `/portfolio/projects.html`, `/portfolio/about.html`, and `/portfolio/hardware.html` passed with 0 uncaught JS exceptions.
