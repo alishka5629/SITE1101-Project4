@@ -147,15 +147,19 @@ pre {overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#100f1
 .after-hours::after {
   content: "";
   position: absolute;
-  inset-block: 0;
-  inset-inline: calc(0px - clamp(1rem, 4vw, 4rem));
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse 85% 65% at 52% 48%,
-    color-mix(in srgb, var(--glow) 28%, transparent),
-    color-mix(in srgb, var(--glow) 16%, transparent) 44%,
-    color-mix(in srgb, var(--glow) 4%, transparent) 76%,
-    transparent 96%);
+  background:
+    radial-gradient(ellipse 44% 26rem at 50% 24%,
+      color-mix(in srgb, var(--glow) 15%, transparent) 0%,
+      color-mix(in srgb, var(--glow) 6.5%, transparent) 44%,
+      color-mix(in srgb, var(--glow) 1.5%, transparent) 72%,
+      transparent 92%),
+    radial-gradient(ellipse 34% 20rem at 44% 78%,
+      color-mix(in srgb, var(--glow) 11%, transparent) 0%,
+      color-mix(in srgb, var(--glow) 4%, transparent) 48%,
+      transparent 88%);
 }
 .reel-bar {display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1rem 1.5rem}
 .reel-bar .lead {margin-top:.35rem;color:var(--muted);max-width:44ch}
@@ -697,7 +701,6 @@ pre {overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#100f1
   .skill-inspector,.lab-split,.vibe-stage {grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:730px){
-  .after-hours::after{inset-inline:-.75rem}
   .mood-grid{grid-template-columns:minmax(0,1fr)}
   .screening-top{flex-direction:column;align-items:flex-start;gap:.2rem}
 }
