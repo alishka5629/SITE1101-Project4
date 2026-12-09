@@ -498,6 +498,7 @@ pre {overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#100f1
   .after-hours::before{inset-inline:-.75rem}
   .mood-grid,.analog-console{grid-template-columns:minmax(0,1fr)}
   .double-feature-box{grid-column:auto}
+  .screening-top{flex-direction:column;align-items:flex-start;gap:.2rem}
 }
 @media(max-width:370px){
   .records button{grid-template-columns:1.75rem minmax(0,1fr)}

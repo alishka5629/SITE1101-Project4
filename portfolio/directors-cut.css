@@ -387,15 +387,19 @@
 .frame-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: .35rem;
-  margin-top: .85rem;
+  align-items: center;
+  gap: .25rem 0;
+  margin-top: .95rem;
 }
 .frame-tags span {
-  padding: .2rem .48rem;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--page) 75%, transparent);
-  color: var(--muted);
-  font: 500 .7rem/1.25 var(--mono);
+  color: var(--accent);
+  font: 500 .72rem/1.35 var(--mono);
+  letter-spacing: .04em;
+}
+.frame-tags span:not(:last-child)::after {
+  content: "/";
+  margin-inline: .55rem;
+  color: var(--line-strong);
 }
 .cut-frame .button { margin-top: 1.05rem; }
 .cut-frame-media {
@@ -414,22 +418,48 @@
 }
 .stack-enabled .cut-frame + .reel-flow { margin-top: clamp(3rem, 13vh, 8rem); }
 
-/* Contact & Credits */
+/* Contact Spread & Credits */
+.contact-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+  align-items: end;
+}
+.contact-copy .cut-heading { margin-bottom: 1rem; }
 .contact-lead {
-  max-width: 42ch;
-  margin-bottom: 1.25rem;
+  max-width: 40ch;
+  margin: 0;
   color: var(--muted);
-  font-size: clamp(1rem, 1.5vw, 1.14rem);
+  font-size: clamp(1.04rem, 1.6vw, 1.2rem);
+}
+.contact-actions-col {
+  display: grid;
+  gap: .9rem;
+  padding: 1.35rem;
+  border-inline-start: 1px solid var(--line-strong);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--surface) 78%, transparent) 0%, transparent 90%);
 }
 .cut-credits {
   position: relative;
-  padding-block: clamp(3.2rem, 8vw, 6.5rem);
+  padding-block: clamp(3.5rem, 8vw, 6.5rem);
   border-top: 1px solid var(--line);
   text-align: center;
-  background: radial-gradient(ellipse 60% 14rem at 50% 50%, #241d3155 0, transparent 78%);
+  background: radial-gradient(ellipse 62% 16rem at 50% 48%, #261e3466 0, transparent 78%);
 }
-.cut-credits p { color: var(--muted); margin-top: .7rem; }
-.cut-credits .button { margin-top: 1.2rem; }
+.cut-credits h2 { margin-top: .45rem; }
+.cut-credits p:not(.cut-label) { color: var(--muted); margin-top: .65rem; max-width: 44ch; margin-inline: auto; }
+.credits-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 1.75rem;
+  margin-top: 1.5rem;
+}
+@media (max-width: 54rem) {
+  .contact-spread { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .contact-actions-col { border-inline-start: 0; border-top: 1px solid var(--line-strong); padding: 1.15rem 0 0; background: none; }
+}
 
 /* Subpage & Editorial Cohesion (.directors-cut) */
 .directors-cut .gatsby-portrait {

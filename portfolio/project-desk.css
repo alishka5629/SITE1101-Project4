@@ -15,9 +15,11 @@
   display: grid;
   grid-template-areas: "projection";
   overflow-anchor: none;
-  padding: clamp(.28rem, .75vw, .6rem);
-  border: 1px solid var(--line);
-  background: var(--surface);
+  padding: clamp(.28rem, .75vw, .55rem);
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: radial-gradient(ellipse 80% 70% at 30% 45%, color-mix(in srgb, var(--surface) 75%, transparent), transparent 85%);
 }
 .desk-panel {
   grid-area: projection;
@@ -26,6 +28,7 @@
   min-width: 0;
   border: 1px solid var(--line);
   background: var(--surface);
+  box-shadow: 0 1rem 3rem #06060ca6;
 }
 .desk-project-link { display: grid; }
 .desk-screen[hidden], .desk-panel [hidden] { display: none; }
