@@ -18,8 +18,9 @@
   <link rel="stylesheet" href="./project-transition.css?v=5">
   <script src="./contact-config.js?v=2" defer></script>
   <script src="./contact.js?v=2" defer></script>
-  <link rel="stylesheet" href="./after-hours/after-hours.css?v=12">
-  <script type="module" src="./after-hours/main.mjs?v=10"></script>
+  <link rel="stylesheet" href="./after-hours/after-hours.css?v=13">
+  <link rel="stylesheet" href="./after-hours/lab/lab.css?v=1">
+  <script type="module" src="./after-hours/main.mjs?v=11"></script>
   <script src="./directors-cut.js?v=4" defer></script>
   <script src="./project-transition.js?v=4" defer blocking="render"></script>
 </head>
@@ -198,67 +199,210 @@
           </div>
           <noscript><p>Core Stack: Python, JavaScript, HTML, Cloudflare Workers, Telegram Bot API, Wrangler, Three.js, Git. Exploring: C, C++, Linux, Machine Learning, Cybersecurity.</p></noscript>
         </div>
-        <div id="lab" class="playground">
-          <div class="workbench-head">
-            <div>
-              <span class="cut-label">Engineering Workbench</span>
-              <h3>Live Playground</h3>
+        <div id="lab" class="lab-workbench">
+          <div class="lab-header">
+            <div class="lab-title-wrap">
+              <div class="lab-eyebrow-row">
+                <span class="cut-label">Engineering Laboratory</span>
+                <span class="lab-sim-badge">Deterministic Client-Side Simulation</span>
+              </div>
+              <h3>Interactive Computation Bench</h3>
             </div>
-            <div id="lab-tabs" role="tablist" aria-label="Micro-demos" hidden>
-              <button id="tab-cinema" role="tab" aria-controls="pane-cinema" aria-selected="true">JS · Workers</button><button id="tab-ml" role="tab" aria-controls="pane-ml" aria-selected="false" tabindex="-1">Python · ML</button>
-              <button id="tab-shell" role="tab" aria-controls="pane-shell" aria-selected="false" tabindex="-1">C++ · Linux</button><button id="tab-security" role="tab" aria-controls="pane-security" aria-selected="false" tabindex="-1">Cybersecurity</button>
+            <div id="lab-tabs" role="tablist" aria-label="Engineering laboratory experiments" hidden>
+              <button id="tab-cinema" role="tab" aria-controls="pane-cinema" aria-selected="true">01 · Edge Pipeline</button>
+              <button id="tab-ml" role="tab" aria-controls="pane-ml" aria-selected="false" tabindex="-1">02 · Neural ML Lab</button>
+              <button id="tab-shell" role="tab" aria-controls="pane-shell" aria-selected="false" tabindex="-1">03 · 8-Bit CPU Bus</button>
+              <button id="tab-security" role="tab" aria-controls="pane-security" aria-selected="false" tabindex="-1">04 · Firewall &amp; Crypto</button>
+              <button id="tab-pid" role="tab" aria-controls="pane-pid" aria-selected="false" tabindex="-1">05 · Embedded PID</button>
             </div>
           </div>
-          <div id="pane-cinema" role="tabpanel" aria-labelledby="tab-cinema" tabindex="0" hidden>
-            <div class="lab-split">
-              <div class="lab-brief">
-                <p>Compare sample cinema listing snapshots to detect newly opened presales and format a simulated Telegram alert.</p>
-                <div class="lab-toolbar">
-                  <label class="inline-select">Snapshot <select id="cinema-scenario"><option value="new">New presale detected</option><option value="same">Unchanged listings (deduped)</option><option value="multi">Multiple formats opened</option></select></label>
-                  <button id="run-cinema" type="button">Run listing check</button>
+
+          <!-- Bench 0: Event-Driven Edge Stream & Diff Pipeline -->
+          <div id="pane-cinema" class="lab-panel" role="tabpanel" aria-labelledby="tab-cinema" tabindex="0">
+            <div class="lab-deck">
+              <div class="lab-visual-col">
+                <div class="lab-canvas-frame">
+                  <canvas id="pipe-canvas" width="760" height="320" role="img" aria-label="Event-driven edge worker dataflow schematic showing cron trigger, upstream poll, KV diff dedupe, formatter, and simulated alert sink"></canvas>
                 </div>
+                <dl class="lab-telemetry">
+                  <div class="lab-metric"><dt>Delivered</dt><dd id="pipe-stat-delivered" class="is-green">0</dd></div>
+                  <div class="lab-metric"><dt>Deduped</dt><dd id="pipe-stat-deduped" class="is-blue">0</dd></div>
+                  <div class="lab-metric"><dt>Retries</dt><dd id="pipe-stat-retries" class="is-accent">0</dd></div>
+                  <div class="lab-metric"><dt>Avg Latency</dt><dd id="pipe-stat-latency">0ms</dd></div>
+                </dl>
               </div>
-              <div class="lab-stage"><pre id="cinema-output" aria-live="polite"></pre></div>
-            </div>
-          </div>
-          <div id="pane-ml" role="tabpanel" aria-labelledby="tab-ml" tabindex="0" hidden>
-            <div class="lab-split">
-              <div class="lab-brief">
-                <p>Logistic regression classifier trained live in JavaScript — watch gradient descent reshape the curves and 2D probability field.</p>
-                <label class="range"><span>Epochs</span><input id="epochs" type="range" min="10" max="150" value="80"><output id="epochs-value">80</output></label>
-                <label class="range"><span>Learning rate</span><input id="learning-rate" type="range" min="0.01" max="0.8" value="0.15" step="0.01"><output id="rate-value">0.15</output></label>
-                <p class="ml-readout"><span class="loss-label">Loss</span> · <span class="accuracy-label">Accuracy</span> · <span class="boundary-label">Boundary</span> · <output id="training-results"></output></p>
-              </div>
-              <div class="lab-stage">
-                <canvas id="loss-chart" width="720" height="280" role="img" aria-label="Training loss, accuracy, and decision boundary from the sample classifier"></canvas>
-              </div>
-            </div>
-          </div>
-          <div id="pane-shell" role="tabpanel" aria-labelledby="tab-shell" tabindex="0" hidden>
-            <div class="lab-split">
-              <div class="lab-brief">
-                <p>Inspect fixed example byte buffers in memory across ASCII, hexadecimal, and binary representations.</p>
-                <pre><code id="shell-source">std::uint8_t bytes[] = { 65, 68, 65, 10 };</code></pre>
-                <div class="lab-toolbar">
-                  <label class="inline-select">Buffer <select id="shell-sample"><option value="ada">"ADA\n"</option><option value="ev3">"EV3\0"</option><option value="elf">ELF header</option></select></label>
-                  <label class="inline-select">Output <select id="shell-mode"><option value="text">ASCII</option><option value="hex">Hex</option><option value="bin">Binary</option></select></label>
-                  <button id="run-shell" type="button">Execute example</button>
+              <div class="lab-control-col">
+                <p class="lab-bench-note">Modeled after Cinema Monitor AZ’s polling architecture: inspects snapshot diffs via a KV Set, suppresses duplicate openings, and applies exponential backoff on transient HTTP 503 failures.</p>
+                <div class="lab-field-grid">
+                  <label class="lab-select-row"><span>Scenario</span><select id="pipe-preset"><option value="new">New presale detected</option><option value="same">Unchanged listings (deduped)</option><option value="flaky">Upstream 503 with retry recovery</option><option value="outage">Sustained outage → Dead-letter</option></select></label>
+                  <label class="lab-field-row"><span>503 Fault Rate</span><input id="pipe-fail-rate" type="range" min="0" max="1" step="0.05" value="0"><output id="pipe-fail-out">0%</output></label>
+                  <label class="lab-field-row"><span>Base Latency</span><input id="pipe-latency" type="range" min="25" max="300" step="5" value="65"><output id="pipe-lat-out">65ms</output></label>
                 </div>
+                <div class="lab-actions">
+                  <button id="pipe-run" type="button" class="is-primary">Run Worker Poll</button>
+                  <button id="pipe-add-opening" type="button">+ New Opening</button>
+                  <button id="pipe-reset" type="button">Reset KV</button>
+                </div>
+                <div id="pipe-log" class="lab-log" aria-live="polite"></div>
+                <p class="lab-honest-note">Simulated in browser JavaScript — zero external HTTP calls or Telegram dispatches are made.</p>
               </div>
-              <div class="lab-stage"><pre id="shell-output" aria-live="polite"></pre></div>
             </div>
           </div>
-          <div id="pane-security" role="tabpanel" aria-labelledby="tab-security" tabindex="0" hidden>
-            <div class="lab-split">
-              <div class="lab-brief">
-                <div class="lab-toolbar security-bar">
-                  <p>Spot the configuration line that exposes a credential directly inside source code.</p>
-                  <button id="security-next" type="button" class="mini-btn" hidden>Next snippet</button>
+
+          <!-- Bench 1: Interactive ML & Backpropagation Lab -->
+          <div id="pane-ml" class="lab-panel" role="tabpanel" aria-labelledby="tab-ml" tabindex="0" hidden>
+            <div class="lab-deck lab-deck--split-canvas">
+              <div class="lab-visual-col">
+                <div class="lab-visual-pair">
+                  <div class="lab-canvas-frame lab-canvas-interactive">
+                    <canvas id="ml-field-canvas" width="380" height="320" role="img" aria-label="Interactive 2D classification probability heatmap and decision boundary; click to place new points"></canvas>
+                  </div>
+                  <div class="lab-canvas-frame">
+                    <canvas id="ml-net-canvas" width="380" height="320" role="img" aria-label="Neural network weights and live training loss and accuracy curves"></canvas>
+                  </div>
                 </div>
-                <p id="security-output" class="security-finding" role="status">Inspect each line on the right and click the exposed credential.</p>
+                <dl class="lab-telemetry">
+                  <div class="lab-metric"><dt>Epoch</dt><dd id="ml-stat-epoch" class="is-accent">0</dd></div>
+                  <div class="lab-metric"><dt>Cross-Entropy</dt><dd id="ml-stat-loss">0.000</dd></div>
+                  <div class="lab-metric"><dt>Accuracy</dt><dd id="ml-stat-acc" class="is-blue">0%</dd></div>
+                  <div class="lab-metric"><dt>Samples</dt><dd id="ml-stat-pts">0</dd></div>
+                </dl>
               </div>
-              <div class="lab-stage">
-                <div class="config-list" id="security-list"><button data-safe="yes"><code>01  LOG_LEVEL="info"</code></button><button data-safe="no"><code>02  BOT_TOKEN="DEMO_ONLY_123"</code></button><button data-safe="yes"><code>03  RETRY_LIMIT=3</code></button></div>
+              <div class="lab-control-col">
+                <p class="lab-bench-note">Compare Linear Logistic Regression against a 2-layer MLP (2→6 tanh→1 sigmoid) trained live with backpropagation. Click the 2D plane to inject samples and reshape the decision boundary.</p>
+                <div class="lab-field-grid">
+                  <label class="lab-select-row"><span>Model</span><select id="ml-arch"><option value="mlp" selected>2-Layer MLP (Non-Linear)</option><option value="linear">Linear Logistic</option></select></label>
+                  <label class="lab-select-row"><span>Dataset</span><select id="ml-dataset"><option value="xor" selected>XOR Quadrants</option><option value="rings">Concentric Rings</option><option value="moons">Two Moons</option><option value="linear">Linear Cluster</option></select></label>
+                  <label class="lab-field-row"><span>Learning Rate</span><input id="ml-rate" type="range" min="0.02" max="0.9" step="0.02" value="0.22"><output id="ml-rate-out">0.22</output></label>
+                  <label class="lab-field-row"><span>L2 Decay</span><input id="ml-l2" type="range" min="0" max="0.02" step="0.0005" value="0.001"><output id="ml-l2-out">0.0010</output></label>
+                </div>
+                <div class="lab-actions">
+                  <button id="ml-play" type="button" class="is-primary" aria-pressed="false">Train Loop</button>
+                  <button id="ml-step" type="button">+1 Epoch</button>
+                  <button id="ml-burst" type="button">+25 Epochs</button>
+                  <button id="ml-add-class" type="button">Click adds: Class 1 (Blue)</button>
+                  <button id="ml-reset" type="button">Reset</button>
+                </div>
+                <div class="confusion-grid" aria-label="Confusion matrix">
+                  <div class="confusion-cell" id="ml-cm-tp">TP 0</div>
+                  <div class="confusion-cell" id="ml-cm-fp">FP 0</div>
+                  <div class="confusion-cell" id="ml-cm-fn">FN 0</div>
+                  <div class="confusion-cell" id="ml-cm-tn">TN 0</div>
+                </div>
+                <p class="lab-honest-note">All forward passes, derivatives, and weight updates execute genuinely in client-side JavaScript.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bench 2: 8-Bit Virtual CPU & Memory Bus -->
+          <div id="pane-shell" class="lab-panel" role="tabpanel" aria-labelledby="tab-shell" tabindex="0" hidden>
+            <div class="lab-deck">
+              <div class="lab-visual-col">
+                <div class="lab-canvas-frame">
+                  <canvas id="cpu-canvas" width="760" height="320" role="img" aria-label="8-bit virtual processor schematic showing control unit, register bank, ALU, flags, address/data buses, and 16-byte RAM"></canvas>
+                </div>
+                <dl class="lab-telemetry">
+                  <div class="lab-metric"><dt>PC</dt><dd id="cpu-stat-pc" class="is-accent">0x00</dd></div>
+                  <div class="lab-metric"><dt>R0 Acc</dt><dd id="cpu-stat-r0" class="is-blue">0</dd></div>
+                  <div class="lab-metric"><dt>Cycles</dt><dd id="cpu-stat-cycles">0</dd></div>
+                  <div class="lab-metric"><dt>Bus Phase</dt><dd id="cpu-stat-status" class="is-green">IDLE</dd></div>
+                </dl>
+              </div>
+              <div class="lab-control-col">
+                <p class="lab-bench-note">Step instructions micro-phase by micro-phase (FETCH → DECODE → EXECUTE → WRITEBACK) across an 8-bit von Neumann architecture with editable 16-byte RAM.</p>
+                <label class="lab-select-row"><span>Program</span><select id="cpu-program"><option value="sum">Loop Sum 1..5 (R0=15)</option><option value="ascii">ASCII Buffer "ADA" (XOR &amp; Shift)</option><option value="bitwise">Bitwise Shift &amp; Carry Flag</option><option value="countdown">EV3 PWM Ramp &amp; Zero Flag</option></select></label>
+                <div class="lab-actions">
+                  <button id="cpu-step-micro" type="button" class="is-primary">Step Micro-Cycle</button>
+                  <button id="cpu-step-inst" type="button">Step Instruction</button>
+                  <button id="cpu-run" type="button" aria-pressed="false">Run Clock</button>
+                  <button id="cpu-reset" type="button">Reset</button>
+                </div>
+                <p id="cpu-bus-summary" class="lab-honest-note" aria-live="polite"></p>
+                <p id="cpu-disasm" class="lab-honest-note"></p>
+                <details class="lab-disclose" open>
+                  <summary>Interactive 16-Byte RAM (click cell to increment byte)</summary>
+                  <div class="lab-disclose-body">
+                    <div id="cpu-ram-grid" class="ram-grid"></div>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bench 3: Defensive Firewall & Web Crypto SHA-256 -->
+          <div id="pane-security" class="lab-panel" role="tabpanel" aria-labelledby="tab-security" tabindex="0" hidden>
+            <div class="lab-deck lab-deck--split-canvas">
+              <div class="lab-visual-col">
+                <div class="lab-visual-pair">
+                  <div class="lab-canvas-frame lab-canvas-frame--short">
+                    <canvas id="sec-topo-canvas" width="440" height="260" role="img" aria-label="Network topology firewall filtering simulated packets between public zone, DMZ, and internal network"></canvas>
+                  </div>
+                  <div class="lab-canvas-frame lab-canvas-frame--short">
+                    <canvas id="sec-digest-canvas" width="320" height="260" role="img" aria-label="256-bit SHA-256 avalanche comparison matrix"></canvas>
+                  </div>
+                </div>
+                <dl class="lab-telemetry">
+                  <div class="lab-metric"><dt>Allowed</dt><dd id="sec-stat-allowed" class="is-green">0</dd></div>
+                  <div class="lab-metric"><dt>Blocked</dt><dd id="sec-stat-blocked" class="is-crimson">0</dd></div>
+                  <div class="lab-metric"><dt>Flipped Bits</dt><dd id="sec-stat-flips" class="is-accent">0/256</dd></div>
+                  <div class="lab-metric"><dt>Avalanche</dt><dd id="sec-stat-avalanche" class="is-blue">0%</dd></div>
+                </dl>
+              </div>
+              <div class="lab-control-col">
+                <p class="lab-bench-note">Test ordered firewall ACL rules &amp; rate caps against local packet scenarios, and verify native browser Web Crypto SHA-256 bit avalanche on single-bit edits.</p>
+                <div class="lab-field-grid">
+                  <label class="lab-select-row"><span>Traffic Probe</span><select id="sec-scenario"><option value="ssh" selected>Public SSH Probe (:22)</option><option value="https">HTTPS Client (:443)</option><option value="db">Direct DB Exposure (:5432)</option><option value="flood">HTTP Request Burst (:80)</option></select></label>
+                  <label class="lab-field-row"><span>Rate Limit</span><input id="sec-rate-cap" type="range" min="20" max="200" step="10" value="100"><output id="sec-rate-out">100/m</output></label>
+                </div>
+                <div id="sec-acl-list" class="acl-list"></div>
+                <div class="lab-actions">
+                  <button id="sec-send-pkt" type="button" class="is-primary">Send Simulated Probe</button>
+                  <button id="sec-tamper" type="button">Flip 1 Bit in Input B</button>
+                </div>
+                <div class="lab-field-grid">
+                  <label class="lab-select-row"><span>Input A</span><input id="sec-hash-a" type="text" value="abc" maxlength="80"></label>
+                  <label class="lab-select-row"><span>Input B</span><input id="sec-hash-b" type="text" value="abd" maxlength="80"></label>
+                </div>
+                <p id="sec-digest-a" class="lab-honest-note"></p>
+                <p id="sec-digest-b" class="lab-honest-note"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bench 4: Embedded PID Closed-Loop Controller -->
+          <div id="pane-pid" class="lab-panel" role="tabpanel" aria-labelledby="tab-pid" tabindex="0" hidden>
+            <div class="lab-deck lab-deck--split-canvas">
+              <div class="lab-visual-col">
+                <div class="lab-visual-pair">
+                  <div class="lab-canvas-frame lab-canvas-frame--short">
+                    <canvas id="pid-scope-canvas" width="480" height="280" role="img" aria-label="Dual-trace oscilloscope showing setpoint, rotor angle response, and PWM drive signal"></canvas>
+                  </div>
+                  <div class="lab-canvas-frame lab-canvas-frame--short">
+                    <canvas id="pid-rotor-canvas" width="250" height="280" role="img" aria-label="Rotary servo actuator dial and PWM duty gauge"></canvas>
+                  </div>
+                </div>
+                <dl class="lab-telemetry">
+                  <div class="lab-metric"><dt>Angle</dt><dd id="pid-stat-angle" class="is-blue">0°</dd></div>
+                  <div class="lab-metric"><dt>Steady Error</dt><dd id="pid-stat-error">0°</dd></div>
+                  <div class="lab-metric"><dt>Overshoot</dt><dd id="pid-stat-overshoot" class="is-accent">0%</dd></div>
+                  <div class="lab-metric"><dt>PWM Effort</dt><dd id="pid-stat-pwm">0%</dd></div>
+                </dl>
+              </div>
+              <div class="lab-control-col">
+                <p class="lab-bench-note">Tune Proportional, Integral (with anti-windup), and Derivative gains driving a simulated 2nd-order rotary plant under PWM saturation and external load impulses.</p>
+                <div class="lab-field-grid">
+                  <label class="lab-select-row"><span>Preset</span><select id="pid-preset"><option value="balanced" selected>Critically Damped</option><option value="oscillate">Underdamped Ringing</option><option value="overdamped">Overdamped Sluggish</option><option value="pOnly">P-Only Steady Error</option></select></label>
+                  <label class="lab-field-row"><span>Setpoint</span><input id="pid-setpoint" type="range" min="-150" max="150" step="5" value="90"><output id="pid-sp-out">90°</output></label>
+                  <label class="lab-field-row"><span>Kp (Prop)</span><input id="pid-kp" type="range" min="0" max="6" step="0.1" value="2.2"><output id="pid-kp-out">2.20</output></label>
+                  <label class="lab-field-row"><span>Ki (Integ)</span><input id="pid-ki" type="range" min="0" max="2.5" step="0.05" value="0.45"><output id="pid-ki-out">0.45</output></label>
+                  <label class="lab-field-row"><span>Kd (Deriv)</span><input id="pid-kd" type="range" min="0" max="1.5" step="0.02" value="0.52"><output id="pid-kd-out">0.52</output></label>
+                </div>
+                <div class="lab-actions">
+                  <button id="pid-run" type="button" class="is-primary" aria-pressed="false">Run Closed Loop</button>
+                  <button id="pid-disturb" type="button">Inject Torque Impulse</button>
+                  <button id="pid-reset" type="button">Reset</button>
+                </div>
+                <p class="lab-honest-note">Complements EV3 Line Lab using a discrete-time ODE simulation (25ms control tick).</p>
               </div>
             </div>
           </div>
