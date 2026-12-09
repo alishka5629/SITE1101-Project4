@@ -768,9 +768,28 @@ pre {overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#100f1
 }
 .spotify-bay-head {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.4rem .8rem}
 .spotify-bay-hint {font-size:.76rem}
-.spotify-embed-mount {min-height:152px;width:100%;border-radius:12px;overflow:hidden;background:#12121a}
-.spotify-frame-slot {min-height:152px;width:100%}
-.spotify-embed-mount iframe {display:block;width:100%;border:0;border-radius:12px}
+.spotify-embed-mount {
+  position:relative;
+  height:152px;
+  width:100%;
+  border-radius:12px;
+  overflow:hidden;
+  background:transparent;
+  color-scheme:light;
+  isolation:isolate;
+}
+.spotify-frame-slot {height:152px;width:100%}
+.spotify-embed-mount iframe {
+  display:block;
+  width:100%;
+  height:152px;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  color-scheme:light;
+}
 .spotify-fallback {display:grid;gap:.65rem;justify-items:start;padding:.5rem 0}
 .spotify-fallback p {margin:0;color:var(--muted);font-size:.88rem}
 
