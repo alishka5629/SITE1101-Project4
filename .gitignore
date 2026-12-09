@@ -1,3 +1,4 @@
-# Keep copyrighted intro soundtrack local for prototype testing only
+# Keep other prototype audio local; explicitly allow approved final GTA IV intro soundtrack
 assets/intro/*.mp3
 assets/intro/soundtrack.*
+!assets/intro/soundtrack.mp3

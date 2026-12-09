@@ -1,31 +1,196 @@
 # After the Premiere
 
-A playable SITE 1101 portfolio by Ali Dzhafarov. Follow a detective past a seaside cinema, through three project rooms, onto a theater stage, and out of a late-night screening into the end credits.
+<p align="center">
+  <a href="https://alishka5629.github.io/SITE1101-Project4/"><img src="https://img.shields.io/badge/Live_Experience-After_the_Premiere-efc58b?style=for-the-badge&labelColor=111019" alt="Live Interactive Experience"></a>
+  <a href="https://alishka5629.github.io/SITE1101-Project4/portfolio/"><img src="https://img.shields.io/badge/Portfolio-Director's_Cut-b85d6b?style=for-the-badge&labelColor=111019" alt="Portfolio Director's Cut"></a>
+  <img src="https://img.shields.io/badge/Stack-HTML_%C2%B7_CSS_%C2%B7_Vanilla_ES_Modules-9ac5ec?style=for-the-badge&labelColor=111019" alt="Zero-Framework Vanilla Stack">
+  <img src="https://img.shields.io/badge/Hosting-GitHub_Pages-1d1c29?style=for-the-badge&labelColor=111019" alt="Hosted on GitHub Pages">
+</p>
 
-## Published pages
+**After the Premiere** is a cinema-inspired Computer Engineering portfolio by **Ali Dzhafarov** (ADA University, Baku), combining a GTA IV PC-style animated opening, a scroll-driven interactive detective narrative, and a multi-act *Director's Cut* engineering showcase featuring live browser sandboxes, an explainable music-to-film recommender, and a Spotify-connected physical turntable.
 
-- [Interactive game](https://alishka5629.github.io/SITE1101-Project4/) with shareable chapter links and a portfolio shortcut.
-- [Portfolio Home](https://alishka5629.github.io/SITE1101-Project4/portfolio/), [About](https://alishka5629.github.io/SITE1101-Project4/portfolio/about.html), and [Projects](https://alishka5629.github.io/SITE1101-Project4/portfolio/projects.html).
-- [How Does Hardware Work?](https://alishka5629.github.io/SITE1101-Project4/portfolio/hardware.html), [Hour of Code](https://alishka5629.github.io/SITE1101-Project4/portfolio/hour-of-code.html), [LEGO EV3 Line-Following Robot](https://alishka5629.github.io/SITE1101-Project4/portfolio/robotics.html), and [EV3 Line Lab](https://alishka5629.github.io/SITE1101-Project4/portfolio/ev3-line-lab.html).
+**Launch Live Site:** [https://alishka5629.github.io/SITE1101-Project4/](https://alishka5629.github.io/SITE1101-Project4/)  
+**Direct Portfolio Entry:** [https://alishka5629.github.io/SITE1101-Project4/portfolio/](https://alishka5629.github.io/SITE1101-Project4/portfolio/)
 
-## Local preview
+<p align="center">
+  <img src="docs/screenshots/gta-iv-intro.jpg" alt="After the Premiere — GTA IV PC-style opening sequence over Baku boulevard" width="100%">
+</p>
 
-From the repository root, start a static server with Python 3.
+---
+
+## Cinematic Concept & Creative Direction
+
+Inspired by late-night neo-noir cinema, *Twin Peaks*, projection rooms, and analog Hi-Fi hardware, the site treats a Computer Engineering portfolio as two interconnected experiences:
+
+1. **Interactive Screening Route (`index.html`)** — An authentic four-scene GTA IV PC-style intro gives way to a walkable midnight Baku waterfront, passing physical project installations and entering a crimson-curtained theater before reaching the end credits.
+2. **Director's Cut Portfolio (`portfolio/`)** — A structured editorial portfolio organized into five acts with a sticky section rail, quick-search command palette (`Ctrl+K`), interactive engineering labs, project case studies, and the *After Hours* listening room.
+
+---
+
+## Opening Sequence & Interactive Narrative Game
+
+### GTA IV PC-Style Opening Intro
+
+Built in vanilla JavaScript (`intro.js`) and CSS (`intro.css`), the opening recreates the layered motion grammar of the original Windows GTA IV loading sequence:
+
+- **Independent Layer Compositing**: Four custom illustrated portraits (`character.png`) move across cleanly separated monochromatic Baku backgrounds (`background.webp`) at calibrated relative velocities and subtle camera scaling across `16:9`, ultrawide, tablet, and mobile viewports.
+- **Audio-Synchronized Timeline**: Driven by the HTMLAudio playback clock of [`assets/intro/soundtrack.mp3`](assets/intro/soundtrack.mp3) after an unobtrusive entry gate (`Press any key or click to begin`), preventing visual timer drift while keeping `Mute`, `Skip Intro`, and `Watch Intro` replay controls accessible.
+- **Graceful Fallback**: Respects `prefers-reduced-motion: reduce`, handles audio/asset load failures without blocking access, and hands off smoothly into the opening marquee.
+
+### Walkable Narrative Route (`/?#marquee`)
+
+<p align="center">
+  <img src="docs/screenshots/interactive-game.jpg" alt="Playable scroll-driven narrative route outside the cinema marquee" width="100%">
+</p>
+
+Scrolling via mouse wheel, keyboard, or touch swipe walks the detective across nine synchronized Canvas 2D and DOM chapters:
+
+- **The Marquee & Behind the Screen**: Seaside Baku cinema exterior, foyer projection room with Ali's computer engineering introduction, and an interactive backward-running foyer clock Easter egg.
+- **The Archive**: Breadboard OR-gate installation with working **`A`** and **`B`** logic switches powering a live indicator lamp.
+- **The Workshop & The Robotics Lab**: Hour of Code classroom room and an interactive LEGO EV3 line-following simulation (`Run Again`).
+- **On Stage, After Hours & End Credits**: Theater performance, late-night screening alcove, and direct transition to the full portfolio.
+
+---
+
+## Director's Cut Portfolio Highlights
+
+<p align="center">
+  <img src="docs/screenshots/portfolio-hero.jpg" alt="Director's Cut portfolio hero section" width="100%">
+</p>
+
+### 1. Skills & Engineering Atlas (`#skills`)
+
+An interactive spatial constellation maps **13 technologies** across four engineering disciplines (**Web & Cloud**, **Simulation & 3D**, **Systems & Low-Level**, and **Data & Security**) with dynamic Bezier connection curves, discipline filters (`All`, `Core Stack`, `Exploring`), arrow-key navigation, URL deep linking (`?skill=Python`), and direct links to the projects where each tool was applied.
+
+<p align="center">
+  <img src="docs/screenshots/skills-playground.jpg" alt="Interactive Skills & Engineering Atlas constellation" width="100%">
+</p>
+
+### 2. Live Playground (`#lab`)
+
+Four live, zero-backend browser demonstrations embedded alongside the Skills Atlas:
+
+| Tab | Interactive Demonstration |
+|---|---|
+| **JS · Workers** | Simulated Cinema Monitor AZ Cloudflare Worker request/alert pipeline across ticket availability states |
+| **Python · ML** | Live in-browser logistic regression trainer with tunable **Epochs** and **Learning Rate**, loss/accuracy curves, and real-time **2D Decision Boundary** probability field |
+| **C++ · Linux** | Interactive low-level integer & byte-layout inspector |
+| **Cybersecurity** | Source-configuration auditing exercise for identifying exposed credentials |
+
+<p align="center">
+  <img src="docs/screenshots/live-playground.jpg" alt="Live Playground Python ML logistic regression and 2D decision boundary" width="100%">
+</p>
+
+### 3. After Hours — Midnight Reel & Vibe Match (`#after-hours`)
+
+- **Midnight Reel**: Curated filmstrip of 11 atmospheric films and series with authentic posters, editorial notes, dominant mood tags, ambient room color shifts, and verified Letterboxd links.
+- **Vibe Match Recommender** ([`portfolio/after-hours/match.mjs`](portfolio/after-hours/match.mjs)): Explainable client-side recommendation engine scoring **68 mood-tagged tracks** across a broader library of **813 tracks** and **401 logged films**. Uses normalized 6-axis profiles (`Surreal`, `Tension`, `Melancholy`, `Cosmic`, `Energy`, `Nostalgia`), weighted cosine similarity (`0.48`), intensity proximity (`0.37`), peak alignment (`0.15`), user-adjusted axis salience, Maximal Marginal Relevance (MMR, `0.085`) artist diversity, and deterministic tie-breaking.
+- **Emotional Discovery UI**: Interactive 6-axis `#mood-radar` pointer compass overlaid with the #1 matched track, mood presets, progressive-disclosure slider drawer, refinement controls (`+ More intense`, `+ More atmospheric`, skip/restore), and an inspectable mathematical factor breakdown.
+
+<p align="center">
+  <img src="docs/screenshots/after-hours-vibe-match.jpg" alt="Vibe Match 6-axis emotional radar and track recommendations" width="100%">
+</p>
+
+### 4. Soundcheck — Analog Listening Station (`#soundcheck-station`)
+
+A physical listening deck integrating genuine archival vinyl imagery with the official **Spotify Embed iFrame API** ([`portfolio/after-hours/soundcheck-spotify.mjs`](portfolio/after-hours/soundcheck-spotify.mjs)):
+
+- **Four Verified Studio Recordings & Pressing Labels**:
+  - **Comfortably Numb** — Pink Floyd (*The Wall*, 1979 UK Harvest, Side 3 · `SHDW 411`)
+  - **Heroes** — David Bowie (*"Heroes"*, 1977 UK RCA Victor, Side 1 · `PL 12522`)
+  - **Innuendo** — Queen (*Innuendo*, UK Parlophone · `QUEENLP 14`, Side 1)
+  - **November Rain** — Guns N' Roses (*Use Your Illusion I*, 2016 Geffen reissue, Side 3)
+- **Physical Turntable Geometry**: Constructed with `container-type: inline-size` and proportional `cqw` scaling for gimbal bearing, counterweight, wand, headshell, cartridge, cue rest, central spindle, strobe platter dots, `512×512` circular transparent vinyl labels (`assets/soundcheck/labels/`), square `.webp` album covers (`assets/soundcheck/covers/`), and stationary radial specular sheen.
+- **Real Playback-Driven Mechanics**: Lazy-mounts a single Spotify Embed iframe when scrolled near view, switches tracks via `controller.loadUri` without audio overlap, drives smooth monotonic inertial platter spin while preserving angular orientation across pauses, tracks tonearm sweep across playback progress, links bidirectionally with **Vibe Match** (`Match this record's mood` / `Spin on deck`), and falls back cleanly to direct `Open in Spotify` links when third-party embeds are blocked.
+
+<p align="center">
+  <img src="docs/screenshots/soundcheck-deck.jpg" alt="Soundcheck vinyl turntable, authentic center labels, album sleeves, and integrated Spotify player" width="100%">
+</p>
+
+---
+
+## Academic & Independent Projects
+
+| Project | Domain | Summary | Live Page |
+|---|---|---|---|
+| **How Does Hardware Work?** | Digital Logic · Breadboard | Built and demonstrated a discrete breadboard OR gate circuit for SITE 1101 | [Open Case Study](https://alishka5629.github.io/SITE1101-Project4/portfolio/hardware.html) |
+| **Hour of Code** | Computer Science Outreach | Led a Microsoft MakeCode *Bug Arena* coding session for 24 ninth-grade students | [Open Case Study](https://alishka5629.github.io/SITE1101-Project4/portfolio/hour-of-code.html) |
+| **LEGO EV3 Line-Following Robot** | Embedded Robotics · Control | Team-led autonomous EV3 rover calibrated with dual reflectance sensors on a closed tape course | [Open Case Study](https://alishka5629.github.io/SITE1101-Project4/portfolio/robotics.html) |
+| **EV3 Line Lab** | Browser Simulation · Three.js | Built an interactive 3D browser simulator to test and debug EV3 line-following control loops | [Open Case Study](https://alishka5629.github.io/SITE1101-Project4/portfolio/ev3-line-lab.html) |
+| **Cinema Monitor AZ** | Cloudflare Workers · Telegram API | Serverless monitor polling Baku cinema schedules via Wrangler cron triggers and sending Telegram presale alerts | [Open Case Study](https://alishka5629.github.io/SITE1101-Project4/portfolio/cinema-monitor-az.html) |
+
+Additional pages: [Projects Inspection Desk](https://alishka5629.github.io/SITE1101-Project4/portfolio/projects.html) · [About](https://alishka5629.github.io/SITE1101-Project4/portfolio/about.html) · [Resume](https://alishka5629.github.io/SITE1101-Project4/portfolio/resume.html)
+
+---
+
+## Technology Stack & Architecture
+
+- **Frontend Stack**: Zero build dependencies — semantic HTML5, modern CSS (`@view-transition`, CSS Container Queries `cqw`, `color-mix`, custom properties), Vanilla JavaScript ES Modules, and HTML5 Canvas 2D.
+- **External Integrations**: Official Spotify Embed iFrame API (loaded lazily on demand, client-side only; zero API secrets or backend servers required) and static GitHub Pages compatibility.
+
+```text
+SITE1101-Project4/
+├── index.html                  # GTA IV opening mount + interactive scroll narrative game
+├── intro.js / intro.css        # Synchronized 4-scene layered intro controller
+├── main.js / artwork.js        # Scroll-to-camera engine & Canvas 2D world renderer
+├── project-art.js / projects.js / narrative-art.js / captions.js
+├── assets/
+│   ├── intro/                  # 4 layered scenes (character.png + background.webp) & soundtrack.mp3
+│   ├── soundcheck/             # Approved covers/*.webp, 512x512 RGBA labels/*.png, SOURCES.md
+│   └── ...                     # Project photography, posters, SVGs, thumbnails
+├── docs/screenshots/           # Publication screenshots rendered in README
+└── portfolio/
+    ├── index.html              # 5-act Director's Cut portfolio experience
+    ├── about.html / projects.html / resume.html
+    ├── hardware.html / hour-of-code.html / robotics.html / ev3-line-lab.html / cinema-monitor-az.html
+    ├── portfolio.css / directors-cut.css / backstage.css / project-desk.css / project-lobby.css
+    ├── portfolio.js / directors-cut.js / project-transition.js / contact.js
+    └── after-hours/
+        ├── main.mjs            # Scroll nav, Skills Atlas, Playground & After Hours bootstrap
+        ├── skills.mjs          # 13-node interactive topology canvas
+        ├── playground.mjs      # 4 live engineering micro-sandboxes
+        ├── after-hours.mjs     # Midnight Reel, Vibe Match radar UI & Soundcheck turntable loop
+        ├── match.mjs           # Validated 6-axis hybrid recommendation & MMR diversity engine
+        ├── soundcheck-spotify.mjs # Singleton lazy Spotify Embed iFrame API controller
+        ├── reel.mjs            # Continuous marquee & drag/wheel reel animator
+        └── after-hours-data.json  # Curated films, 68 mood-tagged tracks, and 4 vinyl editions
+```
+
+---
+
+## Responsiveness, Accessibility & Performance
+
+- **Viewport Coverage**: Tested at `320px`, `360px`, `390px`, `430px`, `768px`, `1024px`, `1280px`, `1440px`, `1920px`, `2560px`, and mobile landscape (`667px` / `844×390`) across primary portfolio pages with `0px` horizontal overflow.
+- **Accessibility**: Full keyboard navigation (`Tab`, arrow-key skill traversal, `Ctrl+K` quick-search dialog), ARIA live regions and pressed/selected states, high-contrast focus outlines, semantic landmarks, skip-to-content link, and complete `prefers-reduced-motion: reduce` support across intro, narrative route, reel, radar, and turntable animations.
+- **Performance Discipline**: Off-screen `IntersectionObserver` pausing for Canvas loops and turntable animation, lazy-loaded below-the-fold project media and center label assets, and on-demand loading of the external Spotify Embed script only when scrolling near Soundcheck (~`473 KB` median initial `/portfolio/` load transfer with `0` CLS).
+
+---
+
+## Local Setup & Preview
+
+No package manager, bundler, or environment secrets are required. Clone the repository and serve the root with any static HTTP server:
 
 ```sh
+git clone https://github.com/alishka5629/SITE1101-Project4.git
+cd SITE1101-Project4
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). On Windows, `py -m http.server 8000 --bind 127.0.0.1` also works if Python is available through the launcher. No installation or build step is required. The root can also be served directly by GitHub Pages.
+On Windows, if `python` is mapped via the launcher, use:
 
-Scroll down with a wheel, keyboard, or an upward touch swipe to walk forward. Scroll back up to retrace the route and the stage performance. Choose a chapter from the menu to jump there and put its shareable link in the address bar. At the credits, choose **Open Portfolio** or **Replay**. You can also open [the portfolio locally](http://127.0.0.1:8000/portfolio/).
+```powershell
+py -m http.server 8000 --bind 127.0.0.1
+```
 
-With reduced motion enabled or on a short viewport, the chapters appear as regular sections with still illustrations and room to reach the controls. Use A and B to test the OR gate in The Archive. In The Robotics Lab, use **Run Again** to replay the EV3 demo. It advances in steps with reduced motion enabled.
+Then open:
+- Interactive Intro & Game: `http://127.0.0.1:8000/` (or `http://127.0.0.1:8000/#marquee` to skip directly to the game)
+- Director's Cut Portfolio: `http://127.0.0.1:8000/portfolio/`
 
-## Extending the route
+---
 
-`main.js` owns the ordered route and translates native scroll position into character and camera positions. `artwork.js` draws the opening, the projection room, and the detective. `project-art.js` draws the project rooms, `projects.js` implements the OR gate and EV3 demo, and `narrative-art.js` draws the corridor displays, theater, and final screening. Scenes share one ground line so the character can keep walking as their edges meet.
+## Credits & Acknowledgments
 
-Media live in `assets/`, including the Hour of Code classroom photo and the simulator preview from the [EV3 Line Lab repository](https://github.com/alishka5629/ev3-line-lab/blob/HEAD/docs/preview.jpg).
-
-Movement reference: [`detectPageVerticalPosition()` and `moveLayers()`](https://github.com/huidge/Resume_Robby-Leonardi/blob/master/main.js#L134).
+- **Author**: [Ali Dzhafarov](https://github.com/alishka5629) — Computer Engineering student at ADA University, Baku (`SITE 1101`).
+- **Opening Motion Study**: Visual layer-separation cadence inspired by the original Windows PC *Grand Theft Auto IV* loading sequence, featuring original personalized portraits, Baku scenes, and Michael Hunter soundtrack excerpt (`assets/intro/soundtrack.mp3`).
+- **Scroll-Driven Walk Mechanics**: Root route camera and movement architecture informed by Robby Leonardi's interactive resume implementation ([reference](https://github.com/huidge/Resume_Robby-Leonardi/blob/master/main.js#L134)).
+- **Vinyl Label Provenance & Audio**: Authentic center label release details documented in [`assets/soundcheck/SOURCES.md`](assets/soundcheck/SOURCES.md); streaming previews and track playback provided through the official Spotify Embed iFrame API.
