@@ -670,10 +670,18 @@ function createArtwork(ctx) {
     ctx.restore();
   }
 
+  let cachedFinishKey = '';
+  let cachedFinishGrad = null;
+
   function finish(view) {
     const top = -view.offsetY / view.scale;
     const bottom = top + view.height / view.scale;
-    rect(0, top, view.width, view.height / view.scale, gradient(0, top, 0, bottom, '#10122383', '#150e1d00', '#150e1d00', '#16142390'));
+    const key = top.toFixed(1) + ':' + bottom.toFixed(1);
+    if (key !== cachedFinishKey || !cachedFinishGrad) {
+      cachedFinishKey = key;
+      cachedFinishGrad = gradient(0, top, 0, bottom, '#10122383', '#150e1d00', '#150e1d00', '#16142390');
+    }
+    rect(0, top, view.width, view.height / view.scale, cachedFinishGrad);
     rect(0, top, view.width, view.height / view.scale, grainPattern);
   }
 

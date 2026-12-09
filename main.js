@@ -103,6 +103,13 @@ let frame = 0;
 let resizeFrame = 0;
 let stillScrollFrame = 0;
 let idleTimer;
+let lastOpeningHidden = null;
+let lastCreditsActive = null;
+let lastPassedIndex = -1;
+let lastWorkshopPhase = '';
+let lastPercent = '';
+let lastTitleOpacity = -1;
+let drivingScroll = false;
 let seenCredits = false;
 try {
   seenCredits = localStorage.getItem('premiere-credits-seen') === 'true';
@@ -220,18 +227,39 @@ function renderWalk() {
   const curtainOpen = clamp((theaterOffset - 315) / 165, 0, 1);
   const screeningOffset = actor - screeningScene.start;
   const setLight = clamp((screeningOffset - 630) / 162, 0, 1);
-  stage.style.setProperty('--route-progress', progress);
-  stage.style.setProperty('--title-opacity', titleOpacity);
+  progressBar.style.setProperty('--route-progress', progress);
+  if (Math.abs(titleOpacity - lastTitleOpacity) > 0.001) {
+    lastTitleOpacity = titleOpacity;
+    opening.style.setProperty('--title-opacity', titleOpacity);
+  }
   const percent = String(Math.round(progress * 100));
-  if (progressBar.getAttribute('aria-valuenow') !== percent) progressBar.setAttribute('aria-valuenow', percent);
-  stops.forEach((stop, index) => stop.toggleAttribute('data-passed', actor >= scenes[index].start));
+  if (percent !== lastPercent) {
+    lastPercent = percent;
+    progressBar.setAttribute('aria-valuenow', percent);
+  }
+  const activeIdx = scenes.indexOf(scene);
+  if (activeIdx !== lastPassedIndex) {
+    lastPassedIndex = activeIdx;
+    stops.forEach((stop, index) => stop.toggleAttribute('data-passed', actor >= scenes[index].start));
+  }
   const openingHidden = titleOpacity < .15;
-  opening.toggleAttribute('data-hidden', openingHidden);
-  opening.inert = openingHidden;
-  credits.toggleAttribute('data-active', scene === finalScene);
-  credits.inert = scene !== finalScene;
+  if (openingHidden !== lastOpeningHidden) {
+    lastOpeningHidden = openingHidden;
+    opening.toggleAttribute('data-hidden', openingHidden);
+    opening.inert = openingHidden;
+  }
+  const creditsActive = scene === finalScene;
+  if (creditsActive !== lastCreditsActive) {
+    lastCreditsActive = creditsActive;
+    credits.toggleAttribute('data-active', creditsActive);
+    credits.inert = !creditsActive;
+  }
   captions.update(scene, jumped || direction > 0, reverse && !jumped);
-  workshopPanel.dataset.phase = workshopLight < .5 ? 'explain' : 'practice';
+  const nextWorkshopPhase = workshopLight < .5 ? 'explain' : 'practice';
+  if (nextWorkshopPhase !== lastWorkshopPhase) {
+    lastWorkshopPhase = nextWorkshopPhase;
+    workshopPanel.dataset.phase = nextWorkshopPhase;
+  }
   const beat = setLight < .5 ? 'Learning Shapes' : 'The Empty Set';
   if (screeningBeat.textContent !== beat) screeningBeat.textContent = beat;
   robot.setVisit(scene === labScene, actor >= labScene.start + 325);
@@ -333,6 +361,7 @@ function setMode(preserveScene) {
   journey.classList.toggle('is-playing', playing);
   captions.reset(playing);
   credits.inert = playing;
+  lastTitleOpacity = -1;
   if (!playing) {
     opening.removeAttribute('data-hidden');
     opening.inert = false;
@@ -346,6 +375,7 @@ function setMode(preserveScene) {
 }
 
 window.addEventListener('scroll', () => {
+  if (playing && drivingScroll) return;
   if (!playing) {
     if (!stillScrollFrame) {
       stillScrollFrame = requestAnimationFrame(() => {
@@ -403,18 +433,163 @@ credits.querySelector('.replay-route').addEventListener('click', event => {
   location.reload();
 });
 
-window.addEventListener('resize', () => {
+function handleResize() {
   if (!resizeFrame) {
     resizeFrame = requestAnimationFrame(() => {
       resizeFrame = 0;
       layout();
     });
   }
-}, { passive: true });
+}
+
+window.addEventListener('resize', handleResize, { passive: true });
+window.visualViewport?.addEventListener('resize', handleResize, { passive: true });
 window.addEventListener('hashchange', () => {
   const scene = location.hash ? sceneFromHash() : openingScene;
   if (scene) jumpTo(scene);
 });
 stillMode.addEventListener('change', () => setMode(true));
+
+/* ----------------------------------------------------------------------------
+ * Unified Frame-Rate-Independent Keyboard & Touch Walk Controls
+ * --------------------------------------------------------------------------*/
+{
+  const MAX_SPEED = 620;
+  const ACCEL = 2600;
+  const DECEL = 3800;
+  const keysHeld = new Set();
+  const touchButtons = [...document.querySelectorAll('.touch-walk-btn')];
+  let touchDir = 0;
+  let walkVel = 0;
+  let walkRaf = 0;
+  let lastTick = 0;
+
+  const isRightKey = event => event.code === 'ArrowRight' || event.code === 'KeyD' || event.key === 'd' || event.key === 'D' || event.key === 'ArrowRight';
+  const isLeftKey = event => event.code === 'ArrowLeft' || event.code === 'KeyA' || event.key === 'a' || event.key === 'A' || event.key === 'ArrowLeft';
+
+  function getTargetDir() {
+    let dir = touchDir;
+    let kDir = 0;
+    for (const k of keysHeld) kDir += k;
+    if (kDir !== 0) dir = Math.sign(kDir);
+    return Math.max(-1, Math.min(1, dir));
+  }
+
+  function clearWalkInputs() {
+    keysHeld.clear();
+    touchDir = 0;
+    for (const btn of touchButtons) btn.classList.remove('is-active');
+  }
+
+  function canHandleGameWalk(target) {
+    if (!playing) return false;
+    if (window.premiereIntro?.getState?.().active) return false;
+    if (chapterMenu.open) return false;
+    if (target?.closest?.('input, textarea, select, [contenteditable], dialog[open]')) return false;
+    return true;
+  }
+
+  function stepWalk(now) {
+    walkRaf = 0;
+    if (!playing || window.premiereIntro?.getState?.().active) {
+      clearWalkInputs();
+      walkVel = 0;
+      moving = false;
+      return;
+    }
+
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTick) / 1000));
+    lastTick = now;
+    const targetDir = getTargetDir();
+    const targetVel = targetDir * MAX_SPEED;
+
+    if (targetDir !== 0) {
+      const rate = Math.sign(targetVel) !== Math.sign(walkVel) && walkVel !== 0 ? DECEL : ACCEL;
+      if (walkVel < targetVel) walkVel = Math.min(targetVel, walkVel + rate * dt);
+      else if (walkVel > targetVel) walkVel = Math.max(targetVel, walkVel - rate * dt);
+    } else {
+      if (walkVel > 0) walkVel = Math.max(0, walkVel - DECEL * dt);
+      else if (walkVel < 0) walkVel = Math.min(0, walkVel + DECEL * dt);
+    }
+
+    if (Math.abs(walkVel) > 2) {
+      const curScroll = window.scrollY;
+      const nextScroll = clamp(curScroll + walkVel * dt, 0, distance);
+      direction = Math.sign(walkVel);
+      moving = nextScroll !== curScroll;
+      clearTimeout(idleTimer);
+      drivingScroll = true;
+      window.scrollTo(0, nextScroll);
+      drivingScroll = false;
+      if (playing) renderWalk();
+    } else {
+      walkVel = 0;
+      moving = false;
+    }
+
+    if (targetDir !== 0 || Math.abs(walkVel) > 2) {
+      walkRaf = requestAnimationFrame(stepWalk);
+    } else {
+      moving = false;
+      scheduleFrame();
+    }
+  }
+
+  function ensureWalkLoop() {
+    if (walkRaf) return;
+    lastTick = performance.now();
+    walkRaf = requestAnimationFrame(stepWalk);
+  }
+
+  window.addEventListener('keydown', event => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const right = isRightKey(event);
+    const left = isLeftKey(event);
+    if (!right && !left) return;
+    if (!playing) {
+      if (window.premiereIntro?.getState?.().active || chapterMenu.open) return;
+      if (event.target?.closest?.('input, textarea, select, [contenteditable], dialog[open]')) return;
+      event.preventDefault();
+      window.scrollBy({
+        top: (right ? 1 : -1) * Math.round(window.innerHeight * 0.45),
+        behavior: motion.matches ? 'instant' : 'smooth'
+      });
+      return;
+    }
+    if (!canHandleGameWalk(event.target)) return;
+    event.preventDefault();
+    keysHeld.add(right ? 1 : -1);
+    ensureWalkLoop();
+  });
+
+  window.addEventListener('keyup', event => {
+    if (isRightKey(event)) keysHeld.delete(1);
+    if (isLeftKey(event)) keysHeld.delete(-1);
+  });
+
+  for (const btn of touchButtons) {
+    const dir = Number(btn.dataset.walkDir) || 0;
+    const release = () => {
+      touchDir = 0;
+      btn.classList.remove('is-active');
+    };
+    btn.addEventListener('pointerdown', event => {
+      if (!canHandleGameWalk(event.target)) return;
+      event.preventDefault();
+      touchDir = dir;
+      btn.classList.add('is-active');
+      try { btn.setPointerCapture(event.pointerId); } catch { /* ignore */ }
+      ensureWalkLoop();
+    });
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('lostpointercapture', release);
+  }
+
+  window.addEventListener('blur', clearWalkInputs);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearWalkInputs(); });
+  window.addEventListener('pagehide', clearWalkInputs);
+}
+
 history.scrollRestoration = 'manual';
 setMode(false);
