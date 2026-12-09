@@ -144,7 +144,7 @@ pre {overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#100f1
   isolation: isolate;
   transition: --glow 640ms ease-in-out;
 }
-.after-hours::before {
+.after-hours::after {
   content: "";
   position: absolute;
   inset-block: 0;
@@ -697,7 +697,7 @@ pre {overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#100f1
   .skill-inspector,.lab-split,.vibe-stage {grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:730px){
-  .after-hours::before{inset-inline:-.75rem}
+  .after-hours::after{inset-inline:-.75rem}
   .mood-grid{grid-template-columns:minmax(0,1fr)}
   .screening-top{flex-direction:column;align-items:flex-start;gap:.2rem}
 }
