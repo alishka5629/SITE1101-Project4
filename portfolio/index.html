@@ -18,8 +18,8 @@
   <link rel="stylesheet" href="./project-transition.css?v=5">
   <script src="./contact-config.js?v=2" defer></script>
   <script src="./contact.js?v=2" defer></script>
-  <link rel="stylesheet" href="./after-hours/after-hours.css?v=9">
-  <script type="module" src="./after-hours/main.mjs?v=7"></script>
+  <link rel="stylesheet" href="./after-hours/after-hours.css?v=12">
+  <script type="module" src="./after-hours/main.mjs?v=9"></script>
   <script src="./directors-cut.js?v=4" defer></script>
   <script src="./project-transition.js?v=3" defer blocking="render"></script>
 </head>
@@ -353,36 +353,78 @@
         </div>
       </div>
 
-      <!-- Movement 3: Horizontal Analog Listening Console (Soundcheck + Double Feature) -->
-      <div class="analog-console">
-        <section class="console-turntable" aria-labelledby="soundcheck-title">
-          <div class="turntable" id="turntable" aria-hidden="true">
-            <div class="disc">
-              <div class="disc-sheen"></div>
-              <div class="disc-label"><span id="disc-monogram">PF</span></div>
+      <!-- Movement 3: Analog Listening Station (Physical Turntable + Album Collection + Official Spotify) -->
+      <div class="analog-console" id="soundcheck-station">
+        <div class="listening-station">
+          <section class="turntable-stage" aria-label="Vinyl turntable">
+            <div class="turntable" id="turntable" data-state="idle">
+              <div class="deck-chassi">
+                <div class="deck-led" aria-hidden="true"></div>
+                <div class="platter-well">
+                  <div class="platter-rim" aria-hidden="true"></div>
+                  <div class="vinyl-disc" id="vinyl-disc">
+                    <div class="vinyl-grooves" aria-hidden="true"></div>
+                    <img id="vinyl-label-img" class="vinyl-label-img" src="../assets/soundcheck/labels/comfortably-numb.png" alt="Pink Floyd — The Wall UK Harvest Side 3 center label" width="512" height="512">
+                  </div>
+                  <div class="vinyl-sheen" aria-hidden="true"></div>
+                  <div class="vinyl-spindle" aria-hidden="true"></div>
+                </div>
+                <div class="tonearm-rig" id="tonearm-rig" aria-hidden="true">
+                  <div class="tonearm-rest"></div>
+                  <div class="tonearm-pivot">
+                    <div class="tonearm-gimbal"></div>
+                    <div class="tonearm-counterweight"></div>
+                    <div class="tonearm-wand">
+                      <div class="tonearm-headshell">
+                        <span class="tonearm-cartridge"></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <span class="deck-speed" aria-hidden="true">33⅓ RPM · DIRECT DRIVE</span>
+              </div>
             </div>
-            <div class="needle"></div>
-            <div class="equalizer"><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
-        </section>
-        <section class="console-records">
-          <div class="panel-head">
-            <div>
-              <span class="cut-label">Analog Deck</span>
-              <h3 id="soundcheck-title">Soundcheck</h3>
+            <div class="platter-readout">
+              <div class="platter-title-row">
+                <h4 id="platter-title">Comfortably Numb</h4>
+                <a id="spotify-external" class="spotify-ext-link" href="https://open.spotify.com/track/5HNCy40Ni5BZJFw1TKzRsC" target="_blank" rel="noopener">Open in Spotify ↗</a>
+              </div>
+              <p id="platter-meta" class="muted">Pink Floyd · The Wall (1979) · UK Harvest · Side 3</p>
+              <p id="record-status" class="deck-status" role="status"><span class="status-dot" aria-hidden="true"></span><span>Ready on platter · press play inside Spotify below</span></p>
             </div>
-          </div>
-          <div id="records" class="records"></div>
-          <div class="soundcheck-actions">
-            <button id="vinyl-play" type="button" hidden>Play record</button>
-            <button id="vinyl-match" type="button" hidden>Match this record’s mood →</button>
-          </div>
-          <p id="record-status" class="muted" role="status">Visual player · silent</p>
-        </section>
+          </section>
+
+          <section class="listening-console" aria-labelledby="soundcheck-title">
+            <div class="panel-head">
+              <div>
+                <span class="cut-label">Analog Listening Station</span>
+                <h3 id="soundcheck-title">Soundcheck</h3>
+              </div>
+              <button id="vinyl-match" type="button" hidden>Match this record’s mood →</button>
+            </div>
+            <div id="records" class="records" role="list" aria-label="Record collection"></div>
+            <div class="spotify-bay">
+              <div class="spotify-bay-head">
+                <span class="cut-label">Official Spotify Stream</span>
+                <span class="spotify-bay-hint muted">Playback drives turntable rotation &amp; tonearm tracking</span>
+              </div>
+              <div id="spotify-embed-mount" class="spotify-embed-mount" aria-live="polite"></div>
+              <div id="spotify-fallback" class="spotify-fallback" hidden>
+                <p>The embedded Spotify player could not be loaded in this browser or network context.</p>
+                <a id="spotify-fallback-link" class="button" href="https://open.spotify.com/track/5HNCy40Ni5BZJFw1TKzRsC" target="_blank" rel="noopener">Listen on Spotify ↗</a>
+              </div>
+            </div>
+          </section>
+        </div>
+
         <aside class="double-feature-box" aria-labelledby="double-title">
-          <span class="cut-label">Curated Pairing</span>
-          <h4 id="double-title">Tonight’s Double Feature</h4>
-          <p id="pairing" role="status"></p>
+          <div class="double-main">
+            <div>
+              <span class="cut-label">Curated Repertory Pairing</span>
+              <h4 id="double-title">Tonight’s Double Feature</h4>
+            </div>
+            <p id="pairing" role="status"></p>
+          </div>
           <div class="double-foot">
             <button id="double-feature" type="button" class="mini-btn" hidden>Next pairing</button>
             <p id="coverage" class="muted"></p>

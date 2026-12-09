@@ -1,5 +1,6 @@
 import { rankTracks, MOOD_PRESETS } from "./match.mjs?v=4";
 import { animateReel } from "./reel.mjs";
+import { createSpotifyDeck } from "./soundcheck-spotify.mjs?v=1";
 
 const byId = id => document.getElementById(id);
 const make = (tag, text, className) => {
@@ -10,13 +11,6 @@ const make = (tag, text, className) => {
 };
 const label = word => (word ? word[0].toUpperCase() + word.slice(1) : "");
 const years = film => (film.endYear ? film.year + "–" + film.endYear : String(film.year));
-const initials = artist =>
-  artist
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(w => w[0].toUpperCase())
-    .join("");
 
 export function initAfterHours(data) {
   const area = byId("after-hours");
@@ -24,9 +18,7 @@ export function initAfterHours(data) {
   const sliders = [...area.querySelectorAll("[data-axis]")];
   const sliderOutputs = sliders.map(s => area.querySelector(`[data-axis-out="${s.dataset.axis}"]`));
   const recordsEl = byId("records");
-  const playback = byId("vinyl-play");
   const vinylMatchBtn = byId("vinyl-match");
-  const discMonogram = byId("disc-monogram");
   const modesEl = byId("match-modes");
   const presetsEl = byId("mood-presets");
   const moodResetBtn = byId("mood-reset");
@@ -34,24 +26,122 @@ export function initAfterHours(data) {
   const resetSkipsBtn = byId("reset-skips");
   const radarCanvas = byId("mood-radar");
   const turntableEl = byId("turntable");
+  const vinylDiscEl = byId("vinyl-disc");
+  const vinylLabelImg = byId("vinyl-label-img");
+  const stationEl = byId("soundcheck-station");
+  const spotifyMount = byId("spotify-embed-mount");
+  const spotifyFallback = byId("spotify-fallback");
+  const spotifyFallbackLink = byId("spotify-fallback-link");
+  const spotifyExternal = byId("spotify-external");
+  const platterTitle = byId("platter-title");
+  const platterMeta = byId("platter-meta");
+  const statusEl = byId("record-status");
 
   const recordIds = new Set(data.records.map(r => r.id));
   const trackById = new Map(data.tracks.map(t => [t.id, t]));
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
   let activeFilmIdx = 0;
   let mode = "film"; // "film" | "free" | "record"
   let activePreset = MOOD_PRESETS[0];
   let vinyl = data.records[0];
+  let playbackState = "idle";
+  let playbackProgress = 0;
   let playing = false;
   let pairingIndex = 0;
   let baseMoods = [...data.films[0].moods];
   let weights = new Array(data.axes.length).fill(1);
-  let activeBias = null; // "intense" | "atmospheric" | null
+  let activeBias = null;
   let currentGlow = data.films[0].color || "#b75f82";
   let lastRanked = [];
   let hoveredAxis = -1;
   let draggingAxis = -1;
   const excludedIds = new Set();
+
+  // Platter inertial angle engine (preserves exact orientation on pause!)
+  let turntableVisible = false;
+  let vinylAngle = 0;
+  let vinylOmega = 0; // degrees per second
+  let spinRaf = 0;
+  let lastSpinTick = 0;
+  let swapTimer = 0;
+
+  function syncPlatterLoop() {
+    const targetOmega = playing && !reducedMotion.matches ? 148 : 0;
+    const needsLoop =
+      turntableVisible &&
+      !reducedMotion.matches &&
+      !document.hidden &&
+      (targetOmega > 0 || vinylOmega > 0.4);
+
+    if (needsLoop && !spinRaf) {
+      lastSpinTick = performance.now();
+      const step = now => {
+        spinRaf = 0;
+        if (!turntableVisible || reducedMotion.matches || document.hidden) return;
+        const dt = Math.min(0.06, Math.max(0.001, (now - lastSpinTick) / 1000));
+        lastSpinTick = now;
+
+        const target = playing ? 148 : 0;
+        const rate = playing ? 4.8 : 3.2; // smooth start / inertial coast down
+        vinylOmega += (target - vinylOmega) * Math.min(1, dt * rate);
+        if (!playing && vinylOmega < 0.4) vinylOmega = 0;
+
+        vinylAngle += vinylOmega * dt;
+        if (vinylDiscEl) vinylDiscEl.style.setProperty("--vinyl-angle", vinylAngle.toFixed(2) + "deg");
+
+        if (vinylOmega > 0.4 || playing) {
+          spinRaf = requestAnimationFrame(step);
+        }
+      };
+      spinRaf = requestAnimationFrame(step);
+    } else if (!needsLoop && spinRaf) {
+      cancelAnimationFrame(spinRaf);
+      spinRaf = 0;
+    }
+  }
+
+  function updateDeckVisualState() {
+    playing = playbackState === "playing";
+    if (!turntableEl) return;
+
+    turntableEl.dataset.state = playbackState;
+    turntableEl.classList.toggle("spinning", playing);
+
+    let armAngle = 0;
+    if (playbackState === "loading" || playbackState === "buffering") armAngle = 15;
+    else if (playbackState === "playing") armAngle = 22 + Math.min(1, Math.max(0, playbackProgress)) * 9;
+    turntableEl.style.setProperty("--arm-angle", armAngle.toFixed(2) + "deg");
+
+    const statusTextEl = statusEl?.querySelector("span:last-child");
+    const statusMap = {
+      idle: `${vinyl.title} · ready on platter`,
+      loading: `Loading Spotify track for ${vinyl.title}…`,
+      ready: `${vinyl.title} · ready in Spotify below`,
+      playing: `Spinning · ${vinyl.title} (${vinyl.artist})`,
+      paused: `Paused · ${vinyl.title}`,
+      buffering: `Buffering · ${vinyl.title}…`,
+      ended: `Finished preview · ${vinyl.title}`,
+      unavailable: `Spotify player unavailable · use Open in Spotify`
+    };
+    if (statusTextEl) statusTextEl.textContent = statusMap[playbackState] || statusMap.ready;
+
+    area.style.setProperty("--glow", playing ? vinyl.color : currentGlow);
+    syncPlatterLoop();
+  }
+
+  const spotifyDeck = createSpotifyDeck({
+    mountEl: spotifyMount,
+    onStateChange(next) {
+      playbackState = next.status;
+      playbackProgress = next.duration > 0 ? next.position / next.duration : 0;
+      if (spotifyFallback) spotifyFallback.hidden = next.status !== "unavailable";
+      if (spotifyMount) spotifyMount.hidden = next.status === "unavailable";
+      updateDeckVisualState();
+    }
+  });
+
+  window.addEventListener("pagehide", () => spotifyDeck.pause());
 
   function filmTile(film, index, copy = false) {
     const element = make(copy ? "div" : "button");
@@ -150,7 +240,6 @@ export function initAfterHours(data) {
       return [cx + Math.cos(ang) * radius, cy + Math.sin(ang) * radius, ang];
     };
 
-    // 1. Hexagonal spider rings & spoke lines
     for (let ring = 1; ring <= 4; ring++) {
       const r = (R * ring) / 4;
       ctx.beginPath();
@@ -177,7 +266,6 @@ export function initAfterHours(data) {
       ctx.stroke();
     }
 
-    // 2. Top Track #1 dashed contour
     if (topTrack?.track?.moods) {
       ctx.save();
       ctx.beginPath();
@@ -196,7 +284,6 @@ export function initAfterHours(data) {
       ctx.restore();
     }
 
-    // 3. Active emotional query polygon tinted with gold/glow
     ctx.beginPath();
     query.forEach((v, i) => {
       const [vx, vy] = vertex(i, Math.max(0.06, v) * R);
@@ -213,7 +300,6 @@ export function initAfterHours(data) {
     ctx.lineWidth = 2 * scale;
     ctx.stroke();
 
-    // 4. Interactive spoke handles + crisp axis labels
     ctx.font = `500 ${10 * scale}px 'JetBrains Mono', monospace`;
     for (let i = 0; i < count; i++) {
       const val = query[i] ?? 0;
@@ -293,6 +379,46 @@ export function initAfterHours(data) {
     const vec = vinyl.moods ?? matchedTrack?.moods ?? data.films[activeFilmIdx].moods;
     applySliders(vec, vinyl.color, "Seed · Vinyl: " + vinyl.title + " — " + vinyl.artist);
     byId("match-title")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function renderRecordSelection(record, { loadAudio = false, scrollToDeck = false } = {}) {
+    const changed = record.id !== vinyl.id;
+    vinyl = record;
+    turntableEl.style.setProperty("--record-color", vinyl.color);
+    area.style.setProperty("--record-accent", vinyl.color);
+    if (platterTitle) platterTitle.textContent = vinyl.title;
+    if (platterMeta) platterMeta.textContent = `${vinyl.artist} · ${vinyl.album} (${vinyl.year}) · ${vinyl.edition}`;
+    if (spotifyExternal) spotifyExternal.href = vinyl.spotifyUrl;
+    if (spotifyFallbackLink) spotifyFallbackLink.href = vinyl.spotifyUrl;
+
+    recordsEl.querySelectorAll("button").forEach(item => {
+      item.setAttribute("aria-pressed", String(item.dataset.record === vinyl.id));
+    });
+
+    if (vinylLabelImg) {
+      const applyLabel = () => {
+        vinylLabelImg.src = vinyl.label;
+        vinylLabelImg.alt = `${vinyl.artist} — ${vinyl.album} (${vinyl.edition}) vinyl center label`;
+      };
+      if (changed && !reducedMotion.matches) {
+        turntableEl.classList.add("is-swapping");
+        clearTimeout(swapTimer);
+        applyLabel();
+        swapTimer = setTimeout(() => turntableEl.classList.remove("is-swapping"), 240);
+      } else {
+        applyLabel();
+      }
+    }
+
+    if (loadAudio) {
+      playbackProgress = 0;
+      spotifyDeck.loadTrack("spotify:track:" + vinyl.spotifyId);
+    }
+    updateDeckVisualState();
+
+    if (scrollToDeck) {
+      byId("soundcheck-station")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
   }
 
   function currentBiasVector() {
@@ -387,11 +513,7 @@ export function initAfterHours(data) {
         spinBtn.type = "button";
         spinBtn.addEventListener("click", () => {
           const rec = data.records.find(r => r.id === match.track.id);
-          if (rec) {
-            vinyl = rec;
-            playing = true;
-            renderVinyl();
-          }
+          if (rec) renderRecordSelection(rec, { loadAudio: true, scrollToDeck: true });
         });
         actions.append(spinBtn);
       }
@@ -481,59 +603,65 @@ export function initAfterHours(data) {
     if (choice) selectFilm(Number(choice.dataset.index));
   });
 
-  // Build Soundcheck Records
+  // Build Curated Soundcheck Album Sleeves
   for (const record of data.records) {
-    const button = make("button");
-    const mark = make("span", undefined, "sleeve");
-    mark.setAttribute("aria-hidden", "true");
-    button.append(mark, make("strong", record.title), make("small", record.artist));
+    const itemWrap = make("div", undefined, "record-item");
+    itemWrap.setAttribute("role", "listitem");
+
+    const button = make("button", undefined, "record-sleeve-btn");
     button.type = "button";
     button.dataset.record = record.id;
-    button.setAttribute("aria-label", record.title + " by " + record.artist);
+    button.setAttribute("aria-label", `${record.title} by ${record.artist} (${record.album})`);
     button.setAttribute("aria-pressed", "false");
     button.style.setProperty("--sleeve", record.color);
-    recordsEl.append(button);
+
+    const frame = make("span", undefined, "sleeve-frame");
+    const coverImg = make("img");
+    coverImg.src = record.cover;
+    coverImg.alt = `${record.album} album cover`;
+    coverImg.width = 400;
+    coverImg.height = 400;
+    coverImg.loading = "lazy";
+    frame.append(coverImg);
+
+    const caption = make("span", undefined, "sleeve-caption");
+    caption.append(
+      make("strong", record.title),
+      make("small", `${record.artist} · ${record.album}`)
+    );
+
+    button.append(frame, caption);
+    itemWrap.append(button);
+    recordsEl.append(itemWrap);
   }
+
   recordsEl.addEventListener("click", event => {
     const button = event.target.closest("[data-record]");
     if (!button) return;
-    vinyl = data.records.find(item => item.id === button.dataset.record);
-    playing = true;
-    renderVinyl();
+    const chosen = data.records.find(item => item.id === button.dataset.record);
+    if (chosen) renderRecordSelection(chosen, { loadAudio: true });
   });
 
-  function renderVinyl() {
-    turntableEl.classList.toggle("spinning", playing);
-    turntableEl.style.setProperty("--record-color", vinyl.color);
-    if (discMonogram) discMonogram.textContent = initials(vinyl.artist);
-    area.style.setProperty("--glow", playing ? vinyl.color : currentGlow);
-    recordsEl.querySelectorAll("button").forEach(item => {
-      item.setAttribute("aria-pressed", String(item.dataset.record === vinyl.id));
-    });
-    playback.textContent = playing ? "Pause record" : "Play record";
-    playback.setAttribute("aria-pressed", String(playing));
-    byId("record-status").textContent =
-      vinyl.title + " · " + vinyl.artist + (playing ? " · playing silently" : " · paused");
-  }
-
-  playback.hidden = false;
-  playback.addEventListener("click", () => {
-    playing = !playing;
-    renderVinyl();
-  });
   if (vinylMatchBtn) {
     vinylMatchBtn.hidden = false;
     vinylMatchBtn.addEventListener("click", selectRecordMood);
   }
 
-  // Pause turntable animation when off-screen
-  if (typeof IntersectionObserver === "function" && turntableEl) {
+  // Lazy-initialize single Spotify embed & pause off-screen platter animation cleanly
+  if (typeof IntersectionObserver === "function" && stationEl) {
     new IntersectionObserver(([entry]) => {
-      turntableEl.classList.toggle("is-visible", Boolean(entry?.isIntersecting));
-    }, { threshold: 0.05 }).observe(turntableEl);
-  } else if (turntableEl) {
-    turntableEl.classList.add("is-visible");
+      turntableVisible = Boolean(entry?.isIntersecting);
+      syncPlatterLoop();
+      if (turntableVisible) {
+        spotifyDeck.ensureInitialized("spotify:track:" + vinyl.spotifyId);
+      }
+    }, { rootMargin: "320px 0px", threshold: 0.01 }).observe(stationEl);
+  } else {
+    turntableVisible = true;
+    spotifyDeck.ensureInitialized("spotify:track:" + vinyl.spotifyId);
   }
+  document.addEventListener("visibilitychange", syncPlatterLoop);
+  reducedMotion.addEventListener("change", syncPlatterLoop);
 
   // Presets & Seed Modes
   if (presetsEl) {
@@ -576,7 +704,6 @@ export function initAfterHours(data) {
     else selectRecordMood();
   });
 
-  // Refinement pills & skip restore
   refineBar?.addEventListener("click", event => {
     const refBtn = event.target.closest("[data-refine]");
     if (refBtn) {
@@ -593,7 +720,7 @@ export function initAfterHours(data) {
     renderMatches();
   });
 
-  // Tonight's Double Feature (pre-populated)
+  // Tonight's Double Feature
   const pairings = data.films.flatMap((film, index) =>
     rankTracks(film.moods, data.tracks, data.axes, 3).map((match, rank) => ({ film, index, rank, ...match }))
   );
@@ -620,6 +747,6 @@ export function initAfterHours(data) {
 
   selectFilm(0);
   showPairing();
-  renderVinyl();
+  renderRecordSelection(data.records[0], { loadAudio: false });
   animateReel(byId("reel"), cards, byId("reel-next"), byId("reel-prev"), byId("reel-pause"));
 }
