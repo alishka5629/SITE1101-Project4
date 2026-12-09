@@ -119,7 +119,7 @@ A physical listening deck integrating genuine archival vinyl imagery with the of
 | **EV3 Line Lab** | Browser Simulation · Three.js | Built an interactive 3D browser simulator to test and debug EV3 line-following control loops | [Open Case Study](https://alishka5629.github.io/SITE1101-Project4/portfolio/ev3-line-lab.html) |
 | **Cinema Monitor AZ** | Cloudflare Workers · Telegram API | Serverless monitor polling Baku cinema schedules via Wrangler cron triggers and sending Telegram presale alerts | [Open Case Study](https://alishka5629.github.io/SITE1101-Project4/portfolio/cinema-monitor-az.html) |
 
-Additional pages: [Projects Inspection Desk](https://alishka5629.github.io/SITE1101-Project4/portfolio/projects.html) · [About](https://alishka5629.github.io/SITE1101-Project4/portfolio/about.html) · [Resume](https://alishka5629.github.io/SITE1101-Project4/portfolio/resume.html)
+Browse all five projects inside the [Director's Cut Portfolio](https://alishka5629.github.io/SITE1101-Project4/portfolio/#projects) (additional redirect page: [Resume](https://alishka5629.github.io/SITE1101-Project4/portfolio/resume.html)).
 
 ---
 
@@ -141,7 +141,7 @@ SITE1101-Project4/
 ├── docs/screenshots/           # Publication screenshots rendered in README
 └── portfolio/
     ├── index.html              # 5-act Director's Cut portfolio experience
-    ├── about.html / projects.html / resume.html
+    ├── resume.html
     ├── hardware.html / hour-of-code.html / robotics.html / ev3-line-lab.html / cinema-monitor-az.html
     ├── portfolio.css / directors-cut.css / backstage.css / project-desk.css / project-lobby.css
     ├── portfolio.js / directors-cut.js / project-transition.js / contact.js

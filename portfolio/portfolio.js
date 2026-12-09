@@ -44,7 +44,6 @@ poster?.addEventListener('click', () => {
   if (trigger && typeof HTMLDialogElement !== 'undefined' && 'showModal' in HTMLDialogElement.prototype) {
     const destinations = [
       ['Home', './index.html', 'portfolio ali', 'Page'],
-      ['Projects Showcase', './projects.html', 'showcase carousel desk', 'Page'],
       ['Project Reel', './index.html#projects', 'catalog filters reel', 'Act'],
       ['How Does Hardware Work?', './hardware.html', 'or gate circuit breadboard', 'Project'],
       ['Hour of Code', './hour-of-code.html', 'teaching classroom bug arena', 'Project'],
@@ -55,7 +54,6 @@ poster?.addEventListener('click', () => {
       ['Live Playground', './index.html#lab', 'ml worker c++ cybersecurity sandbox', 'Interactive'],
       ['After Hours & Vibe Match', './index.html#after-hours', 'movies music midnight reel vibe match turntable', 'Interactive'],
       ['About Section', './index.html#about', 'bio portrait gatsby', 'Act'],
-      ['Detailed About Page', './about.html', 'biography timeline shakespeare films', 'Page'],
       ['Contact', './index.html#contact', 'social github instagram letterboxd email', 'Act'],
       ['Play Interactive About', '../index.html', 'game film chapters after the premiere', 'Interactive'],
     ];

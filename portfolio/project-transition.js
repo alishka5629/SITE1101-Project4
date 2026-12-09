@@ -4,12 +4,10 @@
   const study = document.querySelector('[data-showcase-case]');
   const hero = study?.querySelector('.case-hero');
   const caseBack = study?.querySelector('[data-project-back]');
-  const gallery = document.querySelector('.project-desk');
   const stack = document.querySelector('.cut-reel');
   const directory = new URL('./', location.href);
   const game = new URL('../', directory);
   const home = new URL('index.html', directory);
-  const showcase = new URL('projects.html', directory);
   const current = new URL(location.href);
   let clearSharedCover;
 
@@ -25,7 +23,6 @@
   function sourceKind(url) {
     if (url?.origin !== directory.origin) return null;
     if (url.pathname === home.pathname || url.pathname === directory.pathname) return 'home';
-    if (url.pathname === showcase.pathname) return 'showcase';
     return null;
   }
 
@@ -97,10 +94,6 @@
     if (key && origin && origin === caseURL.searchParams.get('from')) {
       if (study && key === study.dataset.showcaseCase) art = hero;
       else if (stack) art = document.getElementById('frame-' + key)?.querySelector('.project-visual');
-      else if (gallery) {
-        const panel = document.getElementById('desk-' + key);
-        if (panel && !panel.hidden) art = panel.querySelector('.project-visual');
-      }
     }
 
     if (!art) {

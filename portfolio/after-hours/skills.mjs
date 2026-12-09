@@ -15,7 +15,7 @@ const topics = [
     labLabel: "Open Python · ML Workbench",
     fact: "I use Python to write scripts and work through programming exercises.",
     links: ["Machine Learning", "Cybersecurity", "Git"],
-    proofs: [{ href: "projects.html", label: "Projects Showcase" }]
+    proofs: [{ href: "#projects", label: "Projects" }]
   },
   {
     name: "JavaScript",
@@ -40,7 +40,7 @@ const topics = [
     labLabel: "Open JS · Workers Workbench",
     fact: "HTML gives the portfolio and case pages their semantic structure.",
     links: ["JavaScript", "Three.js", "Git"],
-    proofs: [{ href: "projects.html", label: "Portfolio & Case Pages" }]
+    proofs: [{ href: "#projects", label: "Portfolio & Case Pages" }]
   },
   {
     name: "Cloudflare Workers",
@@ -98,7 +98,7 @@ const topics = [
     labLabel: "Open C++ · Linux Workbench",
     fact: "I use Git checkpoints and branches to track and publish portfolio and project changes.",
     links: ["JavaScript", "HTML", "Python", "Linux"],
-    proofs: [{ href: "projects.html", label: "Projects Showcase" }]
+    proofs: [{ href: "#projects", label: "Projects" }]
   },
   {
     name: "C",

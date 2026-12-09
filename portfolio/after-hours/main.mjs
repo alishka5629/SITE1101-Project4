@@ -1,5 +1,5 @@
 import {installSectionNav} from "./scroll-nav.mjs";
-import {initSkills} from "./skills.mjs?v=5";
+import {initSkills} from "./skills.mjs?v=6";
 import {initPlayground} from "./playground.mjs?v=5";
 import {initAfterHours} from "./after-hours.mjs?v=7";
 
