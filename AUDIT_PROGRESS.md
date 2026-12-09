@@ -82,3 +82,17 @@ Branch: `creative/portfolio-redesign` (branched from `checkpoint/intro-final` at
 - Added choreographed reduced-motion-safe section reveals (`.motion-ready .cut-heading`, revealing scrolled-past sections cleanly and removing scroll listeners once complete) and active sticky frame top-edge highlights (`.cut-frame.is-active-frame`) in `portfolio/directors-cut.js?v=4` and `directors-cut.css?v=9`.
 - Polished OR-gate lamp illumination glow (`backstage.css`), Cinema Monitor AZ workflow step cards (`project-lobby.css?v=6`), and synced asset version links across all 8 `portfolio/*.html` pages.
 - Verified 8/8 portfolio pages error-free (`m5_verify.py`) and verified intro lock (`11/11` SHA-256 hashes OK).
+
+## Milestone 6: 10-Viewport Visual Audit, Protected Intro Playback Regression & Performance Comparison
+- **11-Viewport Sweep (`creative_audit_runner.py`)**: Tested `320, 360, 390, 430, 667 (landscape), 768, 1024, 1280, 1440, 1920, 2560px` across `/portfolio/`, `about.html`, `projects.html`, `hardware.html`, and `cinema-monitor-az.html` (**55 viewport-page runs, `0` horizontal overflow, `0` console/runtime/network errors**). Aligned `.hero-eyebrow` crimson pip baseline (`directors-cut.css`) after inspecting `320px` screenshot.
+- **3-Run Median Performance Benchmarks (Chrome CDP, cache disabled, `1440×900`) vs. Post-Audit Baseline**:
+  - `portfolio` (`/portfolio/`): LCP **228 ms** (was 396 ms), TBT **36 ms** (was 121 ms), CLS **0.0000**, transfer **432.9 KB** (+61.5 KB for Skills topology & Screening Room UI), JS Heap **1.87 MB**.
+  - `about`: LCP **164 ms**, TBT **0 ms**, CLS **0.0074**, transfer **151.4 KB**, JS Heap **0.90 MB**.
+  - `projects`: LCP **164 ms** (was 328 ms), TBT **0 ms** (was 21 ms), CLS **0.0000**, transfer **764.7 KB**.
+  - `hardware`: LCP **148 ms** (was 296 ms), TBT **0 ms** (was 63 ms), CLS **0.0000**, transfer **289.2 KB**.
+  - `cinema-monitor-az`: LCP **148 ms** (was 364 ms), TBT **0 ms** (was 81 ms), CLS **0.0000**, transfer **396.4 KB**.
+  - `home_game` (`/?intro=skip`): LCP **128 ms**, TBT **1 ms**, CLS **0.0000**, scroll FPS **60.0 FPS**. (Transfer 5509.4 KB reflects preloaded intro assets introduced prior to redesign at `checkpoint/intro-final`.)
+- **Protected Intro Verification**:
+  - `verify_intro_lock.py`: **11/11** protected intro file SHA-256 hashes match `checkpoint/intro-final` (`8ef767e`) and `git diff checkpoint/intro-final -- intro.js intro.css assets/intro index.html` is empty.
+  - `verify_v2.py`: Full ~26s live playback at **60 FPS** (`16.67 ms` avg), audio clock synced (`3.19s`..`24.17s`), 4-scene framing verified across `1440×900`, `2560×1080`, `768×1024`, `390×844`, `0` console errors.
+- **Regression & Accessibility**: `test_vibe_match.py` (**10/10 PASS**), `m6_functional_e2e.py` (**PASS, `errors: 0`**), and `prefers-reduced-motion: reduce` emulation (**headingsVisible=true, reelPauseHidden=true, discAnim=none**). Chromium CDP verified; Firefox and WebKit unavailable locally.

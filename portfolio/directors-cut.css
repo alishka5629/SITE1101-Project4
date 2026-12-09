@@ -154,7 +154,7 @@
 }
 .hero-eyebrow {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: .55rem;
   margin-bottom: 1.15rem;
   color: var(--muted);
@@ -163,6 +163,7 @@
   content: "";
   width: .45rem;
   height: .45rem;
+  margin-top: .28em;
   background: var(--crimson);
   box-shadow: 0 0 .5rem color-mix(in srgb, var(--crimson) 75%, transparent);
   flex: none;
