@@ -148,6 +148,7 @@ export function initAfterHours(data) {
     element.className = "poster" + (copy ? " reel-copy" : "");
     element.style.setProperty("--card-accent", film.color);
     element.dataset.index = index;
+    element.title = film.title + " (" + years(film) + ")";
     if (copy) {
       element.setAttribute("aria-hidden", "true");
     } else {
@@ -168,7 +169,10 @@ export function initAfterHours(data) {
       art.append(image);
     }
     const meta = make("span", undefined, "poster-meta");
-    meta.append(make("strong", film.title), make("small", years(film)));
+    const kicker = make("span", undefined, "poster-kicker");
+    const num = make("span", String(index + 1).padStart(2, "0"), "poster-num");
+    kicker.append(num, make("small", years(film)));
+    meta.append(kicker, make("strong", film.title));
     element.append(art, meta);
     return element;
   }
@@ -361,6 +365,9 @@ export function initAfterHours(data) {
     showFilm(film);
     for (const button of cards.querySelectorAll("button")) {
       button.setAttribute("aria-pressed", String(Number(button.dataset.index) === index));
+    }
+    for (const tile of cards.querySelectorAll(".poster")) {
+      tile.toggleAttribute("data-selected", Number(tile.dataset.index) === index);
     }
     applySliders(film.moods, film.color, "Seed · Film: " + film.title);
   }
