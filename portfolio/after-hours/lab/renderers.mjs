@@ -141,8 +141,9 @@ export function drawPipelineSchematic(canvas, state, pulseT = 1) {
     ctx.fillText(sub, xs[i], mainY + 14);
   });
 
-  // Animated discrete event packets
+  // Animated discrete event packets (clear output sink rail for delivered tokens!)
   const t = Math.min(1, Math.max(0, pulseT));
+  let deliveredIdx = 0;
   state.packets.slice(0, 6).forEach((pkt, idx) => {
     const startX = xs[0];
     const endX = xs[pkt.toStage] ?? xs[4];
@@ -151,7 +152,14 @@ export function drawPipelineSchematic(canvas, state, pulseT = 1) {
     let py = mainY + laneOffset;
     let col = PALETTE.green;
 
-    if (pkt.status === "deduped") {
+    if (pkt.status === "delivered") {
+      if (t > 0.72) {
+        const dropT = (t - 0.72) / 0.28;
+        px = xs[4];
+        py = mainY + nodeH / 2 + 12 + dropT * (deliveredIdx * 16 + 10);
+      }
+      deliveredIdx += 1;
+    } else if (pkt.status === "deduped") {
       col = PALETTE.blue;
       if (t > 0.62) {
         const dropT = (t - 0.62) / 0.38;
@@ -172,17 +180,18 @@ export function drawPipelineSchematic(canvas, state, pulseT = 1) {
     }
 
     ctx.beginPath();
-    ctx.arc(px, py, 5, 0, Math.PI * 2);
+    ctx.arc(px, py, 4.5, 0, Math.PI * 2);
     ctx.fillStyle = col;
     ctx.fill();
     ctx.strokeStyle = PALETTE.bg;
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    if (t > 0.72) {
+    if (t > 0.78) {
       ctx.font = "500 9px 'JetBrains Mono', monospace";
       ctx.fillStyle = col;
-      ctx.fillText(pkt.label, px, py - 10);
+      ctx.textAlign = pkt.status === "delivered" ? "right" : "center";
+      ctx.fillText(pkt.label, pkt.status === "delivered" ? px - 10 : px, pkt.status === "delivered" ? py + 3 : py - 10);
     }
   });
 
@@ -438,6 +447,75 @@ export function drawCpuDatapath(canvas, cpu) {
   drawMicroGrid(ctx, w, h, 30);
 
   const stage = cpu.bus.stage;
+  const busActiveAddr = stage === "FETCH" || stage === "EXECUTE" || stage === "WRITEBACK";
+  const busActiveData = stage === "FETCH" || stage === "EXECUTE" || stage === "WRITEBACK";
+  ctx.font = "500 10px 'JetBrains Mono', monospace";
+  ctx.textAlign = "left";
+
+  if (w < 540) {
+    // Mobile 2x2 architectural schematic (prevents column overlap at 320px-430px)
+    const pad = 10;
+    const gap = 8;
+    const colW = Math.floor((w - pad * 2 - gap) / 2);
+    const x0 = pad;
+    const x1 = pad + colW + gap;
+    const topY = 34;
+    const rowH = Math.floor((h - 60 - gap) / 2);
+    const botY = topY + rowH + gap;
+
+    ctx.fillStyle = busActiveAddr ? PALETTE.gold : PALETTE.muted;
+    ctx.fillText(`ADDR: 0x0${(cpu.bus.addr & 0x0f).toString(16).toUpperCase()}`, pad, 18);
+    ctx.textAlign = "right";
+    ctx.fillStyle = busActiveData ? PALETTE.blue : PALETTE.muted;
+    ctx.fillText(`DATA: 0x${(cpu.bus.data & 0xff).toString(16).toUpperCase().padStart(2, "0")}`, w - pad, 18);
+    ctx.textAlign = "left";
+
+    // Top-Left: Control Unit
+    roundBox(ctx, x0, topY, colW, rowH, 5);
+    ctx.fillStyle = PALETTE.panel; ctx.fill();
+    ctx.strokeStyle = stage === "FETCH" || stage === "DECODE" ? PALETTE.gold : PALETTE.line;
+    ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = PALETTE.gold; ctx.fillText("CONTROL", x0 + 8, topY + 15);
+    ctx.fillStyle = PALETTE.ink; ctx.fillText(`PC 0x0${(cpu.pc & 0x0f).toString(16).toUpperCase()} IR ${cpu.ir.toString(16).toUpperCase().padStart(2, "0")}`, x0 + 8, topY + 33);
+    ctx.fillStyle = PALETTE.blue; ctx.fillText(stage, x0 + 8, topY + 51);
+    ctx.fillStyle = PALETTE.muted; ctx.fillText(`CYC ${cpu.cycles} Z${cpu.flags.Z ? 1 : 0}C${cpu.flags.C ? 1 : 0}`, x0 + 8, topY + 69);
+
+    // Top-Right: Register Bank
+    roundBox(ctx, x1, topY, colW, rowH, 5);
+    ctx.fillStyle = PALETTE.panel; ctx.fill();
+    ctx.strokeStyle = stage === "WRITEBACK" && cpu.bus.writeReg !== -1 ? PALETTE.green : PALETTE.line;
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.gold; ctx.fillText("REGISTERS", x1 + 8, topY + 15);
+    cpu.regs.forEach((v, idx) => {
+      ctx.fillStyle = stage === "WRITEBACK" && cpu.bus.writeReg === idx ? PALETTE.green : PALETTE.ink;
+      ctx.fillText(`R${idx}: 0x${v.toString(16).toUpperCase().padStart(2, "0")} (${v})`, x1 + 8, topY + 32 + idx * 14);
+    });
+
+    // Bottom-Left: ALU
+    roundBox(ctx, x0, botY, colW, rowH, 5);
+    ctx.fillStyle = PALETTE.panel; ctx.fill();
+    ctx.strokeStyle = stage === "EXECUTE" ? PALETTE.gold : PALETTE.line;
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.gold; ctx.fillText(`ALU ${cpu.bus.aluOp}`, x0 + 8, botY + 15);
+    ctx.fillStyle = PALETTE.ink; ctx.fillText(`A=${cpu.bus.aluA} B=${cpu.bus.aluB}`, x0 + 8, botY + 35);
+    ctx.fillStyle = PALETTE.blue; ctx.fillText(`OUT=${cpu.bus.aluOut} (0x${(cpu.bus.aluOut & 0xff).toString(16).toUpperCase().padStart(2, "0")})`, x0 + 8, botY + 55);
+
+    // Bottom-Right: Compact RAM summary (4x4 hex bytes)
+    roundBox(ctx, x1, botY, colW, rowH, 5);
+    ctx.fillStyle = PALETTE.panel; ctx.fill();
+    ctx.strokeStyle = stage === "WRITEBACK" && cpu.bus.writeRam !== -1 ? PALETTE.green : PALETTE.line;
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.gold; ctx.fillText("RAM 00–0F", x1 + 8, botY + 15);
+    const cellStep = Math.floor((colW - 14) / 4);
+    for (let i = 0; i < 16; i++) {
+      const c = i % 4;
+      const r = Math.floor(i / 4);
+      ctx.fillStyle = i === (cpu.bus.addr & 0x0f) ? PALETTE.gold : i >= 12 ? PALETTE.blue : PALETTE.muted;
+      ctx.fillText(cpu.ram[i].toString(16).toUpperCase().padStart(2, "0"), x1 + 8 + c * cellStep, botY + 33 + r * 15);
+    }
+    return;
+  }
+
   const pad = 20;
   const colW = Math.floor((w - pad * 4) / 3);
   const cuX = pad;
@@ -447,11 +525,7 @@ export function drawCpuDatapath(canvas, cpu) {
   // Bus traces (Address Bus top, Data Bus bottom)
   const addrBusY = 48;
   const dataBusY = h - 26;
-  const busActiveAddr = stage === "FETCH" || stage === "EXECUTE" || stage === "WRITEBACK";
-  const busActiveData = stage === "FETCH" || stage === "EXECUTE" || stage === "WRITEBACK";
 
-  ctx.font = "500 10px 'JetBrains Mono', monospace";
-  ctx.textAlign = "left";
   ctx.strokeStyle = busActiveAddr ? PALETTE.gold : PALETTE.line;
   ctx.lineWidth = busActiveAddr ? 2.4 : 1.2;
   ctx.beginPath();
@@ -551,9 +625,9 @@ export function drawSecurityTopology(canvas, fwResult, rateCap, pulseT = 1) {
   drawMicroGrid(ctx, w, h, 28);
 
   const zones = [
-    { label: "PUBLIC", sub: "Client Traffic" },
-    { label: "FIREWALL", sub: `Cap ${rateCap}/min` },
-    { label: "DMZ", sub: "Edge Proxy" },
+    { label: "PUBLIC", sub: "Client" },
+    { label: "FIREWALL", sub: `${rateCap}/m` },
+    { label: "DMZ", sub: "Proxy" },
     { label: "INTERNAL", sub: "Database" }
   ];
   const padX = 44;
@@ -652,7 +726,7 @@ export function drawDigestMatrix(canvas, diffMask, flippedBits, avalanchePct) {
   }
 
   ctx.fillStyle = PALETTE.muted;
-  ctx.fillText("Dark = identical bit · Gold = bit flipped by edit/tamper", padX, h - 14);
+  ctx.fillText("Dark = match · Gold = flipped bit", padX, h - 14);
 }
 
 /* ============================================================================

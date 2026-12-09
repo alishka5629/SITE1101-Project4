@@ -48,7 +48,7 @@ import {
   drawPipelineSchematic,
   drawSecurityTopology,
   mlCanvasToDomain
-} from "./lab/renderers.mjs?v=1";
+} from "./lab/renderers.mjs?v=2";
 
 export { stepMlEpoch as train };
 
