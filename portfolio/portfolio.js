@@ -6,22 +6,24 @@ function updateHeaderOffset() {
   document.documentElement.style.setProperty('--portfolio-header-height', `${header.getBoundingClientRect().height}px`);
 }
 
-updateHeaderOffset();
-new ResizeObserver(updateHeaderOffset).observe(header, { box: 'border-box' });
+if (header) {
+  updateHeaderOffset();
+  new ResizeObserver(updateHeaderOffset).observe(header, { box: 'border-box' });
 
-if (document.documentElement.classList.contains('directors-cut')) {
-  const setHeaderMode = () => header.classList.toggle('is-floating', scrollY > 60);
-  setHeaderMode();
-  window.addEventListener('scroll', setHeaderMode, { passive: true });
-  window.addEventListener('pageshow', setHeaderMode);
-}
-
-document.addEventListener('focusin', ({ target }) => {
-  if (!header.contains(target) && !target.closest('dialog') && target.matches(':focus-visible') &&
-      target.getBoundingClientRect().top < header.getBoundingClientRect().bottom + 8) {
-    target.scrollIntoView({ block: 'start' });
+  if (document.documentElement.classList.contains('directors-cut')) {
+    const setHeaderMode = () => header.classList.toggle('is-floating', scrollY > 60);
+    setHeaderMode();
+    window.addEventListener('scroll', setHeaderMode, { passive: true });
+    window.addEventListener('pageshow', setHeaderMode);
   }
-});
+
+  document.addEventListener('focusin', ({ target }) => {
+    if (!header.contains(target) && !target.closest('dialog') && target.matches(':focus-visible') &&
+        target.getBoundingClientRect().top < header.getBoundingClientRect().bottom + 8) {
+      target.scrollIntoView({ block: 'start' });
+    }
+  });
+}
 
 const player = document.querySelector('.video-frame');
 const poster = player?.querySelector('.video-poster');
@@ -96,6 +98,9 @@ poster?.addEventListener('click', () => {
     trigger.addEventListener('click', openSearch);
     input.addEventListener('input', filter);
     dialog.addEventListener('close', () => opener?.focus({ preventScroll: true }));
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
     list.addEventListener('click', event => {
       if (event.target.closest('a') && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) dialog.close();
     });

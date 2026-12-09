@@ -50,6 +50,7 @@ export function animateReel(reel, track, next, previous, pause) {
     paused = true;
     update();
     const card = track.firstElementChild;
+    if (!card) return;
     const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
     const step = card.getBoundingClientRect().width + gap;
     if (!reduced.matches && cycle) {

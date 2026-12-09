@@ -15,10 +15,11 @@ const stagePoses = [
 ];
 
 function shakespearePose(progress) {
-  const index = Math.max(1, stagePoses.findIndex(pose => pose[0] >= progress));
+  const found = stagePoses.findIndex(pose => pose[0] >= progress);
+  const index = found === -1 ? stagePoses.length - 1 : Math.max(1, found);
   const from = stagePoses[index - 1];
   const to = stagePoses[index];
-  const fraction = (progress - from[0]) / (to[0] - from[0]);
+  const fraction = Math.min(1, Math.max(0, (progress - from[0]) / (to[0] - from[0])));
   const blend = fraction * fraction * (3 - 2 * fraction);
   const [step, lx, ly, lhx, lhy, rx, ry, rhx, rhy, stance] = from.slice(1).map((value, i) => value + (to[i + 1] - value) * blend);
   const walking = Math.sin(Math.PI * 2 * Math.min(progress / .48, 1));

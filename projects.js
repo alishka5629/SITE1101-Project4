@@ -111,10 +111,12 @@ function createRobotDemo(section, reduceMotion) {
     ctx.stroke();
 
     const distance = progress * stations.at(-1).distance;
-    const next = Math.max(1, stations.findIndex(station => station.distance >= distance));
+    const found = stations.findIndex(station => station.distance >= distance);
+    const next = found === -1 ? stations.length - 1 : Math.max(1, found);
     const a = stations[next - 1];
     const b = stations[next];
-    const portion = (distance - a.distance) / (b.distance - a.distance);
+    const span = b.distance - a.distance;
+    const portion = span > 0 ? Math.min(1, Math.max(0, (distance - a.distance) / span)) : 0;
     ctx.save();
     ctx.translate(a.x + (b.x - a.x) * portion, a.y + (b.y - a.y) * portion);
     ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));

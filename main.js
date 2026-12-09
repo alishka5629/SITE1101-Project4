@@ -67,14 +67,26 @@ const gate = createGate(projectPanels.get(archiveScene).querySelector('.gate'), 
   else drawStill(archiveScene);
 });
 const robot = createRobotDemo(projectPanels.get(labScene), motion);
-const clockEgg = createSceneEgg(document.querySelector('#foyer-clock'), motion, false, 'The clock ran backward.', scheduleFrame);
-const reelEgg = createSceneEgg(document.querySelector('#archive-reel'), motion, true, 'The reel returned to the light.', scheduleFrame);
-const renderers = new Map(scenes.map(({ still }) => {
-  const canvas = document.getElementById(still);
-  const context = canvas.getContext('2d', { alpha: false });
-  return [still, { canvas, context, art: createArtwork(context) }];
-}));
-const world = renderers.get(openingScene.still);
+const clockEgg = createSceneEgg(document.querySelector('#foyer-clock'), motion, false, 'The clock ran backward.', () => {
+  if (playing) scheduleFrame();
+  else drawStill(projectionScene);
+});
+const reelEgg = createSceneEgg(document.querySelector('#archive-reel'), motion, true, 'The reel returned to the light.', () => {
+  if (playing) scheduleFrame();
+  else drawStill(archiveScene);
+});
+const renderers = new Map();
+function getRenderer(still) {
+  let renderer = renderers.get(still);
+  if (!renderer) {
+    const canvas = document.getElementById(still);
+    const context = canvas.getContext('2d', { alpha: false });
+    renderer = { canvas, context, art: createArtwork(context) };
+    renderers.set(still, renderer);
+  }
+  return renderer;
+}
+const world = getRenderer(openingScene.still);
 
 let playing = false;
 let view;
@@ -88,6 +100,8 @@ let direction = 1;
 let pendingChapter;
 let moving = false;
 let frame = 0;
+let resizeFrame = 0;
+let stillScrollFrame = 0;
 let idleTimer;
 let seenCredits = false;
 try {
@@ -101,8 +115,8 @@ function clamp(value, low, high) {
 
 function sizeCanvas(renderer) {
   const { canvas, art } = renderer;
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
+  const width = canvas.clientWidth || 1;
+  const height = canvas.clientHeight || 1;
   const density = Math.min(devicePixelRatio || 1, 2);
   canvas.width = Math.round(width * density);
   canvas.height = Math.round(height * density);
@@ -114,8 +128,10 @@ function sizeCanvas(renderer) {
 
 function measureProjection({ canvas }, { density }) {
   // Match the beam to the displayed canvas even if a scrollbar changes its width.
-  const scaleX = canvas.width / (canvas.clientWidth * density);
-  const scaleY = canvas.height / (canvas.clientHeight * density);
+  const cw = canvas.clientWidth || 1;
+  const ch = canvas.clientHeight || 1;
+  const scaleX = canvas.width / (cw * density);
+  const scaleY = canvas.height / (ch * density);
   const left = projection.offsetLeft * scaleX;
   const top = projection.offsetTop * scaleY;
   return { left, top, right: left + projection.offsetWidth * scaleX, bottom: top + projection.offsetHeight * scaleY };
@@ -209,7 +225,9 @@ function renderWalk() {
   const percent = String(Math.round(progress * 100));
   if (progressBar.getAttribute('aria-valuenow') !== percent) progressBar.setAttribute('aria-valuenow', percent);
   stops.forEach((stop, index) => stop.toggleAttribute('data-passed', actor >= scenes[index].start));
-  opening.toggleAttribute('data-hidden', titleOpacity < .15);
+  const openingHidden = titleOpacity < .15;
+  opening.toggleAttribute('data-hidden', openingHidden);
+  opening.inert = openingHidden;
   credits.toggleAttribute('data-active', scene === finalScene);
   credits.inert = scene !== finalScene;
   captions.update(scene, jumped || direction > 0, reverse && !jumped);
@@ -262,7 +280,7 @@ function layout() {
 }
 
 function drawStill(scene) {
-  const renderer = renderers.get(scene.still);
+  const renderer = getRenderer(scene.still);
   const still = sizeCanvas(renderer);
   if (still.width > scene.length) {
     still.scale *= still.width / scene.length;
@@ -276,8 +294,8 @@ function drawStill(scene) {
   paint(renderer, still, actor, 1, {
     projection: scene === projectionScene ? measureProjection(renderer, still) : null,
     gateOn: gate.on,
-    clockProgress: 0,
-    reelProgress: 0,
+    clockProgress: clockEgg.progress,
+    reelProgress: reelEgg.progress,
     workshopLight: .5,
     stageProgress: 1,
     curtainOpen: 1,
@@ -316,6 +334,9 @@ function setMode(preserveScene) {
   captions.reset(playing);
   credits.inert = playing;
   if (!playing) {
+    opening.removeAttribute('data-hidden');
+    opening.inert = false;
+    credits.removeAttribute('data-active');
     delete workshopPanel.dataset.phase;
     screeningBeat.textContent = 'Learning Shapes · The Empty Set';
     robot.setVisit(false);
@@ -326,8 +347,14 @@ function setMode(preserveScene) {
 
 window.addEventListener('scroll', () => {
   if (!playing) {
-    const scene = scenes.findLast(({ id }) => document.getElementById(id).getBoundingClientRect().top <= innerHeight * .4);
-    selectScene(scene ?? openingScene);
+    if (!stillScrollFrame) {
+      stillScrollFrame = requestAnimationFrame(() => {
+        stillScrollFrame = 0;
+        if (playing) return;
+        const scene = scenes.findLast(({ id }) => document.getElementById(id).getBoundingClientRect().top <= innerHeight * .4);
+        selectScene(scene ?? openingScene);
+      });
+    }
     return;
   }
 
@@ -376,7 +403,14 @@ credits.querySelector('.replay-route').addEventListener('click', event => {
   location.reload();
 });
 
-window.addEventListener('resize', layout, { passive: true });
+window.addEventListener('resize', () => {
+  if (!resizeFrame) {
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      layout();
+    });
+  }
+}, { passive: true });
 window.addEventListener('hashchange', () => {
   const scene = location.hash ? sceneFromHash() : openingScene;
   if (scene) jumpTo(scene);

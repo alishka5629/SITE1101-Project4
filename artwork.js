@@ -1,23 +1,36 @@
 'use strict';
 
-function createArtwork(ctx) {
-  const ground = 645;
+let sharedGrainCanvas;
+function getSharedGrainCanvas() {
+  if (sharedGrainCanvas) return sharedGrainCanvas;
   const grain = document.createElement('canvas');
   grain.width = grain.height = 128;
   const grainContext = grain.getContext('2d');
   const pixels = grainContext.createImageData(128, 128);
+  const data = pixels.data;
+  for (let i = 0; i < 128 * 128; i++) {
+    const v1 = Math.sin(i * 127.1 + 19.7) * 43758.5453;
+    const tone = (v1 - Math.floor(v1)) > .5 ? 255 : 0;
+    const v2 = Math.sin((i + 128 * 128) * 127.1 + 19.7) * 43758.5453;
+    const offset = i * 4;
+    data[offset] = tone;
+    data[offset + 1] = tone;
+    data[offset + 2] = tone;
+    data[offset + 3] = Math.floor((v2 - Math.floor(v2)) * 13);
+  }
+  grainContext.putImageData(pixels, 0, 0);
+  sharedGrainCanvas = grain;
+  return sharedGrainCanvas;
+}
+
+function createArtwork(ctx) {
+  const ground = 645;
+  const grainPattern = ctx.createPattern(getSharedGrainCanvas(), 'repeat');
 
   function noise(index) {
     const value = Math.sin(index * 127.1 + 19.7) * 43758.5453;
     return value - Math.floor(value);
   }
-
-  for (let i = 0; i < 128 * 128; i++) {
-    const tone = noise(i) > .5 ? 255 : 0;
-    pixels.data.set([tone, tone, tone, Math.floor(noise(i + 128 * 128) * 13)], i * 4);
-  }
-  grainContext.putImageData(pixels, 0, 0);
-  const grainPattern = ctx.createPattern(grain, 'repeat');
 
   function rect(x, y, width, height, color) {
     ctx.fillStyle = color;

@@ -100,6 +100,12 @@ export function initAfterHours(data) {
     const ranked = rankTracks(query,data.tracks,data.axes);
     const list = byId("matches");
     list.replaceChildren();
+    if (!ranked.length) {
+      const empty = make("li","Adjust a mood slider above zero to match tracks.");
+      list.append(empty);
+      byId("match-math").replaceChildren(make("p","No mood levels are active for this query."));
+      return;
+    }
     for (const match of ranked) {
       const line = make("li");
       line.append(make("strong",match.track.title + " — " + match.track.artist));
@@ -107,7 +113,7 @@ export function initAfterHours(data) {
       line.append(make("small",Math.round(match.score * 100) + "% mood match" + (reasons ? " · " + reasons : "")));
       list.append(line);
     }
-    if (ranked[0]) matchDetails(query,ranked[0]);
+    matchDetails(query,ranked[0]);
   }
 
   for (const [index,film] of data.films.entries()) cards.append(filmTile(film,index));
@@ -144,6 +150,7 @@ export function initAfterHours(data) {
     area.style.setProperty("--glow",vinyl.color);
     records.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed",String(item.dataset.record === vinyl.id)));
     playback.textContent = playing ? "Pause record" : "Play record";
+    playback.setAttribute("aria-pressed", String(playing));
     byId("record-status").textContent = vinyl.title + (playing ? " · playing silently" : " · paused");
   }
   playback.hidden = false;
@@ -156,6 +163,7 @@ export function initAfterHours(data) {
     rankTracks(film.moods,data.tracks,data.axes,3).map((match,rank) => ({film,index,rank,...match})));
   pairings.sort((a,b) => a.rank - b.rank || b.score - a.score || a.index - b.index);
   byId("double-feature").addEventListener("click", () => {
+    if (!pairings.length) return;
     pairingIndex = (pairingIndex + 1) % pairings.length;
     const pair = pairings[pairingIndex];
     const shades = pair.reasons.length ? pair.reasons.map(label).join(" and ") : "similar mood";
@@ -167,6 +175,7 @@ export function initAfterHours(data) {
   for (const id of ["reel-controls","reel","mood-controls","math-details","double-feature"]) byId(id).hidden = false;
   selectFilm(0);
   byId("turntable").style.setProperty("--record-color",vinyl.color);
-  records.firstElementChild.setAttribute("aria-pressed","true");
+  playback.setAttribute("aria-pressed","false");
+  records.firstElementChild?.setAttribute("aria-pressed","true");
   animateReel(byId("reel"),cards,byId("reel-next"),byId("reel-prev"),byId("reel-pause"));
 }

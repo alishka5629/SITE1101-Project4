@@ -36,6 +36,7 @@
   }
 
   function alignFrame(frame, behavior) {
+    if (!frame) return;
     const target = frame.previousElementSibling.getBoundingClientRect().top;
     window.scrollTo({ top: scrollY + target - frameTop() + 1, behavior });
   }
@@ -62,16 +63,20 @@
 
   const finePointer = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
   const marker = document.querySelector(".cut-view");
-  finePointer.addEventListener("change", () => { marker.hidden = true; });
+  const hideMarker = () => { if (marker) marker.hidden = true; };
+  finePointer.addEventListener("change", hideMarker);
+  window.addEventListener("scroll", hideMarker, { passive: true });
   for (const frame of frames) {
     const image = frame.querySelector("[data-view-media]");
     image.addEventListener("pointermove", event => {
-      if (!finePointer.matches || event.pointerType !== "mouse") return;
+      if (!marker || !finePointer.matches || event.pointerType !== "mouse") return;
       marker.hidden = false;
-      marker.style.setProperty("--view-x", (event.clientX + 14) + "px");
-      marker.style.setProperty("--view-y", (event.clientY + 14) + "px");
+      const x = Math.min(event.clientX + 14, innerWidth - marker.offsetWidth - 8);
+      const y = Math.min(event.clientY + 14, innerHeight - marker.offsetHeight - 8);
+      marker.style.setProperty("--view-x", x + "px");
+      marker.style.setProperty("--view-y", y + "px");
     });
-    image.addEventListener("pointerleave", () => { marker.hidden = true; });
+    image.addEventListener("pointerleave", hideMarker);
   }
   for (const link of document.querySelectorAll("[data-magnet]")) {
     link.addEventListener("pointermove", event => {

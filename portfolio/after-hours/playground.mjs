@@ -28,12 +28,17 @@ export function initPlayground() {
   const tabs = byId("lab-tabs");
   const buttons = [...tabs.querySelectorAll("button")];
   const panels = buttons.map(button => byId(button.getAttribute("aria-controls")));
+  let chartRendered = false;
   function select(index, focus = false) {
     for (const [position, button] of buttons.entries()) {
       const active = position === index;
       button.setAttribute("aria-selected", String(active));
       button.tabIndex = active ? 0 : -1;
       panels[position].hidden = !active;
+    }
+    if (index === 1 && !chartRendered) {
+      chartRendered = true;
+      renderChart();
     }
     if (focus) buttons[index].focus();
   }
@@ -75,6 +80,7 @@ export function initPlayground() {
     if (!graph) return;
     graph.clearRect(0,0,chart.width,chart.height);
     graph.strokeStyle = "#443e50";
+    graph.lineWidth = 1;
     for (let line = 0; line <= 4; line++) {
       const y = 15 + line * (chart.height - 30) / 4;
       graph.beginPath(); graph.moveTo(12,y); graph.lineTo(chart.width - 12,y); graph.stroke();
@@ -94,7 +100,6 @@ export function initPlayground() {
   }
   epochs.addEventListener("input",renderChart);
   rate.addEventListener("input",renderChart);
-  renderChart();
 
   byId("run-shell").addEventListener("click", () => {
     const bytes = [65,68,65,10];

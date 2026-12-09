@@ -13,8 +13,13 @@
   const current = new URL(location.href);
   let clearSharedCover;
 
+  function parseURL(value) {
+    if (!value) return null;
+    try { return new URL(value); } catch { return null; }
+  }
+
   function entryURL(entry) {
-    return entry?.url ? new URL(entry.url) : null;
+    return parseURL(entry?.url);
   }
 
   function sourceKind(url) {
@@ -54,22 +59,24 @@
 
     const key = study.dataset.showcaseCase;
     const origin = current.searchParams.get('from');
-    if (origin === 'home') {
-      caseBack.href = new URL('#frame-' + key, home);
-    }
-
-    caseBack.addEventListener('click', event => {
-      if (!plainActivation(event) || !origin) return;
-      const nav = window.navigation;
-      // Traverse the original entry to keep the browser's scroll and focus restoration.
-      const previous = nav
-        ? entryURL(nav.entries()[nav.currentEntry?.index - 1])
-        : document.referrer && new URL(document.referrer);
-      if ((nav ? nav.canGoBack : history.length > 1) && sourceKind(previous) === origin) {
-        event.preventDefault();
-        history.back();
+    if (caseBack) {
+      if (origin === 'home') {
+        caseBack.href = new URL('#frame-' + key, home);
       }
-    });
+
+      caseBack.addEventListener('click', event => {
+        if (!plainActivation(event) || !origin) return;
+        const nav = window.navigation;
+        // Traverse the original entry to keep the browser's scroll and focus restoration.
+        const previous = nav
+          ? entryURL(nav.entries()[nav.currentEntry?.index - 1])
+          : parseURL(document.referrer);
+        if ((nav ? nav.canGoBack : history.length > 1) && sourceKind(previous) === origin) {
+          event.preventDefault();
+          history.back();
+        }
+      });
+    }
   }
 
   function shareProjectArt(event, entry) {

@@ -18,7 +18,12 @@ export function installSectionNav(header, links, sections) {
       if (position === index) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     });
-    rail.forEach(link => link.classList.toggle("is-current", link.hash === list[index].hash));
+    rail.forEach(link => {
+      const current = link.hash === list[index].hash;
+      link.classList.toggle("is-current", current);
+      if (current) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
   }
 
   function schedule() {

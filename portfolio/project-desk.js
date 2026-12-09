@@ -59,7 +59,10 @@ function setDeskPreview(playing) {
   updateDeskPreviewTimer();
 }
 
-for (const image of deskScreen.querySelectorAll('img')) image.loading = 'eager';
+function warmDeskShot(index) {
+  const shot = deskPanels[index] && deskShot(deskPanels[index]);
+  if (shot instanceof HTMLImageElement && shot.loading === 'lazy') shot.loading = 'eager';
+}
 
 createGate(desk.querySelector('.desk-gate'), () => setDeskPreview(false));
 
@@ -161,6 +164,7 @@ function displayDeskProject(index, automatic) {
   }
 
   if (layer) dissolveDeskPanel(deskPanels[index], layer);
+  warmDeskShot((index + 1) % deskPanels.length);
   previewElapsed = 0;
   paintDeskProgress();
   const thumb = deskThumbs[index];
@@ -176,6 +180,7 @@ function selectDeskProject(index, automatic = false) {
 
   const request = { index, automatic };
   pendingProject = request;
+  warmDeskShot(index);
   const shot = deskShot(deskPanels[index]);
   function commit() {
     if (pendingProject !== request) return;
@@ -208,6 +213,9 @@ for (const [index, thumb] of deskThumbs.entries()) {
     clearDeskExposure();
   });
 
+  thumb.addEventListener('pointerenter', () => warmDeskShot(index), { once: true });
+  thumb.addEventListener('focus', () => warmDeskShot(index), { once: true });
+
   thumb.addEventListener('click', event => {
     if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
@@ -230,11 +238,18 @@ for (const [index, thumb] of deskThumbs.entries()) {
   });
 }
 
+const initialIndex = Math.max(0, caseKeys.indexOf(initialKey));
+warmDeskShot(initialIndex);
 deskScreen.hidden = false;
-displayDeskProject(Math.max(0, caseKeys.indexOf(initialKey)), false);
+displayDeskProject(initialIndex, false);
 deskPlayback.hidden = false;
 desk.querySelector('.desk-progress').hidden = false;
 setDeskPreview(previewPlaying);
+if (typeof requestIdleCallback === 'function') {
+  requestIdleCallback(() => warmDeskShot((initialIndex + 1) % deskPanels.length), { timeout: 2500 });
+} else {
+  setTimeout(() => warmDeskShot((initialIndex + 1) % deskPanels.length), 1200);
+}
 
 deskPlayback.addEventListener('click', () => setDeskPreview(!previewPlaying));
 desk.addEventListener('focusin', event => {

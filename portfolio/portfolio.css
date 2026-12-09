@@ -27,7 +27,7 @@ pre { overflow: auto; padding: 1rem; border: 1px solid var(--line); background: 
 
 .site-top { position: sticky; top: 0; z-index: 3; flex: none; background: var(--surface); border-bottom: 1px solid var(--line); }
 .top-row { min-height: 4.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--ink); white-space: nowrap; font-size: .95rem; font-weight: 700; text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; min-height: 2.75rem; color: var(--ink); white-space: nowrap; font-size: .95rem; font-weight: 700; text-decoration: none; }
 .brand-frame { width: 1.35rem; height: .85rem; flex: none; border: 1px solid var(--accent); background: linear-gradient(90deg, transparent 24%, var(--accent) 24% 29%, transparent 29% 71%, var(--accent) 71% 76%, transparent 76%); }
 .top-row nav { display: flex; gap: clamp(.75rem, 2.2vw, 1.85rem); }
 .top-row nav a, .play-link { padding-block: .55rem; font-weight: 650; font-size: .875rem; text-decoration: none; }

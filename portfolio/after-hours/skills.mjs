@@ -94,8 +94,8 @@ export function initSkills() {
   });
   map.hidden = filters.hidden = false;
   const aliases = {workers:"cloudflare workers",telegram:"telegram bot api",three:"three.js"};
-  const requested = new URLSearchParams(location.search).get("skill");
-  const linkedTopic = topics.find(topic => topic[0].toLowerCase() === (aliases[requested] ?? requested));
+  const requested = new URLSearchParams(location.search).get("skill")?.trim().toLowerCase();
+  const linkedTopic = requested ? topics.find(topic => topic[0].toLowerCase() === (aliases[requested] ?? requested)) : undefined;
   select(linkedTopic ?? selected);
   if (typeof ResizeObserver === "function") new ResizeObserver(paint).observe(map);
 }
