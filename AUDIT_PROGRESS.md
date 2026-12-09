@@ -41,3 +41,16 @@ Comparing `checkpoint/pre-audit` (`ddd24a5`) vs. refined `audit/technical-polish
   - **21/22 external URLs returned HTTP 200 OK** (with 1 expected `403` Cloudflare bot check on `https://boxd.it/dHsXT` for automated Python User-Agent; works in browsers).
   - Removed the broken Paramount+ Twin Peaks URL (`https://www.paramountplus.com/shows/twin_peaks/`, HTTP 404; `twin-peaks` and Showtime URLs also returned 404) and guarded `#film-link` in `after-hours.mjs` so Twin Peaks poster, credits, notes, and Vibe Match scores remain intact without a broken link.
 - **Regression Suite**: All functional checks across `/`, `/portfolio/`, `/portfolio/projects.html`, `/portfolio/about.html`, and `/portfolio/hardware.html` passed with 0 uncaught JS exceptions.
+
+---
+
+# After the Premiere — Creative Redesign Progress
+
+Branch: `creative/portfolio-redesign` (branched from `checkpoint/intro-final` at `8ef767e`)
+
+## Milestone 0: Freeze Approved Intro & Initialize Creative Handoff
+- Created annotated tag `checkpoint/intro-final` at `8ef767e` (approved refined GTA IV PC intro).
+- Backed up gitignored `assets/intro/soundtrack.mp3` locally outside the tracked tree and verified SHA-256 (`884c59d310654cbbeb831e5214a5dee8fa19f4b25d0206bd6120ab33d1c45370`).
+- Created branch `creative/portfolio-redesign` descending from `8ef767e`, leaving `main` untouched at `500697c`.
+- Added automated intro-lock verifier (`verify_intro_lock.py`); verified 11/11 protected intro file SHA-256 hashes + clean diff on `intro.js`, `intro.css`, `assets/intro`, and `index.html`.
+- Initialized `CREATIVE_BLUEPRINT.md` and `CREATIVE_HANDOFF.md`.
