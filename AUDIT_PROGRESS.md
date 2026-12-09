@@ -114,3 +114,19 @@ Branch: `creative/directors-cut-final` (branched from `checkpoint/pre-directors-
   - `test_vibe_match.py`: **10/10 PASS**. `m4_verify.py`: **PASS** (`#mood-radar` interaction, `#fine-tune-drawer`, Twin Peaks guard, Soundcheck bridge). `m6_functional_e2e.py`: **PASS** (`scrollFps=60`, `errors=0`).
   - `verify_intro_lock.py` + `verify_v2.py`: **11/11** SHA-256 protected hashes verified OK and ~26s full live intro playback verified at **60 FPS** (`errors=[]`). Verified in Chromium CDP; Firefox/WebKit unavailable locally.
   - Optimization note for root `/`: `intro.js` checks `location.hash || hasSeenIntro()`, so passing `#marquee` bypasses loading the ~4.9 MB intro assets (~172 KB game payload vs ~5.5 MB when intro triggers).
+
+---
+
+# After the Premiere — Soundcheck: The Analog Director's Cut
+
+Branch: `feature/soundcheck-spotify` (branched from `checkpoint/pre-soundcheck-upgrade` at `1d3bbcf`; `main` untouched at `500697c`)
+
+## Milestones SC-1 through SC-5 Summary
+- **SC-1 (`4eca5e1`)**: Tagged `checkpoint/pre-soundcheck-upgrade` at `1d3bbcf`, created `feature/soundcheck-spotify`, extracted 4 exact square album covers (`assets/soundcheck/covers/*.webp`), captured `sc_before/` baseline screenshots, and verified protected intro files.
+- **SC-2 (`81384b2`)**: Sourced, inspected, perspective-corrected, and isolated 4 authentic `512×512` circular RGBA vinyl center labels (`assets/soundcheck/labels/*.png`: *1979 UK Harvest Side 3*, *1977 UK RCA Victor Side 1*, *UK Parlophone QUEENLP 14 Side 1*, *2016 Geffen Reissue Side 3*) with dead-center `(256, 256)` transparent spindle holes; documented URLs in `assets/soundcheck/SOURCES.md`.
+- **SC-3 & SC-4 (`0a9fa6d` + lazy-label polish)**: Re-engineered Movement 3 Soundcheck (`#soundcheck-station`) with a `container-type: inline-size` Technics-inspired turntable (radial grooves, stationary specular sheen, gimbal/counterweight/headshell tonearm in proportional `cqw` units), curated 4-sleeve collection, and official Spotify Embed iFrame API controller (`portfolio/after-hours/soundcheck-spotify.mjs`) — lazy single-iframe mount on scroll, `loadUri` track switching across verified original studio recordings (`5HNCy40Ni5BZJFw1TKzRsC`, `7Jh1bpe76CNTCgdgAdBw4Z`, `6eGjyvl2LCovg5fstFxAga`, `3YRCqOhFifThpSRFJ1VWFM`), monotonic angle-preserving platter rotation, playback-progress tonearm tracking, blocked-URL `Open in Spotify` fallback, and bidirectional Vibe Match integration. Added `loading="lazy" decoding="async"` to the default center label image (`portfolio/index.html`).
+- **SC-5 Final Verification (Chromium CDP; Firefox & WebKit unavailable locally)**:
+  - `test_soundcheck.py`: `iframesAtTop=0`, `iframesAfterScroll=1`, all 4 labels `512×512` + square covers, rapid switching -> `"Comfortably Numb"`, Vibe Match seed & `"Spin on deck"`, blocked-network fallback (`true`), `0px` horizontal overflow across `2560x1440`, `1920x1080`, `1440x900`, `1280x720`, `1024x768`, `768x1024`, `430x932`, `390x844`, `360x800`, `320x568`, and `844x390` landscape. Spotify embed play click drove real `spinningStarted=true` (`12.25° -> 123.12°`) and pause preserved orientation (`165.03°`); a 3rd synthetic CDP click in headless mode stayed paused (`165.3°`).
+  - `creative_audit_runner.py`: **55/55** viewport checks passed (`viewportIssues=[]`); `/portfolio/` 3-run median initial transfer **`473.3 KB`** (vs `453.0 KB` pre-Soundcheck baseline), LCP **`496 ms`**, TBT **`202 ms`**, CLS **`0`**, JS heap **`1.91 MB`**; `prefers-reduced-motion` verified (`discTransition=0s`, `tonearmTransition=0s`, `reelCopyDisplay=none`).
+  - `test_vibe_match.py`: **10/10 PASS**; `m4_verify.py`: **PASS** (`overflow_390=0`, `errs=0`); `m6_functional_e2e.py`: **PASS** (`scrollFps=60`, `errors=0`, selector updated for new deck).
+  - `verify_intro_lock.py` & `verify_v2.py`: **11/11** protected intro files + `index.html` SHA-256 verified OK; ~26.8s full intro E2E ran at **59 FPS** (`errors=[]`).
