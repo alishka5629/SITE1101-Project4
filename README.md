@@ -79,12 +79,16 @@ Five genuine, client-side engineering laboratories integrated with the Skills At
 | **05 · Embedded PID** | Closed-loop PID controller & physical rotary plant simulation with real-time overshoot/error/PWM telemetry, disturbance injection, interactive `Kp/Ki/Kd` sliders, oscilloscope traces, and actuator view |
 
 <p align="center">
-  <img src="docs/screenshots/live-playground.jpg" alt="Live Playground Python ML logistic regression and 2D decision boundary" width="100%">
+  <img src="docs/screenshots/live-playground.jpg" alt="Interactive Computation Bench — 02 Neural ML Lab 2D decision boundary and MLP network" width="100%">
 </p>
 
 ### 3. After Hours — Midnight Reel & Vibe Match (`#after-hours`)
 
-- **Midnight Reel**: Curated filmstrip of 11 atmospheric films and series with authentic posters, editorial notes, dominant mood tags, ambient room color shifts, and verified Letterboxd links.
+- **Midnight Reel**: Frameless exhibition print gallery featuring 11 atmospheric films and series with numbered editorial placards, authentic posters, editorial notes, dominant mood tags, dynamic edge-free ambient room color shifts, and verified Letterboxd links.
+
+<p align="center">
+  <img src="docs/screenshots/midnight-reel.jpg" alt="Midnight Reel frameless exhibition film gallery and transport controls" width="100%">
+</p>
 - **Vibe Match Recommender** ([`portfolio/after-hours/match.mjs`](portfolio/after-hours/match.mjs)): Explainable client-side recommendation engine scoring **68 mood-tagged tracks** across a broader library of **813 tracks** and **401 logged films**. Uses normalized 6-axis profiles (`Surreal`, `Tension`, `Melancholy`, `Cosmic`, `Energy`, `Nostalgia`), weighted cosine similarity (`0.48`), intensity proximity (`0.37`), peak alignment (`0.15`), user-adjusted axis salience, Maximal Marginal Relevance (MMR, `0.085`) artist diversity, and deterministic tie-breaking.
 - **Emotional Discovery UI**: Interactive 6-axis `#mood-radar` pointer compass overlaid with the #1 matched track, mood presets, progressive-disclosure slider drawer, refinement controls (`+ More intense`, `+ More atmospheric`, skip/restore), and an inspectable mathematical factor breakdown.
 
@@ -162,9 +166,9 @@ SITE1101-Project4/
 
 ## Responsiveness, Accessibility & Performance
 
-- **Viewport Coverage**: Tested at `320px`, `360px`, `390px`, `430px`, `768px`, `1024px`, `1280px`, `1440px`, `1920px`, `2560px`, and mobile landscape (`667px` / `844×390`) across primary portfolio pages with `0px` horizontal overflow.
-- **Accessibility**: Full keyboard navigation (`Tab`, arrow-key skill traversal, `Ctrl+K` quick-search dialog), ARIA live regions and pressed/selected states, high-contrast focus outlines, semantic landmarks, skip-to-content link, and complete `prefers-reduced-motion: reduce` support across intro, narrative route, reel, radar, and turntable animations.
-- **Performance Discipline**: Off-screen `IntersectionObserver` pausing for Canvas loops and turntable animation, lazy-loaded below-the-fold project media and center label assets, and on-demand loading of the external Spotify Embed script only when scrolling near Soundcheck (~`473 KB` median initial `/portfolio/` load transfer with `0` CLS).
+- **Viewport Coverage**: Tested across 16 viewports (`320px`, `360px`, `375px`, `390px`, `393px`, `412px`, `430px`, `667×375`, `780×360`, `844×390`, `768px`, `1024px`, `1280px`, `1440px`, `1920px`, and `2560px`) across all 7 HTML pages (`112/112` checks) with `0px` horizontal overflow and zero internal container clipping.
+- **Accessibility**: Full keyboard navigation (`Tab`, held `←` `→` / `A` `D` game walk, arrow-key skill traversal, `Ctrl+K` quick-search dialog), mobile pointer hold controls (`◀` / `▶`), ARIA live regions and pressed/selected states, high-contrast focus outlines, semantic landmarks, skip-to-content link, and complete `prefers-reduced-motion: reduce` support across intro, narrative route, reel, radar, and turntable animations.
+- **Performance Discipline**: Off-screen `IntersectionObserver` pausing for Canvas loops and turntable animation (`0` idle rAF callbacks at page top), dynamic lazy `import()` loading for the ML, 8-Bit CPU, Security, and PID laboratory engines, lazy-loaded below-the-fold media and Spotify embed script (~`449 KB` median initial `/portfolio/` mobile transfer and ~`556 KB` desktop transfer under uncached local Chromium load tests, `0` TBT, `0` CLS).
 
 ---
 
