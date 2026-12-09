@@ -18,8 +18,8 @@
   <link rel="stylesheet" href="./project-transition.css?v=5">
   <script src="./contact-config.js?v=2" defer></script>
   <script src="./contact.js?v=2" defer></script>
-  <link rel="stylesheet" href="./after-hours/after-hours.css?v=5">
-  <script type="module" src="./after-hours/main.mjs?v=4"></script>
+  <link rel="stylesheet" href="./after-hours/after-hours.css?v=6">
+  <script type="module" src="./after-hours/main.mjs?v=5"></script>
   <script src="./directors-cut.js?v=3" defer></script>
   <script src="./project-transition.js?v=3" defer blocking="render"></script>
 </head>
@@ -240,30 +240,94 @@
     </section>
 
     <section id="after-hours" class="cut-act after-hours" aria-labelledby="cut-after-hours">
-      <header class="cut-heading"><div><p class="cut-label">Act 04</p><h2 id="cut-after-hours">After Hours</h2></div></header>
-      <h3>Midnight Reel</h3>
-      <p class="lead">Pick a film to find three tracks from my playlist that fit its mood.</p>
-      <div class="controls midnight-controls" id="reel-controls" hidden><button id="reel-prev" aria-label="Previous poster">Previous</button><button id="reel-pause" aria-pressed="false">Pause reel</button><button id="reel-next" aria-label="Next poster">Next</button><a href="https://boxd.it/dHsXT">Letterboxd profile ↗</a></div>
+      <header class="cut-heading">
+        <div><p class="cut-label">Act 04</p><h2 id="cut-after-hours">After Hours</h2></div>
+        <p class="after-subtitle">A late-night screening room linking cinema moods with 68 tracks from my listening library.</p>
+      </header>
+      <div class="reel-bar">
+        <div>
+          <h3>Midnight Reel</h3>
+          <p class="lead">Select any film frame to illuminate the room and score soundtrack matches.</p>
+        </div>
+        <div class="controls midnight-controls" id="reel-controls" hidden>
+          <button id="reel-prev" type="button" aria-label="Previous poster">Previous</button>
+          <button id="reel-pause" type="button" aria-pressed="false">Pause reel</button>
+          <button id="reel-next" type="button" aria-label="Next poster">Next</button>
+          <a class="letterboxd-profile" href="https://boxd.it/dHsXT">Letterboxd profile ↗</a>
+        </div>
+      </div>
       <div id="reel" class="reel" tabindex="0" aria-label="Film posters" hidden><div id="reel-track" class="reel-track"></div></div>
-      <p id="film-info" aria-live="polite"></p><a id="film-link" hidden target="_blank" rel="noopener">Open film on Letterboxd ↗</a>
+      <div class="now-screening" id="film-stage">
+        <div class="screening-meta">
+          <span class="cut-label">Now Screening</span>
+          <p id="film-info" aria-live="polite"></p>
+          <div id="film-moods" class="mood-pills" aria-label="Film dominant moods"></div>
+        </div>
+        <a id="film-link" hidden target="_blank" rel="noopener">Open film on Letterboxd ↗</a>
+      </div>
       <div class="after-grid">
         <section class="soundcheck" aria-labelledby="soundcheck-title">
-          <h3 id="soundcheck-title">Soundcheck</h3>
-          <div class="turntable" id="turntable" aria-hidden="true"><div class="disc"></div><div class="needle"></div><div class="equalizer"><i></i><i></i><i></i><i></i><i></i></div></div>
-          <div id="records" class="records"></div><button id="vinyl-play" type="button" hidden>Play record</button><p id="record-status" class="muted" role="status">Visual player · silent</p>
+          <div class="panel-head">
+            <h3 id="soundcheck-title">Soundcheck</h3>
+            <span class="cut-label">Analog Deck</span>
+          </div>
+          <div class="turntable" id="turntable" aria-hidden="true">
+            <div class="disc">
+              <div class="disc-sheen"></div>
+              <div class="disc-label"><span id="disc-monogram">PF</span></div>
+            </div>
+            <div class="needle"></div>
+            <div class="equalizer"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div id="records" class="records"></div>
+          <div class="soundcheck-actions">
+            <button id="vinyl-play" type="button" hidden>Play record</button>
+            <button id="vinyl-match" type="button" hidden>Match this record’s mood →</button>
+          </div>
+          <p id="record-status" class="muted" role="status">Visual player · silent</p>
         </section>
         <section class="matcher" aria-labelledby="match-title">
-          <h3 id="match-title">Vibe Match</h3>
-          <p class="muted">Pick a film above, then adjust its mood. Scores compare reviewed editorial tags.</p>
-          <p id="matched-film" class="cut-label"></p>
-          <fieldset id="mood-controls" hidden><legend>Fine-tune the mood</legend>
-            <label class="range">Surreal <input data-axis="0" type="range" min="0" max="1" step=".05" value="1"></label>
-            <label class="range">Tension <input data-axis="1" type="range" min="0" max="1" step=".05" value=".8"></label>
-            <label class="range">Cosmic <input data-axis="3" type="range" min="0" max="1" step=".05" value=".2"></label>
+          <div class="panel-head">
+            <h3 id="match-title">Vibe Match</h3>
+            <span class="cut-label">Hybrid Mood Engine</span>
+          </div>
+          <p class="muted matcher-note">Scores blend directional similarity, intensity closeness, peak mood fit, and artist diversity across reviewed tags.</p>
+          <div class="matcher-modes" id="match-modes" role="group" aria-label="Match seed mode" hidden>
+            <button type="button" data-mode="film" aria-pressed="true">Film Seed</button>
+            <button type="button" data-mode="free" aria-pressed="false">Free Mood Presets</button>
+          </div>
+          <div class="preset-row" id="mood-presets" hidden></div>
+          <div class="seed-banner">
+            <p id="matched-film" class="cut-label"></p>
+            <button type="button" id="mood-reset" class="mini-btn" hidden>Reset mood</button>
+          </div>
+          <fieldset id="mood-controls" hidden>
+            <legend>Six-axis mood profile</legend>
+            <div class="mood-grid">
+              <label class="range"><span>Surreal</span><input data-axis="0" type="range" min="0" max="1" step=".05" value="1"><output data-axis-out="0">1.00</output></label>
+              <label class="range"><span>Tension</span><input data-axis="1" type="range" min="0" max="1" step=".05" value=".8"><output data-axis-out="1">0.80</output></label>
+              <label class="range"><span>Melancholy</span><input data-axis="2" type="range" min="0" max="1" step=".05" value=".8"><output data-axis-out="2">0.80</output></label>
+              <label class="range"><span>Cosmic</span><input data-axis="3" type="range" min="0" max="1" step=".05" value=".2"><output data-axis-out="3">0.20</output></label>
+              <label class="range"><span>Energy</span><input data-axis="4" type="range" min="0" max="1" step=".05" value=".4"><output data-axis-out="4">0.40</output></label>
+              <label class="range"><span>Nostalgia</span><input data-axis="5" type="range" min="0" max="1" step=".05" value=".6"><output data-axis-out="5">0.60</output></label>
+            </div>
           </fieldset>
-          <ol id="matches"></ol>
-          <details id="math-details" hidden><summary>Show Match Math</summary><div id="match-math"></div></details>
-          <h4>Tonight’s Double Feature</h4><button id="double-feature" hidden>Next pairing</button><p id="pairing" role="status"></p><p id="coverage" class="muted"></p>
+          <div class="refine-bar" id="refine-bar" hidden>
+            <span class="inspector-label">Refine</span>
+            <button type="button" data-refine="intense" class="mini-btn" aria-pressed="false">+ More intense</button>
+            <button type="button" data-refine="atmospheric" class="mini-btn" aria-pressed="false">+ More atmospheric</button>
+            <button type="button" id="reset-skips" class="mini-btn" hidden>Restore skipped (0)</button>
+          </div>
+          <ol id="matches" class="match-list"></ol>
+          <details id="math-details" hidden><summary>Show Match Math &amp; Factor Breakdown</summary><div id="match-math"></div></details>
+          <div class="double-feature-box">
+            <div class="double-head">
+              <h4>Tonight’s Double Feature</h4>
+              <button id="double-feature" type="button" class="mini-btn" hidden>Next pairing</button>
+            </div>
+            <p id="pairing" role="status"></p>
+            <p id="coverage" class="muted"></p>
+          </div>
         </section>
       </div>
       <noscript><p>Browse the full film collection on <a href="https://boxd.it/dHsXT">Letterboxd</a>.</p></noscript>

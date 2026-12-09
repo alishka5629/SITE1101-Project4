@@ -5,7 +5,7 @@
 - **Approved Intro Baseline Tag**: `checkpoint/intro-final` -> `8ef767ea878796f581770721fc33c54c7c2aa264`
 - **Original Intro Checkpoint Tag**: `checkpoint/intro-original` -> `68d07a0`
 - **Pre/Post Audit Tags**: `checkpoint/pre-audit` (`ddd24a5`), `checkpoint/post-audit` (`500697c`)
-- **Latest Checkpoint Commit**: About to commit Milestone 3 (descending from `9908451` & `8ef767e`)
+- **Latest Checkpoint Commit**: About to commit Milestone 4 (descending from `9b32225` & `8ef767e`)
 - **Working Tree**: Clean after Milestone 1 commit
 
 ## Rollback Instructions
@@ -42,7 +42,7 @@ Visit `http://127.0.0.1:8000/` (interactive game + locked intro) or `http://127.
 - [x] **Milestone 1**: World-Class Art Direction, Unified Design System & Portfolio Shell (`directors-cut.css`, `portfolio/index.html`, `portfolio/about.html`, subpage cache sync).
 - [x] **Milestone 2**: Signature Interactive Skills Experience (`skills.mjs`, `playground.mjs`, `#skills` topology & Live Playground).
 - [x] **Milestone 3**: Vibe Match Algorithm Reengineering & 10-Scenario Automated Validation Suite (`match.mjs`, `after-hours-data.json`, `test_vibe_match.py`).
-- [ ] **Milestone 4**: Flagship After Hours Screening Room (`after-hours.mjs`, `reel.mjs`, `after-hours.css`, turntable + Vibe Match UI).
+- [x] **Milestone 4**: Flagship After Hours Screening Room (`after-hours.mjs`, `reel.mjs`, `after-hours.css`, turntable + Vibe Match UI).
 - [ ] **Milestone 5**: Site-Wide Interactions, Command-Palette Quick Search, Choreographed Motion & Secondary Page Polish.
 - [ ] **Milestone 6**: 10-Viewport Visual Audit (`320px`–`2560px`), Protected Intro Playback Regression, Performance Comparison & Final Report.
 
@@ -53,4 +53,4 @@ Visit `http://127.0.0.1:8000/` (interactive game + locked intro) or `http://127.
 
 ## Exact Next Action
 
-Proceed immediately to **Milestone 4**: transform `#after-hours` (`portfolio/after-hours/after-hours.mjs`, `reel.mjs`, `after-hours.css`, `main.mjs`, `portfolio/index.html`) into the flagship Late-Night Screening Room (clean unclipped poster framing eliminating title text collision, Now Screening stage, Soundcheck ↔ Vibe Match bridge, all 6 mood sliders, mood presets, rich explainable match cards with skip/refinement, upgraded Match Math breakdown, and pre-populated Double Feature).
+Proceed immediately to **Milestone 5**: upgrade Quick Search command palette (`portfolio/portfolio.js`, `backstage.css`), add subtle scroll-reveal choreography & active frame accenting (`directors-cut.js`, `directors-cut.css`), polish secondary pages (`project-desk.css`, `project-lobby.css`), and sync versioned links across `portfolio/*.html`.

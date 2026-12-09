@@ -41,7 +41,7 @@
 /* Header & Navigation */
 .directors-cut .site-top { z-index: 10; border: 0; background: transparent; }
 .directors-cut .site-top.is-floating {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--page) 94%, transparent) 0%, color-mix(in srgb, var(--page) 68%, transparent) 72%, transparent 100%);
+  background: linear-gradient(180deg, var(--page) 0%, var(--page) 58%, transparent 100%);
 }
 .directors-cut .top-row {
   position: relative;
