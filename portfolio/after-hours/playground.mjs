@@ -201,6 +201,23 @@ export function initPlayground() {
     const mapX = vx => bx + ((vx + 2.6) / 5.2) * bw;
     const mapY = vy => by + bh - ((vy + 2.6) / 5.2) * bh;
 
+    // Probability field shading across 2D plane
+    const sigmoid = z => 1 / (1 + Math.exp(-z));
+    const grid = 16;
+    const cellW = bw / grid, cellH = bh / grid;
+    for (let gx = 0; gx < grid; gx++) {
+      for (let gy = 0; gy < grid; gy++) {
+        const vx = -2.6 + ((gx + 0.5) / grid) * 5.2;
+        const vy = 2.6 - ((gy + 0.5) / grid) * 5.2;
+        const p = sigmoid(vx * wx + vy * wy + bias);
+        const strength = Math.abs(p - 0.5) * 2;
+        graph.fillStyle = p >= 0.5
+          ? `rgba(154, 197, 236, ${(0.04 + strength * 0.14).toFixed(3)})`
+          : `rgba(241, 167, 115, ${(0.04 + strength * 0.14).toFixed(3)})`;
+        graph.fillRect(bx + gx * cellW, by + gy * cellH, cellW + 0.5, cellH + 0.5);
+      }
+    }
+
     // Crosshairs
     graph.strokeStyle = "#292536";
     graph.beginPath();

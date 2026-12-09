@@ -1,8 +1,8 @@
 const domains = [
-  { id: "web", label: "Web & Cloud" },
-  { id: "sim", label: "Simulation & 3D" },
-  { id: "systems", label: "Systems & Low-Level" },
-  { id: "data", label: "Data & Security" }
+  { id: "web", label: "Web & Cloud", cx: 28, cy: 42, wmX: 6, wmY: 10 },
+  { id: "sim", label: "Simulation & 3D", cx: 25, cy: 14, wmX: 6, wmY: 4 },
+  { id: "systems", label: "Systems & Low-Level", cx: 76, cy: 73, wmX: 59, wmY: 93 },
+  { id: "data", label: "Data & Security", cx: 80, cy: 33, wmX: 62, wmY: 10 }
 ];
 
 const topics = [
@@ -10,8 +10,9 @@ const topics = [
     name: "Python",
     group: "core",
     domain: "data",
+    pos: [70, 26],
     labTab: 1,
-    labLabel: "Open Python · ML demo",
+    labLabel: "Open Python · ML Workbench",
     fact: "I use Python to write scripts and work through programming exercises.",
     links: ["Machine Learning", "Cybersecurity", "Git"],
     proofs: [{ href: "projects.html", label: "Projects Showcase" }]
@@ -20,8 +21,9 @@ const topics = [
     name: "JavaScript",
     group: "core",
     domain: "web",
+    pos: [24, 42],
     labTab: 0,
-    labLabel: "Open JS · Workers demo",
+    labLabel: "Open JS · Workers Workbench",
     fact: "JavaScript powers the interactive portfolio, the simulator, and the cinema bot.",
     links: ["Cloudflare Workers", "Telegram Bot API", "Wrangler", "HTML", "Three.js"],
     proofs: [
@@ -33,8 +35,9 @@ const topics = [
     name: "HTML",
     group: "core",
     domain: "web",
+    pos: [10, 30],
     labTab: 0,
-    labLabel: "Open JS · Workers demo",
+    labLabel: "Open JS · Workers Workbench",
     fact: "HTML gives the portfolio and case pages their semantic structure.",
     links: ["JavaScript", "Three.js", "Git"],
     proofs: [{ href: "projects.html", label: "Portfolio & Case Pages" }]
@@ -43,8 +46,9 @@ const topics = [
     name: "Cloudflare Workers",
     group: "core",
     domain: "web",
+    pos: [45, 19],
     labTab: 0,
-    labLabel: "Simulate Worker diff",
+    labLabel: "Simulate Worker Diff",
     fact: "A Worker checks cinema listings on a schedule and triggers presale notices.",
     links: ["JavaScript", "Wrangler", "Telegram Bot API"],
     proofs: [{ href: "cinema-monitor-az.html", label: "Cinema Monitor AZ" }]
@@ -53,8 +57,9 @@ const topics = [
     name: "Telegram Bot API",
     group: "core",
     domain: "web",
+    pos: [48, 44],
     labTab: 0,
-    labLabel: "Preview Telegram alert",
+    labLabel: "Preview Telegram Alert",
     fact: "The cinema monitor formats and dispatches presale notices directly to Telegram.",
     links: ["JavaScript", "Cloudflare Workers", "Wrangler"],
     proofs: [{ href: "cinema-monitor-az.html", label: "Cinema Monitor AZ" }]
@@ -63,8 +68,9 @@ const topics = [
     name: "Wrangler",
     group: "core",
     domain: "web",
+    pos: [35, 70],
     labTab: 0,
-    labLabel: "Open JS · Workers demo",
+    labLabel: "Open JS · Workers Workbench",
     fact: "I develop and deploy the Cinema Monitor Worker and secrets via Wrangler.",
     links: ["JavaScript", "Cloudflare Workers", "Telegram Bot API"],
     proofs: [{ href: "cinema-monitor-az.html", label: "Deployment details" }]
@@ -73,8 +79,9 @@ const topics = [
     name: "Three.js",
     group: "core",
     domain: "sim",
+    pos: [26, 14],
     labTab: 0,
-    labLabel: "Open JS · Workers demo",
+    labLabel: "Open JS · Workers Workbench",
     fact: "Three.js renders the 3D tracks and LEGO EV3 robot inside my browser simulator.",
     links: ["JavaScript", "HTML", "Git"],
     proofs: [
@@ -86,8 +93,9 @@ const topics = [
     name: "Git",
     group: "core",
     domain: "web",
+    pos: [13, 66],
     labTab: 2,
-    labLabel: "Open C++ · Linux demo",
+    labLabel: "Open C++ · Linux Workbench",
     fact: "I use Git checkpoints and branches to track and publish portfolio and project changes.",
     links: ["JavaScript", "HTML", "Python", "Linux"],
     proofs: [{ href: "projects.html", label: "Projects Showcase" }]
@@ -96,8 +104,9 @@ const topics = [
     name: "C",
     group: "exploring",
     domain: "systems",
+    pos: [91, 74],
     labTab: 2,
-    labLabel: "Inspect byte memory",
+    labLabel: "Inspect Byte Memory",
     fact: "I’m learning how C represents memory, pointers, and low-level data.",
     links: ["C++", "Linux"],
     proofs: [{ href: "hardware.html", label: "How Does Hardware Work?" }]
@@ -106,8 +115,9 @@ const topics = [
     name: "C++",
     group: "exploring",
     domain: "systems",
+    pos: [76, 84],
     labTab: 2,
-    labLabel: "Run C++ byte inspector",
+    labLabel: "Run C++ Byte Inspector",
     fact: "I’m learning how types, arrays, and memory layout shape program behavior.",
     links: ["C", "Linux"],
     proofs: []
@@ -116,8 +126,9 @@ const topics = [
     name: "Linux",
     group: "exploring",
     domain: "systems",
+    pos: [61, 70],
     labTab: 2,
-    labLabel: "Open C++ · Linux demo",
+    labLabel: "Open C++ · Linux Workbench",
     fact: "I’m exploring the command line, filesystems, permissions, and processes.",
     links: ["C", "C++", "Git", "Cybersecurity"],
     proofs: []
@@ -126,8 +137,9 @@ const topics = [
     name: "Machine Learning",
     group: "exploring",
     domain: "data",
+    pos: [89, 18],
     labTab: 1,
-    labLabel: "Train live classifier",
+    labLabel: "Train Live Classifier",
     fact: "I’m learning how gradient descent minimizes loss and shapes decision boundaries.",
     links: ["Python"],
     proofs: []
@@ -136,8 +148,9 @@ const topics = [
     name: "Cybersecurity",
     group: "exploring",
     domain: "data",
+    pos: [86, 50],
     labTab: 3,
-    labLabel: "Run secret audit",
+    labLabel: "Run Secret Audit",
     fact: "I’m learning why credentials require runtime secret bindings rather than source literals.",
     links: ["Python", "Linux", "Cloudflare Workers"],
     proofs: [{ href: "cinema-monitor-az.html", label: "Cinema Monitor AZ" }]
@@ -164,8 +177,9 @@ export function initSkills({ onSelectLabTab } = {}) {
   const orderedButtons = [];
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const desktopSpatial = matchMedia("(min-width: 760px)");
   let group = "all";
-  let selected = topics[1]; // Start on JavaScript as rich hub
+  let selected = topics[1]; // JavaScript hub
   let preview = null;
   let visible = false;
   let rafId = 0;
@@ -187,47 +201,99 @@ export function initSkills({ onSelectLabTab } = {}) {
 
     for (const topic of topics) {
       const button = buttons.get(topic.name);
-      button.classList.toggle("current", topic.name === selected.name);
-      button.classList.toggle("previewed", preview ? topic.name === preview.name : false);
-      button.classList.toggle("linked", related.has(topic.name));
-      button.setAttribute("aria-pressed", String(topic.name === selected.name));
+      const isCurrent = topic.name === selected.name;
+      const isPreview = preview ? topic.name === preview.name : false;
+      const isLinked = related.has(topic.name);
+      button.classList.toggle("current", isCurrent);
+      button.classList.toggle("previewed", isPreview);
+      button.classList.toggle("linked", isLinked);
+      button.classList.toggle("dimmed", !isCurrent && !isPreview && !isLinked && topic.name !== active.name);
+      button.setAttribute("aria-pressed", String(isCurrent));
     }
 
     if (!ctx) return;
     const rect = map.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const scale = Math.min(devicePixelRatio || 1, 2);
-    const targetW = Math.round(rect.width * scale);
-    const targetH = Math.round(rect.height * scale);
-    if (canvas.width !== targetW || canvas.height !== targetH) {
-      canvas.width = targetW;
-      canvas.height = targetH;
+    const W = Math.round(rect.width * scale);
+    const H = Math.round(rect.height * scale);
+    if (canvas.width !== W || canvas.height !== H) {
+      canvas.width = W;
+      canvas.height = H;
     } else {
-      ctx.clearRect(0, 0, targetW, targetH);
+      ctx.clearRect(0, 0, W, H);
     }
 
-    const center = el => {
-      const box = el.getBoundingClientRect();
+    // 1. Drafting grid & architectural orbit guides (desktop spatial atlas)
+    if (desktopSpatial.matches) {
+      ctx.strokeStyle = "rgba(190, 181, 201, 0.045)";
+      ctx.lineWidth = 1 * scale;
+      const step = 48 * scale;
+      for (let x = step; x < W; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+      }
+      for (let y = step; y < H; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+
+      // Soft territory atmospheric washes
+      for (const dom of domains) {
+        const x = (dom.cx / 100) * W;
+        const y = (dom.cy / 100) * H;
+        const radius = Math.min(W, H) * 0.42;
+        const grad = ctx.createRadialGradient(x, y, 0, x, y, radius);
+        const tint = dom.id === "systems" || dom.id === "data" ? "184, 93, 107" : "239, 197, 139";
+        grad.addColorStop(0, `rgba(${tint}, 0.055)`);
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Domain coordinate watermarks
+      ctx.font = `500 ${10 * scale}px 'JetBrains Mono', monospace`;
+      ctx.fillStyle = "rgba(190, 181, 201, 0.36)";
+      const watermarks = [
+        ["01 · WEB & CLOUD", 0.03 * W, 0.93 * H],
+        ["02 · SIMULATION & 3D", 0.03 * W, 0.07 * H],
+        ["03 · SYSTEMS & LOW-LEVEL", 0.56 * W, 0.93 * H],
+        ["04 · DATA & SECURITY", 0.72 * W, 0.07 * H]
+      ];
+      for (const [label, lx, ly] of watermarks) {
+        ctx.fillText(label, lx, ly);
+      }
+    }
+
+    const pinCenter = button => {
+      const pin = button.querySelector(".node-pin") ?? button;
+      const box = pin.getBoundingClientRect();
       return [(box.x + box.width / 2 - rect.x) * scale, (box.y + box.height / 2 - rect.y) * scale];
     };
 
-    // 1. Subtle ambient base constellation mesh
+    // 2. Ambient constellation mesh between all visible linked technologies
     ctx.lineWidth = 1 * scale;
-    ctx.strokeStyle = "rgba(190, 181, 201, 0.08)";
+    ctx.strokeStyle = "rgba(210, 198, 224, 0.13)";
     const drawnPairs = new Set();
     for (const t of topics) {
       const b1 = buttons.get(t.name);
       if (!b1 || b1.hidden) continue;
-      const [x1, y1] = center(b1);
+      const [x1, y1] = pinCenter(b1);
       for (const peer of t.links) {
         const key = t.name < peer ? `${t.name}|${peer}` : `${peer}|${t.name}`;
         if (drawnPairs.has(key)) continue;
         drawnPairs.add(key);
         const b2 = buttons.get(peer);
         if (!b2 || b2.hidden) continue;
-        const [x2, y2] = center(b2);
+        const [x2, y2] = pinCenter(b2);
         const cx = (x1 + x2) / 2;
-        const cy = Math.min(y1, y2) - Math.abs(x2 - x1) * 0.08;
+        const cy = (y1 + y2) / 2 - Math.abs(x2 - x1) * 0.1;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.quadraticCurveTo(cx, cy, x2, y2);
@@ -235,50 +301,57 @@ export function initSkills({ onSelectLabTab } = {}) {
       }
     }
 
-    // 2. Highlighted active traces & animated signal pulses
+    // 3. Active signal arcs & animated pulses from active pin
     const originBtn = buttons.get(active.name);
     if (!originBtn || originBtn.hidden) return;
-    const [ox, oy] = center(originBtn);
+    const [ox, oy] = pinCenter(originBtn);
 
     if (now) {
       const dt = Math.min(50, now - (lastTick || now));
       lastTick = now;
-      pulsePhase = (pulsePhase + dt * 0.00075) % 1;
+      pulsePhase = (pulsePhase + dt * 0.00072) % 1;
     }
+
+    // Active reticle halo ring
+    ctx.strokeStyle = "rgba(239, 197, 139, 0.35)";
+    ctx.lineWidth = 1.2 * scale;
+    ctx.beginPath();
+    ctx.arc(ox, oy, 18 * scale, 0, Math.PI * 2);
+    ctx.stroke();
 
     for (const peerName of related) {
       const targetBtn = buttons.get(peerName);
       if (!targetBtn || targetBtn.hidden) continue;
-      const [tx, ty] = center(targetBtn);
-      const ctrlX = ox + (tx - ox) * 0.35;
-      const ctrlY = ty + (oy - ty) * 0.15;
+      const [tx, ty] = pinCenter(targetBtn);
+      const ctrlX = (ox + tx) / 2 + (oy - ty) * 0.14;
+      const ctrlY = (oy + ty) / 2 - Math.abs(tx - ox) * 0.12;
 
       const grad = ctx.createLinearGradient(ox, oy, tx, ty);
-      grad.addColorStop(0, "rgba(239, 197, 139, 0.85)");
-      grad.addColorStop(1, "rgba(184, 93, 107, 0.55)");
+      grad.addColorStop(0, "rgba(239, 197, 139, 0.92)");
+      grad.addColorStop(1, "rgba(184, 93, 107, 0.65)");
 
       ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.7 * scale;
+      ctx.lineWidth = 1.8 * scale;
       ctx.beginPath();
       ctx.moveTo(ox, oy);
       ctx.quadraticCurveTo(ctrlX, ctrlY, tx, ty);
       ctx.stroke();
 
-      // Target terminal dot
-      ctx.fillStyle = "rgba(239, 197, 139, 0.72)";
+      // Target node pulse halo
+      ctx.strokeStyle = "rgba(239, 197, 139, 0.48)";
+      ctx.lineWidth = 1 * scale;
       ctx.beginPath();
-      ctx.arc(tx, ty, 2.4 * scale, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(tx, ty, 11 * scale, 0, Math.PI * 2);
+      ctx.stroke();
 
-      // Animated pulse packet along quadratic Bezier
       if (!reduced.matches) {
         const u = pulsePhase;
         const inv = 1 - u;
         const px = inv * inv * ox + 2 * inv * u * ctrlX + u * u * tx;
         const py = inv * inv * oy + 2 * inv * u * ctrlY + u * u * ty;
-        ctx.fillStyle = "#fff4df";
+        ctx.fillStyle = "#fff5e2";
         ctx.beginPath();
-        ctx.arc(px, py, 2.6 * scale, 0, Math.PI * 2);
+        ctx.arc(px, py, 2.8 * scale, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -353,7 +426,7 @@ export function initSkills({ onSelectLabTab } = {}) {
 
     if (labJump && onSelectLabTab) {
       labJump.hidden = false;
-      labJump.textContent = (topic.labLabel ?? "Open in Live Playground") + " →";
+      labJump.textContent = (topic.labLabel ?? "Open Live Workbench") + " →";
       labJump.onclick = () => onSelectLabTab(topic.labTab);
     }
 
@@ -361,43 +434,42 @@ export function initSkills({ onSelectLabTab } = {}) {
     paintStatic(0);
   }
 
-  // Group nodes cleanly inside domain clusters so topology feels architectural
-  const byDomain = new Map(domains.map(d => [d.id, []]));
-  for (const topic of topics) byDomain.get(topic.domain).push(topic);
+  // Create spatial constellation beacon buttons (keeps accessible textContent === topic.name cleanly?
+  // Note: some tests read button.textContent, so keep clean text inside a span or keep accessible label!)
+  for (const topic of topics) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "constellation-node";
+    button.dataset.tier = topic.group;
+    button.dataset.domain = topic.domain;
+    button.style.setProperty("--nx", topic.pos[0] + "%");
+    button.style.setProperty("--ny", topic.pos[1] + "%");
 
-  for (const domain of domains) {
-    const cluster = document.createElement("div");
-    cluster.className = "node-cluster";
-    cluster.dataset.domain = domain.id;
-    const heading = document.createElement("span");
-    heading.className = "cluster-title";
-    heading.textContent = domain.label;
-    const tray = document.createElement("div");
-    tray.className = "cluster-tray";
-    for (const topic of byDomain.get(domain.id)) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = topic.name;
-      button.dataset.tier = topic.group;
-      button.addEventListener("click", () => select(topic));
-      button.addEventListener("pointerenter", () => {
-        if (!buttons.get(topic.name).hidden) {
-          preview = topic;
-          paintStatic(0);
-        }
-      });
-      button.addEventListener("pointerleave", () => {
-        if (preview === topic) {
-          preview = null;
-          paintStatic(0);
-        }
-      });
-      buttons.set(topic.name, button);
-      orderedButtons.push(button);
-      tray.append(button);
-    }
-    cluster.append(heading, tray);
-    nodes.append(cluster);
+    const pin = document.createElement("span");
+    pin.className = "node-pin";
+    pin.setAttribute("aria-hidden", "true");
+
+    const labelEl = document.createElement("span");
+    labelEl.className = "node-label";
+    labelEl.textContent = topic.name;
+
+    button.append(pin, labelEl);
+    button.addEventListener("click", () => select(topic));
+    button.addEventListener("pointerenter", () => {
+      if (!buttons.get(topic.name).hidden) {
+        preview = topic;
+        paintStatic(0);
+      }
+    });
+    button.addEventListener("pointerleave", () => {
+      if (preview === topic) {
+        preview = null;
+        paintStatic(0);
+      }
+    });
+    buttons.set(topic.name, button);
+    orderedButtons.push(button);
+    nodes.append(button);
   }
 
   nodes.addEventListener("keydown", event => {
@@ -412,7 +484,7 @@ export function initSkills({ onSelectLabTab } = {}) {
     if (nextIdx === -1) return;
     event.preventDefault();
     const targetBtn = visibleButtons[nextIdx];
-    const targetTopic = topicMap.get(targetBtn.textContent);
+    const targetTopic = topicMap.get(targetBtn.textContent.trim());
     if (targetTopic) select(targetTopic, { focusBtn: true });
   });
 
@@ -425,10 +497,6 @@ export function initSkills({ onSelectLabTab } = {}) {
     }
     for (const topic of topics) {
       buttons.get(topic.name).hidden = group !== "all" && topic.group !== group;
-    }
-    for (const cluster of nodes.querySelectorAll(".node-cluster")) {
-      const anyVisible = [...cluster.querySelectorAll("button")].some(b => !b.hidden);
-      cluster.hidden = !anyVisible;
     }
     if (buttons.get(selected.name).hidden) {
       const fallback = topics.find(topic => topic.group === group);
@@ -446,6 +514,7 @@ export function initSkills({ onSelectLabTab } = {}) {
     : undefined;
 
   select(linkedTopic ?? selected);
+  desktopSpatial.addEventListener("change", () => paintStatic(0));
   if (typeof ResizeObserver === "function") new ResizeObserver(() => paintStatic(0)).observe(map);
   if (typeof IntersectionObserver === "function") {
     new IntersectionObserver(([entry]) => {
