@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#14141e">
+  <meta name="theme-color" content="#0e0e16">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <title>Ali Dzhafarov · After the Premiere</title>
-  <link rel="stylesheet" href="./portfolio.css?v=6">
+  <link rel="stylesheet" href="./portfolio.css?v=7">
   <link rel="stylesheet" href="../assets/social-links.css?v=2">
   <style media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>
   <noscript><style>@view-transition { navigation: none; }</style></noscript>
   <link rel="stylesheet" href="../assets/portfolio-entry.css?v=2">
   <script src="../assets/portfolio-entry.js?v=3" defer blocking="render"></script>
-  <link rel="stylesheet" href="./backstage.css?v=3">
-  <script src="./portfolio.js?v=6" defer></script>
-  <link rel="stylesheet" href="./directors-cut.css?v=7">
+  <link rel="stylesheet" href="./backstage.css?v=4">
+  <script src="./portfolio.js?v=7" defer></script>
+  <link rel="stylesheet" href="./directors-cut.css?v=8">
   <link rel="stylesheet" href="./project-transition.css?v=5">
   <script src="./contact-config.js?v=2" defer></script>
   <script src="./contact.js?v=2" defer></script>
@@ -36,7 +36,7 @@
         <a href="#after-hours">After Hours</a>
         <a href="#contact">Contact</a>
       </nav>
-      <button class="button search-toggle" type="button" aria-haspopup="dialog" data-search hidden>Search</button>
+      <button class="button search-toggle" type="button" aria-haspopup="dialog" aria-label="Search portfolio" data-search hidden>Search <kbd class="search-kbd" aria-hidden="true">Ctrl K</kbd></button>
       <a class="play-link" href="../index.html">Play Interactive About</a>
     </div>
   </header>
@@ -50,8 +50,9 @@
   <main id="content" class="cut-main">
     <section id="home" class="cut-hero" aria-labelledby="home-name">
       <div>
+        <p class="cut-label hero-eyebrow">ADA University · Computer Engineering · Baku</p>
         <h1 id="home-name" data-portfolio-name>Ali<br>Dzhafarov</h1>
-        <p class="cut-role">Computer Engineering student at ADA University</p>
+        <p class="cut-role">Computer Engineering student building hardware, simulators, and cloud tools</p>
         <p class="lead">I like seeing what changes when code meets hardware. I built a simulator to test my EV3 robot programs and a Telegram bot to track cinema presales.</p>
         <div class="actions">
           <a class="button primary" href="#projects" data-magnet>View Projects</a>
@@ -60,6 +61,7 @@
       </div>
       <figure class="cut-portrait">
         <img src="../assets/ali-portrait.jpg" alt="Portrait of Ali Dzhafarov" width="768" height="1024" fetchpriority="high">
+        <figcaption class="portrait-plate"><span>Still 00 · Director’s Cut</span><span>After the Premiere</span></figcaption>
       </figure>
     </section>
 
@@ -68,6 +70,11 @@
         <div>
           <header class="cut-heading"><div><p class="cut-label">Act 01</p><h2 id="cut-about">About</h2></div></header>
           <p class="intro">When something refuses to work, I want to know why. I enjoy tracing the problem, trying a change, and seeing whether it works the next time around. Away from the workbench, I’m usually thinking about film or music.</p>
+          <dl class="about-pillars">
+            <div><dt>Degree</dt><dd>Computer Engineering at ADA University</dd></div>
+            <div><dt>Focus</dt><dd>Logic circuits, robotics, browser simulators &amp; Workers</dd></div>
+            <div><dt>Off-Clock</dt><dd>Film directing, late-night noir &amp; analog sound</dd></div>
+          </dl>
           <a class="text-link" href="./about.html">Read more about me</a>
         </div>
         <figure class="gatsby-portrait">
@@ -97,6 +104,7 @@
               <p class="cut-label">Project 01</p>
               <h3 id="frame-title-hardware">How Does Hardware Work?</h3>
               <p>I assembled the OR gate and explained how it worked in our team video.</p>
+              <div class="frame-tags" aria-label="Technologies used"><span>Digital Logic</span><span>Breadboard</span><span>OR Gate</span></div>
               <span class="button primary" id="frame-action-hardware">View Project</span>
             </div>
           </a>
@@ -109,6 +117,7 @@
               <p class="cut-label">Project 02</p>
               <h3 id="frame-title-hour-of-code">Hour of Code</h3>
               <p>I led a Bug Arena session for 24 ninth-grade students and guided them through the coding exercise.</p>
+              <div class="frame-tags" aria-label="Technologies used"><span>MakeCode</span><span>Teaching</span><span>24 Students</span></div>
               <span class="button primary" id="frame-action-hour-of-code">View Project</span>
             </div>
           </a>
@@ -121,6 +130,7 @@
               <p class="cut-label">Project 03</p>
               <h3 id="frame-title-robotics">LEGO EV3 Line-Following Robot</h3>
               <p>I led the team and wrote the code that made our LEGO EV3 follow a black line.</p>
+              <div class="frame-tags" aria-label="Technologies used"><span>LEGO EV3</span><span>Reflectance Sensors</span><span>Control Logic</span></div>
               <span class="button primary" id="frame-action-robotics">View Project</span>
             </div>
           </a>
@@ -133,6 +143,7 @@
               <p class="cut-label">Project 04</p>
               <h3 id="frame-title-ev3-line-lab">EV3 Line Lab</h3>
               <p>I built a browser simulator to test how the robot responded to line-following code.</p>
+              <div class="frame-tags" aria-label="Technologies used"><span>JavaScript</span><span>Three.js</span><span>Browser Simulation</span></div>
               <span class="button primary" id="frame-action-ev3-line-lab">View Project</span>
             </div>
           </a>
@@ -145,6 +156,7 @@
               <p class="cut-label">Project 05</p>
               <h3 id="frame-title-cinema-monitor-az">Cinema Monitor AZ</h3>
               <p>I built a bot that checks local cinema listings and sends Telegram presale alerts.</p>
+              <div class="frame-tags" aria-label="Technologies used"><span>Cloudflare Workers</span><span>Telegram Bot API</span><span>Wrangler</span></div>
               <span class="button primary" id="frame-action-cinema-monitor-az">View Project</span>
             </div>
           </a>
@@ -219,6 +231,7 @@
 
     <section class="cut-act" id="contact" aria-labelledby="contact-title">
       <header class="cut-heading"><div><p class="cut-label">Act 05</p><h2 id="contact-title">Contact</h2></div></header>
+      <p class="contact-lead">Open to engineering collaborations, hardware and software builds, and film conversations.</p>
       <nav class="contact-links" aria-label="Contact links">
         <a class="button" href="https://github.com/alishka5629">GitHub</a>
         <a class="button" href="https://www.instagram.com/witson____/">Instagram</a>

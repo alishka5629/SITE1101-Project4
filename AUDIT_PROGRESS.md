@@ -54,3 +54,8 @@ Branch: `creative/portfolio-redesign` (branched from `checkpoint/intro-final` at
 - Created branch `creative/portfolio-redesign` descending from `8ef767e`, leaving `main` untouched at `500697c`.
 - Added automated intro-lock verifier (`verify_intro_lock.py`); verified 11/11 protected intro file SHA-256 hashes + clean diff on `intro.js`, `intro.css`, `assets/intro`, and `index.html`.
 - Initialized `CREATIVE_BLUEPRINT.md` and `CREATIVE_HANDOFF.md`.
+
+## Milestone 1: World-Class Art Direction, Unified Design System & Portfolio Shell
+- Elevated `portfolio/directors-cut.css` (`?v=8`): Midnight Projection Room palette (`#0e0e16` stage, `#161622` / `#1c1c2b` architectural surfaces, `#efc58b` tungsten gold, `#b85d6b` velvet crimson cue), static multi-stop rim lighting + grain, specular pill header, left act-rail tooltips (`::after`), archival viewfinder corners + plate on `.cut-portrait`, 3-column `.about-pillars`, and `.frame-tags` + smooth hover zoom inside Act 02 sticky project frames.
+- Unified `portfolio/about.html` onto `.directors-cut` (`directors-cut.css?v=8`, `#0e0e16` theme, serif headings, warm surface cohesion) and synced `?v=8` cache-busting + `Ctrl K` search keycap across all 8 `portfolio/*.html` pages.
+- Browser check (`1440×900` & `390×844` on `/portfolio/`, `/portfolio/about.html`, `/portfolio/projects.html`) passed with `overflow <= 0`, `0` console/page/network errors, and verified intro lock (`11/11` SHA-256 hashes OK).

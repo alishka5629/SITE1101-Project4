@@ -5,8 +5,8 @@
 - **Approved Intro Baseline Tag**: `checkpoint/intro-final` -> `8ef767ea878796f581770721fc33c54c7c2aa264`
 - **Original Intro Checkpoint Tag**: `checkpoint/intro-original` -> `68d07a0`
 - **Pre/Post Audit Tags**: `checkpoint/pre-audit` (`ddd24a5`), `checkpoint/post-audit` (`500697c`)
-- **Latest Checkpoint Commit**: Initializing Milestone 0 (about to commit `CREATIVE_BLUEPRINT.md`, `CREATIVE_HANDOFF.md`, `AUDIT_PROGRESS.md`)
-- **Working Tree**: Pending Milestone 0 commit
+- **Latest Checkpoint Commit**: About to commit Milestone 1 (descending from `e6414bc` & `8ef767e`)
+- **Working Tree**: Clean after Milestone 1 commit
 
 ## Rollback Instructions
 
@@ -39,7 +39,7 @@ Visit `http://127.0.0.1:8000/` (interactive game + locked intro) or `http://127.
 ## Milestone Progress
 
 - [x] **Milestone 0**: Freeze approved intro (`checkpoint/intro-final`), back up `soundtrack.mp3`, branch `creative/portfolio-redesign` from `8ef767e`, initialize `CREATIVE_BLUEPRINT.md` & `CREATIVE_HANDOFF.md`.
-- [ ] **Milestone 1**: World-Class Art Direction, Unified Design System & Portfolio Shell (`directors-cut.css`, `portfolio.css`, `backstage.css`, `index.html`, `about.html`, subpage cohesion).
+- [x] **Milestone 1**: World-Class Art Direction, Unified Design System & Portfolio Shell (`directors-cut.css`, `portfolio/index.html`, `portfolio/about.html`, subpage cache sync).
 - [ ] **Milestone 2**: Signature Interactive Skills Experience (`skills.mjs`, `playground.mjs`, `#skills` topology & Live Playground).
 - [ ] **Milestone 3**: Vibe Match Algorithm Reengineering & 10-Scenario Automated Validation Suite (`match.mjs`, `after-hours-data.json`, `test_vibe_match.py`).
 - [ ] **Milestone 4**: Flagship After Hours Screening Room (`after-hours.mjs`, `reel.mjs`, `after-hours.css`, turntable + Vibe Match UI).
@@ -53,4 +53,4 @@ Visit `http://127.0.0.1:8000/` (interactive game + locked intro) or `http://127.
 
 ## Exact Next Action
 
-Proceed immediately to **Milestone 1**: inspect subpage CSS/HTML (`project-desk.css`, `project-lobby.css`, `backstage.css`, `robotics.html`, `hour-of-code.html`, `ev3-line-lab.html`), then upgrade `directors-cut.css`, `portfolio.css`, `backstage.css`, `portfolio/index.html`, `portfolio/about.html`, and all subpages.
+Proceed immediately to **Milestone 2**: redesign `#skills` (`portfolio/after-hours/skills.mjs`, `playground.mjs`, `after-hours.css`, `portfolio/index.html`) into the interactive Engineering Architecture Topology with signal traces, clickable connected chips, direct project proof links, and upgraded 4-tab Live Playground (including decision-boundary ML plot & non-empty initial states).
