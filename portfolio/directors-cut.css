@@ -40,6 +40,9 @@
 
 /* Header & Navigation */
 .directors-cut .site-top { z-index: 10; border: 0; background: transparent; }
+.directors-cut .site-top.is-floating {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--page) 94%, transparent) 0%, color-mix(in srgb, var(--page) 68%, transparent) 72%, transparent 100%);
+}
 .directors-cut .top-row {
   position: relative;
   min-height: 4.5rem;
@@ -54,15 +57,15 @@
   border: 1px solid transparent;
   border-bottom-color: color-mix(in srgb, var(--line) 45%, transparent);
   border-radius: 0;
-  background: color-mix(in srgb, var(--page) 92%, transparent);
+  background: color-mix(in srgb, var(--page) 95%, transparent);
   transition: inset 240ms var(--ease-out), border-radius 240ms var(--ease-out), border-color 240ms, background-color 240ms, box-shadow 240ms;
 }
 .directors-cut .is-floating .top-row::before {
   inset-block: .42rem;
   border-color: var(--line-strong);
   border-radius: 2.2rem;
-  background: color-mix(in srgb, var(--surface-elevated) 95%, transparent);
-  box-shadow: 0 .65rem 2.2rem #06060ca8, inset 0 1px 0 #ffffff14;
+  background: var(--surface-elevated);
+  box-shadow: 0 .65rem 2.2rem #06060cb5, inset 0 1px 0 #ffffff14;
 }
 .directors-cut .top-row nav { margin-inline: auto; }
 .directors-cut .top-row nav a {

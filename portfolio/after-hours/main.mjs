@@ -1,12 +1,16 @@
 import {installSectionNav} from "./scroll-nav.mjs";
-import {initSkills} from "./skills.mjs";
-import {initPlayground} from "./playground.mjs";
+import {initSkills} from "./skills.mjs?v=4";
+import {initPlayground} from "./playground.mjs?v=4";
 import {initAfterHours} from "./after-hours.mjs?v=3";
 
 const links = [...document.querySelectorAll(".site-top nav a")];
 installSectionNav(document.querySelector(".site-top"),links,links.map(link => document.getElementById(link.hash.slice(1))));
-initSkills();
-initPlayground();
+const playground = initPlayground();
+initSkills({
+  onSelectLabTab(index) {
+    playground?.selectTab(index);
+  }
+});
 try {
   const response = await fetch(new URL("after-hours-data.json?v=3",import.meta.url));
   if (!response.ok) throw new Error("Film data load failed");

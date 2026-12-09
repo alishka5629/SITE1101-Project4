@@ -5,7 +5,7 @@
 - **Approved Intro Baseline Tag**: `checkpoint/intro-final` -> `8ef767ea878796f581770721fc33c54c7c2aa264`
 - **Original Intro Checkpoint Tag**: `checkpoint/intro-original` -> `68d07a0`
 - **Pre/Post Audit Tags**: `checkpoint/pre-audit` (`ddd24a5`), `checkpoint/post-audit` (`500697c`)
-- **Latest Checkpoint Commit**: About to commit Milestone 1 (descending from `e6414bc` & `8ef767e`)
+- **Latest Checkpoint Commit**: About to commit Milestone 2 (descending from `262211a` & `8ef767e`)
 - **Working Tree**: Clean after Milestone 1 commit
 
 ## Rollback Instructions
@@ -40,7 +40,7 @@ Visit `http://127.0.0.1:8000/` (interactive game + locked intro) or `http://127.
 
 - [x] **Milestone 0**: Freeze approved intro (`checkpoint/intro-final`), back up `soundtrack.mp3`, branch `creative/portfolio-redesign` from `8ef767e`, initialize `CREATIVE_BLUEPRINT.md` & `CREATIVE_HANDOFF.md`.
 - [x] **Milestone 1**: World-Class Art Direction, Unified Design System & Portfolio Shell (`directors-cut.css`, `portfolio/index.html`, `portfolio/about.html`, subpage cache sync).
-- [ ] **Milestone 2**: Signature Interactive Skills Experience (`skills.mjs`, `playground.mjs`, `#skills` topology & Live Playground).
+- [x] **Milestone 2**: Signature Interactive Skills Experience (`skills.mjs`, `playground.mjs`, `#skills` topology & Live Playground).
 - [ ] **Milestone 3**: Vibe Match Algorithm Reengineering & 10-Scenario Automated Validation Suite (`match.mjs`, `after-hours-data.json`, `test_vibe_match.py`).
 - [ ] **Milestone 4**: Flagship After Hours Screening Room (`after-hours.mjs`, `reel.mjs`, `after-hours.css`, turntable + Vibe Match UI).
 - [ ] **Milestone 5**: Site-Wide Interactions, Command-Palette Quick Search, Choreographed Motion & Secondary Page Polish.
@@ -53,4 +53,4 @@ Visit `http://127.0.0.1:8000/` (interactive game + locked intro) or `http://127.
 
 ## Exact Next Action
 
-Proceed immediately to **Milestone 2**: redesign `#skills` (`portfolio/after-hours/skills.mjs`, `playground.mjs`, `after-hours.css`, `portfolio/index.html`) into the interactive Engineering Architecture Topology with signal traces, clickable connected chips, direct project proof links, and upgraded 4-tab Live Playground (including decision-boundary ML plot & non-empty initial states).
+Proceed immediately to **Milestone 3**: reengineer the Vibe Match algorithm (`portfolio/after-hours/match.mjs`), audit/preserve authentic film/record mood vectors (`portfolio/after-hours/after-hours-data.json`), and write + run the 10-scenario automated validation test suite (`scratch/test_vibe_match.py`).

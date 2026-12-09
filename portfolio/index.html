@@ -18,8 +18,8 @@
   <link rel="stylesheet" href="./project-transition.css?v=5">
   <script src="./contact-config.js?v=2" defer></script>
   <script src="./contact.js?v=2" defer></script>
-  <link rel="stylesheet" href="./after-hours/after-hours.css?v=4">
-  <script type="module" src="./after-hours/main.mjs?v=3"></script>
+  <link rel="stylesheet" href="./after-hours/after-hours.css?v=5">
+  <script type="module" src="./after-hours/main.mjs?v=4"></script>
   <script src="./directors-cut.js?v=3" defer></script>
   <script src="./project-transition.js?v=3" defer blocking="render"></script>
 </head>
@@ -165,34 +165,74 @@
     </section>
 
     <section id="skills" class="cut-act" aria-labelledby="cut-skills">
-      <header class="cut-heading"><div><p class="cut-label">Act 03</p><h2 id="cut-skills">Skills</h2></div></header>
+      <header class="cut-heading">
+        <div><p class="cut-label">Act 03</p><h2 id="cut-skills">Skills</h2></div>
+        <p class="skills-subtitle">Select any node to trace dependencies, project evidence, and matching live demos.</p>
+      </header>
       <div class="skills-layout">
         <div class="stack">
-          <div class="controls" id="skill-filters" aria-label="Filter skills" role="group" hidden>
-            <button data-group="all" aria-pressed="true">All</button><button data-group="core" aria-pressed="false">Core Stack</button><button data-group="exploring" aria-pressed="false">Exploring</button>
+          <div class="stack-top">
+            <div class="controls" id="skill-filters" aria-label="Filter skills" role="group" hidden>
+              <button data-group="all" aria-pressed="true">All (13)</button><button data-group="core" aria-pressed="false">Core Stack</button><button data-group="exploring" aria-pressed="false">Exploring</button>
+            </div>
+            <p class="topology-hint cut-label" aria-hidden="true">Signal Graph · Click or arrow-key nodes</p>
           </div>
           <div id="skill-map" class="skill-map" hidden><canvas aria-hidden="true"></canvas><div id="skill-nodes" class="nodes"></div></div>
-          <p id="skill-fact" role="status"></p><div id="skill-proof"></div>
+          <div class="skill-inspector" id="skill-inspector">
+            <div class="inspector-head">
+              <strong id="skill-active-name">Python</strong>
+              <span class="skill-badge" id="skill-active-badge">Core Stack</span>
+              <span class="skill-domain" id="skill-active-domain">Data &amp; Security</span>
+            </div>
+            <p id="skill-fact" role="status"></p>
+            <div class="inspector-row">
+              <div id="skill-links-row" class="skill-connections"></div>
+              <div id="skill-proof" class="skill-proof"></div>
+            </div>
+            <button type="button" class="playground-jump" id="skill-lab-jump" hidden>Try in Live Playground →</button>
+          </div>
           <noscript><p>Core Stack: Python, JavaScript, HTML, Cloudflare Workers, Telegram Bot API, Wrangler, Three.js, Git. Exploring: C, C++, Linux, Machine Learning, Cybersecurity.</p></noscript>
         </div>
         <div id="lab" class="playground">
-          <h3>Live Playground</h3>
+          <div class="playground-head">
+            <h3>Live Playground</h3>
+            <span class="cut-label">Interactive Sandbox</span>
+          </div>
           <div id="lab-tabs" role="tablist" aria-label="Micro-demos" hidden>
             <button id="tab-cinema" role="tab" aria-controls="pane-cinema" aria-selected="true">JS · Workers</button><button id="tab-ml" role="tab" aria-controls="pane-ml" aria-selected="false" tabindex="-1">Python · ML</button>
             <button id="tab-shell" role="tab" aria-controls="pane-shell" aria-selected="false" tabindex="-1">C++ · Linux</button><button id="tab-security" role="tab" aria-controls="pane-security" aria-selected="false" tabindex="-1">Cybersecurity</button>
           </div>
-          <div id="pane-cinema" role="tabpanel" aria-labelledby="tab-cinema" tabindex="0" hidden><p>Compare two sample cinema listings and format a simulated Telegram alert.</p><button id="run-cinema">Run listing check</button><pre id="cinema-output" aria-live="polite"></pre></div>
-          <div id="pane-ml" role="tabpanel" aria-labelledby="tab-ml" tabindex="0" hidden><p>A small classifier trains on sample data directly in JavaScript.</p>
+          <div id="pane-cinema" role="tabpanel" aria-labelledby="tab-cinema" tabindex="0" hidden>
+            <p>Compare sample cinema snapshots to detect newly opened presales and format a Telegram alert.</p>
+            <div class="lab-toolbar">
+              <label class="inline-select">Snapshot <select id="cinema-scenario"><option value="new">New presale detected</option><option value="same">Unchanged listings (deduped)</option><option value="multi">Multiple formats opened</option></select></label>
+              <button id="run-cinema" type="button">Run listing check</button>
+            </div>
+            <pre id="cinema-output" aria-live="polite"></pre>
+          </div>
+          <div id="pane-ml" role="tabpanel" aria-labelledby="tab-ml" tabindex="0" hidden>
+            <p>Logistic regression classifier trained live in JavaScript — watch curves and the 2D boundary evolve.</p>
             <label class="range">Epochs <input id="epochs" type="range" min="10" max="150" value="80"><output id="epochs-value">80</output></label>
             <label class="range">Learning rate <input id="learning-rate" type="range" min="0.01" max="0.8" value="0.15" step="0.01"><output id="rate-value">0.15</output></label>
-            <canvas id="loss-chart" width="720" height="280" role="img" aria-label="Training loss and accuracy from the sample classifier"></canvas>
-            <p><span class="loss-label">Loss</span> · <span class="accuracy-label">Accuracy</span> · <output id="training-results"></output></p>
+            <canvas id="loss-chart" width="720" height="280" role="img" aria-label="Training loss, accuracy, and decision boundary from the sample classifier"></canvas>
+            <p class="ml-readout"><span class="loss-label">Loss</span> · <span class="accuracy-label">Accuracy</span> · <span class="boundary-label">Boundary</span> · <output id="training-results"></output></p>
           </div>
-          <div id="pane-shell" role="tabpanel" aria-labelledby="tab-shell" tabindex="0" hidden><p>Inspect a fixed example array as values or bytes. This simulation runs locally.</p>
-            <pre><code>std::uint8_t bytes[] = { 65, 68, 65, 10 };</code></pre><label>Output <select id="shell-mode"><option value="text">ASCII</option><option value="hex">Hex</option></select></label> <button id="run-shell">Execute example</button><pre id="shell-output" aria-live="polite"></pre>
+          <div id="pane-shell" role="tabpanel" aria-labelledby="tab-shell" tabindex="0" hidden>
+            <p>Inspect fixed example byte buffers in memory across representations. Runs locally.</p>
+            <pre><code id="shell-source">std::uint8_t bytes[] = { 65, 68, 65, 10 };</code></pre>
+            <div class="lab-toolbar">
+              <label class="inline-select">Buffer <select id="shell-sample"><option value="ada">"ADA\n"</option><option value="ev3">"EV3\0"</option><option value="elf">ELF header</option></select></label>
+              <label class="inline-select">Output <select id="shell-mode"><option value="text">ASCII</option><option value="hex">Hex</option><option value="bin">Binary</option></select></label>
+              <button id="run-shell" type="button">Execute example</button>
+            </div>
+            <pre id="shell-output" aria-live="polite"></pre>
           </div>
-          <div id="pane-security" role="tabpanel" aria-labelledby="tab-security" tabindex="0" hidden><p>Spot the line that stores a fake API token directly in source.</p>
-            <div class="config-list"><button data-safe="yes"><code>LOG_LEVEL="info"</code></button><button data-safe="no"><code>BOT_TOKEN="DEMO_ONLY_123"</code></button><button data-safe="yes"><code>RETRY_LIMIT=3</code></button></div>
+          <div id="pane-security" role="tabpanel" aria-labelledby="tab-security" tabindex="0" hidden>
+            <div class="lab-toolbar security-bar">
+              <p>Spot the line that stores a fake credential directly in source.</p>
+              <button id="security-next" type="button" class="mini-btn" hidden>Next snippet</button>
+            </div>
+            <div class="config-list" id="security-list"><button data-safe="yes"><code>01  LOG_LEVEL="info"</code></button><button data-safe="no"><code>02  BOT_TOKEN="DEMO_ONLY_123"</code></button><button data-safe="yes"><code>03  RETRY_LIMIT=3</code></button></div>
             <p id="security-output" role="status"></p>
           </div>
         </div>
