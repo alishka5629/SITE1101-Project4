@@ -64,6 +64,51 @@ function createArtwork(ctx) {
     return value - Math.floor(value);
   }
 
+  // Precompute deterministic static scenery distributions once per artwork instance.
+  const starBuckets = [[], []];
+  for (let i = 0; i < 95; i++) {
+    starBuckets[i % 3 === 0 ? 0 : 1].push(
+      noise(i + 100) * 1950,
+      -15 + noise(i + 270) * 355,
+      i % 13 === 0 ? 1.25 : .58
+    );
+  }
+  const shimmerBuckets = [[], [], [], []];
+  for (let i = 0; i < 156; i++) {
+    const x = -100 + noise(i + 440) * 1470;
+    const y = 503 + noise(i + 630) * 119;
+    shimmerBuckets[i % 4].push(x, y, x + 3 + noise(i + 810) * 35);
+  }
+  const skylineData = [];
+  for (let i = 0; i < 56; i++) {
+    skylineData.push(
+      -30 + i * 11.5,
+      471 + noise(i + 230) * 23,
+      6 + noise(i + 690) * 12,
+      i % 3,
+      i % 4 === 0,
+      i % 2 === 0
+    );
+  }
+  const pavementData = [];
+  for (let i = 0; i < 196; i++) {
+    const x = noise(i + 1000) * 1430;
+    const y = 614 + noise(i + 1260) ** 1.48 * 244;
+    const nearCinema = x > 729 && x < 1392;
+    const w = 3 + noise(i + 1510) * (nearCinema ? 47 : 29);
+    const h = 1 + noise(i + 1710) * 2;
+    const palette = nearCinema ? ['#d38c6049', '#efab694d', '#95485378'] : ['#a9889a55', '#59658077', '#434754'];
+    pavementData.push(x, y, w, h, palette[i % 3]);
+  }
+  const puddleData = [];
+  for (let i = 0; i < 22; i++) {
+    puddleData.push(
+      760 + noise(i + 1810) * 615,
+      637 + noise(i + 1970) ** 2 * 89,
+      16 + noise(i + 1845) * 64
+    );
+  }
+
   function rect(x, y, width, height, color) {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, width, height);
@@ -111,10 +156,17 @@ function createArtwork(ctx) {
     rect(-200, -900, 2400, 1800, gradient(0, -180, 0, 580, '#101423', '#202438', '#634752', '#bc796a'));
     ctx.save();
     ctx.translate(-camera * .24, 0);
-    for (let i = 0; i < 95; i++) {
-      const x = noise(i + 100) * 1950;
-      const y = -15 + noise(i + 270) * 355;
-      ellipse(x, y, i % 13 === 0 ? 1.25 : .58, .7, i % 3 === 0 ? '#eac0a491' : '#c1a7bd60');
+    const starColors = ['#eac0a491', '#c1a7bd60'];
+    for (let b = 0; b < 2; b++) {
+      const arr = starBuckets[b];
+      ctx.beginPath();
+      for (let i = 0; i < arr.length; i += 3) {
+        const x = arr[i], y = arr[i + 1], rx = arr[i + 2];
+        ctx.moveTo(x + rx, y);
+        ctx.ellipse(x, y, rx, .7, 0, 0, Math.PI * 2);
+      }
+      ctx.fillStyle = starColors[b];
+      ctx.fill();
     }
     ellipse(548, 172, 28, 28, '#e5b7a439');
     ellipse(548, 172, 20, 20, '#f6caac');
@@ -123,20 +175,25 @@ function createArtwork(ctx) {
     polygon('#49394c', -100, 461, 15, 439, 65, 443, 119, 423, 172, 427, 205, 418, 281, 429, 342, 411, 420, 447, 501, 451, 590, 475, 830, 484, 980, 534, -100, 534);
     polygon('#303044', -100, 482, 30, 452, 71, 461, 132, 440, 180, 453, 244, 436, 283, 438, 335, 458, 416, 457, 473, 478, 622, 491, 846, 497, 965, 527, -100, 527);
     rect(-200, 500, 2400, 140, gradient(0, 500, 0, 640, '#5c4d5f', '#2b344a', '#242938'));
-    for (let i = 0; i < 156; i++) {
-      const x = -100 + noise(i + 440) * 1470;
-      const y = 503 + noise(i + 630) * 119;
-      const length = 3 + noise(i + 810) * 35;
-      line(['#ad797559', '#e4a68045', '#71738b8c', '#283144'][i % 4], 1, x, y, x + length, y);
+    const shimmerColors = ['#ad797559', '#e4a68045', '#71738b8c', '#283144'];
+    ctx.lineWidth = 1;
+    for (let b = 0; b < 4; b++) {
+      const arr = shimmerBuckets[b];
+      ctx.beginPath();
+      for (let i = 0; i < arr.length; i += 3) {
+        ctx.moveTo(arr[i], arr[i + 1]);
+        ctx.lineTo(arr[i + 2], arr[i + 1]);
+      }
+      ctx.strokeStyle = shimmerColors[b];
+      ctx.stroke();
     }
 
-    for (let i = 0; i < 56; i++) {
-      const x = -30 + i * 11.5;
-      const y = 471 + noise(i + 230) * 23;
-      const width = 6 + noise(i + 690) * 12;
-      rect(x, y, width, 500 - y, ['#2d2b3c', '#3d3545', '#4b3a46'][i % 3]);
-      rect(x + 2, y + 3, 2.6, 2, i % 4 === 0 ? '#ffcb87' : '#ae7375');
-      if (i % 2 === 0) line('#cb927e55', 1, x + 2, 502, x + 7, 502);
+    const bldgColors = ['#2d2b3c', '#3d3545', '#4b3a46'];
+    for (let i = 0; i < skylineData.length; i += 6) {
+      const x = skylineData[i], y = skylineData[i + 1], width = skylineData[i + 2];
+      rect(x, y, width, 500 - y, bldgColors[skylineData[i + 3]]);
+      rect(x + 2, y + 3, 2.6, 2, skylineData[i + 4] ? '#ffcb87' : '#ae7375');
+      if (skylineData[i + 5]) line('#cb927e55', 1, x + 2, 502, x + 7, 502);
     }
 
     polygon('#1c2639', 227, 548, 288, 548, 277, 556, 237, 555);
@@ -219,21 +276,21 @@ function createArtwork(ctx) {
     }
     for (let x = -620; x < 1840; x += 145) line('#9892a022', 1, x, 945, (x - 730) * .7 + 730, 611);
 
-    for (let i = 0; i < 196; i++) {
-      const x = noise(i + 1000) * 1430;
-      const y = 614 + noise(i + 1260) ** 1.48 * 244;
-      const nearCinema = x > 729 && x < 1392;
-      const width = 3 + noise(i + 1510) * (nearCinema ? 47 : 29);
-      const palette = nearCinema ? ['#d38c6049', '#efab694d', '#95485378'] : ['#a9889a55', '#59658077', '#434754'];
-      rect(x, y, width, 1 + noise(i + 1710) * 2, palette[i % 3]);
+    for (let i = 0; i < pavementData.length; i += 5) {
+      rect(pavementData[i], pavementData[i + 1], pavementData[i + 2], pavementData[i + 3], pavementData[i + 4]);
     }
     const puddle = gradient(742, 0, 1370, 0, '#eca77800', '#d58a6554', '#dc906b25', '#ed9c7100');
-    for (let i = 0; i < 22; i++) {
-      const x = 760 + noise(i + 1810) * 615;
-      const y = 637 + noise(i + 1970) ** 2 * 89;
-      const length = 16 + noise(i + 1845) * 64;
-      polygon(puddle, x, y, x + length * .66, y - 1, x + length, y + 2, x + 15, y + 3);
+    ctx.beginPath();
+    for (let i = 0; i < puddleData.length; i += 3) {
+      const x = puddleData[i], y = puddleData[i + 1], length = puddleData[i + 2];
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + length * .66, y - 1);
+      ctx.lineTo(x + length, y + 2);
+      ctx.lineTo(x + 15, y + 3);
+      ctx.closePath();
     }
+    ctx.fillStyle = puddle;
+    ctx.fill();
     ellipse(1160, 691, 273, 44, '#7d443131');
     ellipse(1172, 674, 218, 24, '#d1844431');
   }

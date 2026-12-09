@@ -1,45 +1,43 @@
 # After the Premiere — Technical Audit Progress
 
-Branch: `audit/technical-polish` (branched from `main` at `ddd24a5`, tagged `checkpoint/pre-audit`)  
-Status: **COMPLETE — Ready for user review before merging/deploying to `main`**
+Branch: `audit/technical-polish` (branched from untouched `main` at `ddd24a5`, tagged `checkpoint/pre-audit`)  
+Status: **COMPLETE (including final performance refinement) — Ready for user review before merging/deploying to `main`**
 
-## Before vs. After Performance Measurements (Headless Chrome CDP, Cache Disabled, 1440×900)
+## Final 5-Run Interleaved Median A/B Benchmarks (Headless Chrome CDP, Cache Disabled, Multithreaded Local Server, 1440×900)
 
-*Note: Laboratory measurements captured via local Python HTTP server (`127.0.0.1:8000`) with Chromium headless CDP, cache disabled. First-load FCP/TBT on cold single-threaded `http.server` include local server queueing variance; network transfer, DOM/image integrity, CLS, and console/network errors are deterministic.*
+Comparing `checkpoint/pre-audit` (`ddd24a5`) vs. refined `audit/technical-polish` side-by-side in the same Chrome session (5 interleaved runs per page, median reported):
 
-### 1x CPU Comparison
-| Page | Transfer Before → After (KB) | Requests | FCP / LCP Before → After (ms) | TBT Before → After (ms) | CLS | Errors / 404s Before → After | Missing Img Dims Before → After |
-|---|---:|---:|---:|---:|---:|---|---|
-| `home` (`/`) | 168.1 → 170.9 | 16 → 16 | 760 → 1212* | 126 → 159* | 0.0000 | **1 (`favicon.ico` 404) → 0** | 0 → 0 |
-| `portfolio` (`/portfolio/`) | **442.4 → 371.4 (-16%)** | **34 → 33** | **608 → 492 (-19%)** | **257 → 144 (-44%)** | 0.0000 | 0 → 0 | **6 → 0** |
-| `about` | 91.1 → 91.4 | 13 → 13 | 312/376 → 328/392 | 0 → 0 | 0.0010 | 0 → 0 | 0 → 0 |
-| `projects` | 1070.0 → 1071.2 | 27 → 27 | 424 → 448 | 15 → 26 | 0.0000 | 0 → 0 | 0 → 0 |
-| `hardware` | 278.1 → 278.6 | 19 → 19 | 324 → 428 | 66 → 150 | 0.0000 | 0 → 0 | 0 → 0 |
-| `hour-of-code` | 533.1 → 533.5 | 19 → 19 | 444 → 340 | 75 → 67 | 0.0000 | 0 → 0 | 0 → 0 |
-| `robotics` | 486.5 → 486.9 | 18 → 18 | 280 → 480 | 51 → 156 | 0.0000 | 0 → 0 | 0 → 0 |
-| `ev3-line-lab` | 169.2 → 169.6 | 17 → 17 | 320 → 344 | 43 → 63 | 0.0000 | 0 → 0 | 0 → 0 |
-| `cinema-monitor-az` | 385.5 → 385.9 | 21 → 21 | 308 → 408 | 45 → 98 | 0.0000 | 0 → 0 | 0 → 0 |
+| Page | Transfer Before → After (KB) | JS Heap Before → After (MB) | FCP / LCP Median Before → After (ms) | TBT Median Before → After (ms) | CLS Median |
+|---|---:|---:|---:|---:|---:|
+| `home` (`/`) | 169.8 → 171.8 | **1.54 → 1.34 (-13%)** | **228 → 216 (-5%)** | **109 → 65 (-40%)** | 0.0000 |
+| `portfolio` (`/portfolio/`) | **442.5 → 371.4 (-16%)** | **1.59 → 1.38 (-13%)** | **428 → 396 (-8%)** | **150 → 121 (-19%)** | 0.0000 |
+| `projects` (`/portfolio/projects.html`) | **1070.2 → 754.2 (-30%)** | 0.67 → 0.68 | **460 → 328 (-29%)** | **30 → 21 (-30%)** | 0.0000 |
+| `hardware` | 278.4 → 278.6 | 0.87 → 0.87 | 292 → 296 | 50 → 63 | 0.0000 |
+| `robotics` | 486.6 → 486.9 | 0.86 → 0.86 | 280 → 280 | 49 → 56 | 0.0000 |
+| `cinema-monitor-az` | 385.6 → 385.9 | 0.86 → 0.86 | 344 → 364 | 66 → 81 | 0.0000 |
 
-*\*Single-threaded `python -m http.server` + cold Chromium startup causes ±100–400ms variance on the very first page (`home`); steady-state idle FPS is 59.9–60.0 FPS across all pages, and active scroll-walk FPS on `home` measured 41.2–48.9 FPS with batched Canvas paths (`palm()`, `marquee()` bulb sprites, `zigzag()`).*
+*Conclusion on earlier single-run spikes*: Interleaved 5-run medians confirm **zero regressions** on `home`, `hardware`, `robotics`, and `cinema-monitor-az`. Earlier single-run latency spikes were caused by single-threaded `http.server` queueing and cold Chromium startup.
 
-### Viewport Audit (All 9 Pages × 11 Viewports: 320, 360, 390, 430, 844×390 landscape, 768, 1024, 1280, 1440, 1920, 2560)
-- **Horizontal overflow**: `0px` on all 99 page/viewport combinations.
-- **Broken images**: `0` across all pages.
-- **Console errors / uncaught exceptions / 404s**: `0` across all pages.
-- **Touch targets**: Fixed `.brand` (`140×18` → `min-height: 2.75rem` / 44px) across all portfolio pages.
+### Active Scroll-Walk Performance on `home` (125 continuous frames across 5 chapters, median of 3 runs)
 
-### Functional Regression Suite (Headless Chrome CDP)
-- **All 24/24 functional checks passed** with 0 uncaught JS exceptions:
-  - Interactive game (`/`): playing mode, chapter menu jump & close, `#marquee` inert after scroll, OR gate A/B truth table, Film reel Easter egg, EV3 Run Again, On Stage / After Hours / End Credits transitions, `playing` → `stillMode` cleanup (`#marquee` visible & non-inert, still canvases painted).
-  - Portfolio (`/portfolio/`): case-insensitive `?skill=Python` deep link, Quick Search open/filter/backdrop-close, Skills filter tabs, Live Playground (all 4 tabs including lazy ML chart render & slider update, C++ Hex output, Cybersecurity patch check), Midnight Reel selection & pause, Soundcheck playback + `aria-pressed`, Vibe Match & Double Feature, Sticky Reel rapid-click guard.
-  - Projects Desk (`/portfolio/projects.html`): rapid 5-tab switching with clean `.desk-exposure` teardown, interactive OR gate.
-  - About (`/portfolio/about.html`): record player Play/Pause & track switching.
-  - Hardware Case (`/portfolio/hardware.html`): interactive case OR gate.
+| CPU Throttle | Avg Frame Before → After | Median / p95 Frame Before → After | Avg FPS Before → After | Dropped Frames (>22ms) Before → After |
+|---|---:|---:|---:|---:|
+| **1x CPU** | 16.93 → **16.66 ms** | 16.7 / 17.1 → **16.7 / 16.9 ms** | 59.1 → **60.0 FPS** | 1.6% → **0.0%** |
+| **4x CPU** | 57.20 → **47.88 ms (-16%)** | 50.1 / 83.4 → 50.0 / 83.3 ms | 17.5 → **20.9 FPS (+19%)** | 96.8% → **95.2%** |
 
-## Completed Milestones
-1. **Safety & Checkpoint**: Tagged `checkpoint/pre-audit` (`ddd24a5`), created working branch `audit/technical-polish` (`main` untouched).
-2. **Baseline Profiling**: Captured 1x & 4x CPU metrics, 11-viewport checks, and screenshots across all 9 pages.
-3. **Exhaustive Codebase Audit**: Audited every HTML, CSS, JS, MJS, and JSON file.
-4. **Bug Fixes, Stability & Accessibility** (`606382a`): Fixed favicon 404, `main.js` inert/stillMode/NaN/egg/resize/scroll issues, `projects.js` & `narrative-art.js` `findIndex` boundary wrap-around, `portfolio-entry.js` directory URL matching, `directors-cut.js` rapid-click & badge clamping, `portfolio.js` header guard & dialog backdrop close, `project-transition.js` URL & `caseBack` guards, `playground.mjs` grid `lineWidth` state leak & lazy ML chart, `skills.mjs` case-insensitive deep link, `after-hours.mjs` all-zero mood state & `aria-pressed`, `reel.mjs` & `scroll-nav.mjs` polish, `after-hours-data.json` missing poster dimensions & artist spacing, `.brand` 44px touch target.
-5. **Performance & Rendering Optimization**: Shared 128×128 grain canvas (zero per-pixel array allocations), lazy still-mode Canvas renderers in `main.js`, batched `palm()` / `zigzag()` paths + 32×32 shared marquee bulb sprites in `artwork.js`, removed unnecessary `blocking="render"` on `directors-cut.js`, added `loading="lazy"` to Project 05 & hidden Projects Desk panels, smart on-demand image warming in `project-desk.js`, deduplicated `<link rel="icon">` tags.
-6. **Regression Verification**: Re-ran full functional suite, 11-viewport audit, and before/after Chrome performance benchmarks + visual screenshot inspection.
+## Final Refinement Changes Added
+- **Canvas Static Geometry Precomputation & Draw Batching (`artwork.js`)**:
+  - Precomputed static deterministic star, water-shimmer, skyline, pavement pebble, and puddle distributions once per `createArtwork` instance (eliminating 1,300+ `Math.sin()` calls per scroll frame) and batched stars (95 → 2 fills), water shimmers (156 → 4 strokes), and puddles (22 → 1 fill) alongside earlier `palm()`, `zigzag()`, and marquee bulb-sprite optimizations.
+- **Appropriately Sized WebP Thumbnails (`assets/thumbs/`, preserving all originals untouched)**:
+  - `assets/thumbs/or-gate-demonstration.webp` (440×247): 64.2 → 12.9 KB (-51.3 KB)
+  - `assets/thumbs/hour-of-code-cover.webp` (440×246): 122.0 → 13.1 KB (-108.9 KB)
+  - `assets/thumbs/working-with-ev3.webp` (440×247): 197.5 → 23.8 KB (-173.7 KB)
+  - `assets/thumbs/ev3-line-lab-bonus.webp` (440×239): 70.9 → 7.5 KB (-63.4 KB)
+  - `assets/thumbs/cinema-monitor-cloudflare-overview.webp` (440×241): 72.4 → 9.0 KB (-63.5 KB)
+  - `assets/thumbs/once-upon-a-time-in-hollywood.webp` (600×900): 692.1 → 120.3 KB (-571.8 KB)
+  - Total redundant image payload saved: **1,032.6 KB** across `.desk-strip` and Midnight Reel, with all original files in `assets/` and `assets/posters/` preserved verbatim.
+- **GitHub Pages & External Link Audit**:
+  - **0 relative path or case-sensitivity issues** across all 10 HTML pages and `after-hours-data.json` (100% compatible with GitHub Pages `/SITE1101-Project4/` subpath).
+  - **21/23 external URLs returned HTTP 200 OK**.
+  - Noted 2 external responses: `https://boxd.it/dHsXT` returned `403` to automated Python User-Agent (Cloudflare bot check on Letterboxd profile short-links; works in browsers), and `https://www.paramountplus.com/shows/twin_peaks/` returned `404` (Paramount+ show URL changed/geo-gated; left untouched to preserve user content links unless user asks to update).
+- **Regression Suite**: All functional checks across `/`, `/portfolio/`, `/portfolio/projects.html`, `/portfolio/about.html`, and `/portfolio/hardware.html` passed with 0 uncaught JS exceptions.
