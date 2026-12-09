@@ -5,8 +5,8 @@
 - **Approved Intro Baseline Tag**: `checkpoint/intro-final` -> `8ef767ea878796f581770721fc33c54c7c2aa264`
 - **Original Intro Checkpoint Tag**: `checkpoint/intro-original` -> `68d07a0`
 - **Pre/Post Audit Tags**: `checkpoint/pre-audit` (`ddd24a5`), `checkpoint/post-audit` (`500697c`)
-- **Latest Checkpoint Commit**: About to commit Milestone 5 (descending from `aff8401` & `8ef767e`)
-- **Working Tree**: Clean after Milestone 1 commit
+- **Latest Checkpoint Commit**: Milestone 6 complete on `creative/portfolio-redesign` (descending from `4366956` & `8ef767e`)
+- **Working Tree**: Clean after Milestone 6 handoff commit
 
 ## Rollback Instructions
 
@@ -44,7 +44,7 @@ Visit `http://127.0.0.1:8000/` (interactive game + locked intro) or `http://127.
 - [x] **Milestone 3**: Vibe Match Algorithm Reengineering & 10-Scenario Automated Validation Suite (`match.mjs`, `after-hours-data.json`, `test_vibe_match.py`).
 - [x] **Milestone 4**: Flagship After Hours Screening Room (`after-hours.mjs`, `reel.mjs`, `after-hours.css`, turntable + Vibe Match UI).
 - [x] **Milestone 5**: Site-Wide Interactions, Command-Palette Quick Search, Choreographed Motion & Secondary Page Polish.
-- [ ] **Milestone 6**: 10-Viewport Visual Audit (`320px`–`2560px`), Protected Intro Playback Regression, Performance Comparison & Final Report.
+- [x] **Milestone 6**: 10-Viewport Visual Audit (`320px`–`2560px`), Protected Intro Playback Regression, Performance Comparison & Final Report.
 
 ## Decisions & Rationale
 
@@ -53,4 +53,4 @@ Visit `http://127.0.0.1:8000/` (interactive game + locked intro) or `http://127.
 
 ## Exact Next Action
 
-Proceed immediately to **Milestone 6**: run the 10-viewport responsive & screenshot audit (`320, 360, 390, 430, 768, 1024, 1280, 1440, 1920, 2560px` + mobile landscape), inspect representative screenshots, run the full protected intro playback regression, run the multi-run performance comparison against `median_ab.json`, run `test_vibe_match.py` + reduced-motion checks, commit Milestone 6, and deliver the Final Delivery Report.
+Creative redesign complete and verified on `creative/portfolio-redesign` (all 7 milestones `0–6` checked off; zero horizontal overflow across `320px–2560px`; 10/10 Vibe Match tests passing; 11/11 protected intro hashes + live playback verified). Awaiting explicit user review and approval before merging or pushing to `main` (`500697c`).
