@@ -19,7 +19,7 @@
   <script src="./contact-config.js?v=2" defer></script>
   <script src="./contact.js?v=2" defer></script>
   <link rel="stylesheet" href="./after-hours/after-hours.css?v=13">
-  <link rel="stylesheet" href="./after-hours/lab/lab.css?v=2">
+  <link rel="stylesheet" href="./after-hours/lab/lab.css?v=3">
   <script type="module" src="./after-hours/main.mjs?v=12"></script>
   <script src="./directors-cut.js?v=4" defer></script>
   <script src="./project-transition.js?v=4" defer blocking="render"></script>
@@ -311,7 +311,7 @@
               <div class="lab-control-col">
                 <p class="lab-bench-note">Step instructions micro-phase by micro-phase (FETCH → DECODE → EXECUTE → WRITEBACK) across an 8-bit von Neumann architecture with editable 16-byte RAM.</p>
                 <label class="lab-select-row"><span>Program</span><select id="cpu-program"><option value="sum">Loop Sum 1..5 (R0=15)</option><option value="ascii">ASCII Buffer "ADA" (XOR &amp; Shift)</option><option value="bitwise">Bitwise Shift &amp; Carry Flag</option><option value="countdown">EV3 PWM Ramp &amp; Zero Flag</option></select></label>
-                <div class="lab-actions">
+                <div class="lab-actions lab-actions--grid">
                   <button id="cpu-step-micro" type="button" class="is-primary">Step Micro-Cycle</button>
                   <button id="cpu-step-inst" type="button">Step Instruction</button>
                   <button id="cpu-run" type="button" aria-pressed="false">Run Clock</button>
@@ -363,8 +363,10 @@
                   <label class="lab-select-row"><span>Input A</span><input id="sec-hash-a" type="text" value="abc" maxlength="80"></label>
                   <label class="lab-select-row"><span>Input B</span><input id="sec-hash-b" type="text" value="abd" maxlength="80"></label>
                 </div>
-                <p id="sec-digest-a" class="lab-honest-note"></p>
-                <p id="sec-digest-b" class="lab-honest-note"></p>
+                <div class="lab-digest-pair">
+                  <p id="sec-digest-a" class="lab-digest-box" data-label="SHA-256 A:"></p>
+                  <p id="sec-digest-b" class="lab-digest-box" data-label="SHA-256 B:"></p>
+                </div>
               </div>
             </div>
           </div>

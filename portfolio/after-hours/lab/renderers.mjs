@@ -69,11 +69,12 @@ export function drawPipelineSchematic(canvas, state, pulseT = 1) {
   drawMicroGrid(ctx, w, h, 32);
 
   const count = PIPELINE_STAGES.length;
-  const padX = 48;
-  const spanW = w - padX * 2;
-  const mainY = Math.round(h * 0.42);
-  const nodeW = Math.min(114, Math.max(66, spanW / (count * 1.24)));
+  const approxSpan = Math.max(120, w - 120);
+  const nodeW = Math.min(110, Math.max(54, approxSpan / (count * 1.28)));
   const nodeH = 54;
+  const padX = Math.max(56, Math.round(nodeW / 2 + 18));
+  const spanW = Math.max(80, w - padX * 2);
+  const mainY = Math.round(h * 0.42);
   const xs = PIPELINE_STAGES.map((_, i) => padX + (spanW * i) / (count - 1));
 
   // Main trunk bus
@@ -137,7 +138,8 @@ export function drawPipelineSchematic(canvas, state, pulseT = 1) {
     ctx.fillText(`0${i + 1} · ${stage.short}`, xs[i], mainY - 4);
     ctx.fillStyle = PALETTE.ink;
     ctx.font = "500 10.5px 'JetBrains Mono', monospace";
-    const sub = stage.label.length > 14 && nodeW < 92 ? stage.short : stage.label;
+    const compactLabel = stage.id === "diff" ? "KV Snapshot" : stage.label;
+    const sub = compactLabel.length > 14 && nodeW < 105 ? stage.short : compactLabel;
     ctx.fillText(sub, xs[i], mainY + 14);
   });
 
@@ -310,10 +312,13 @@ export function drawMlField(canvas, model) {
     ctx.stroke();
   }
 
-  ctx.font = "500 10px 'JetBrains Mono', monospace";
+  ctx.font = "500 9.5px 'JetBrains Mono', monospace";
   ctx.fillStyle = PALETTE.gold;
   ctx.textAlign = "left";
-  ctx.fillText("DECISION SURFACE · CLICK TO ADD POINT", pad, 17);
+  ctx.fillText("DECISION SURFACE", pad, 17);
+  ctx.textAlign = "right";
+  ctx.fillStyle = PALETTE.muted;
+  ctx.fillText("C0 / C1 · p=0.5", pad + fw, 17);
 }
 
 export function drawMlNetworkAndCurves(canvas, model) {
@@ -415,7 +420,11 @@ export function drawMlNetworkAndCurves(canvas, model) {
   ctx.fillStyle = PALETTE.muted;
   ctx.fillText("1.0", 8, py + 8);
   ctx.fillText("0.0", 8, py + ph);
-  ctx.fillText(`EPOCH ${model.epoch}`, px, h - 7);
+  ctx.fillStyle = PALETTE.blue;
+  ctx.fillText(`ACC ${Math.round(model.metrics.accuracy * 100)}%`, px, h - 7);
+  ctx.textAlign = "center";
+  ctx.fillStyle = PALETTE.muted;
+  ctx.fillText(`EPOCH ${model.epoch}`, px + pw * 0.5, h - 7);
   ctx.textAlign = "right";
   ctx.fillStyle = PALETTE.copper;
   ctx.fillText(`LOSS ${model.metrics.loss.toFixed(3)}`, w - 16, h - 7);
@@ -738,11 +747,11 @@ export function drawPidOscilloscope(canvas, pid) {
   const { ctx, w, h } = frame;
   drawMicroGrid(ctx, w, h, 28);
 
-  const padL = 42;
-  const padR = 14;
+  const padL = 50;
+  const padR = 16;
   const gw = w - padL - padR;
-  const topY = 26;
-  const topH = Math.round((h - 56) * 0.68);
+  const topY = 28;
+  const topH = Math.round((h - 60) * 0.67);
   const botY = topY + topH + 16;
   const botH = h - botY - 16;
 
@@ -754,13 +763,19 @@ export function drawPidOscilloscope(canvas, pid) {
 
   ctx.font = "500 9.5px 'JetBrains Mono', monospace";
   ctx.fillStyle = PALETTE.muted;
+  ctx.textAlign = "right";
+  ctx.fillText("+180°", padL - 6, topY + 9);
+  ctx.fillText("0°", padL - 6, topY + topH / 2 + 3);
+  ctx.fillText("-180°", padL - 6, topY + topH - 2);
+  ctx.fillText("+100%", padL - 6, botY + 9);
+  ctx.fillText("-100%", padL - 6, botY + botH - 1);
+
   ctx.textAlign = "left";
-  ctx.fillText("+180°", 4, topY + 8);
-  ctx.fillText("  0°", 4, topY + topH / 2 + 4);
-  ctx.fillText("-180°", 4, topY + topH);
-  ctx.fillText("PWM", 10, botY + botH / 2 + 3);
   ctx.fillStyle = PALETTE.gold;
-  ctx.fillText(`OSCILLOSCOPE · t=${pid.timeSec.toFixed(1)}s`, padL, 16);
+  ctx.fillText(`SCOPE · t=${pid.timeSec.toFixed(1)}s`, padL, 17);
+  ctx.textAlign = "right";
+  ctx.fillStyle = PALETTE.blue;
+  ctx.fillText("Target(---) · Angle(—) · PWM", padL + gw, 17);
 
   const trace = pid.trace;
   if (trace.length > 1) {

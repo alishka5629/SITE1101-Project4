@@ -5,9 +5,11 @@
 - **Production `main`**: Untouched at `1b50857` — **DO NOT merge, push, or deploy (strictly local until user approves)**
 - **Approved Intro Checkpoint**: `checkpoint/intro-final` (`8ef767e`, plus approved `assets/intro/soundtrack.mp3` SHA-256 `884C59D310654CBBEB831E5214A5DEE8FA19F4B25D0206BD6120AB33D1C45370`)
 
+- **Latest Checkpoint Commit**: `4b7dff0` (`P2-1`), committing `P2-2` on `perf/final-engineering-pass`
+
 ## Milestones
-- [x] **P2-1**: Tagged `checkpoint/pre-final-optimization`, created `perf/final-engineering-pass`, capturing desktop + 4× CPU-throttled baseline metrics & screenshots (`scratch/p2_before/`).
-- [ ] **P2-2**: Engineering Lab visual precision fixes across all 5 instruments (Firewall internal overflow & digest wrapping, CPU 2×2 controls, Pipeline padding, ML legends, PID oscilloscope padding & clamping).
+- [x] **P2-1** (`4b7dff0`): Tagged `checkpoint/pre-final-optimization` at `ef6f14a`, created `perf/final-engineering-pass`, captured desktop + 4× CPU-throttled mobile + game walk pacing baselines (`scratch/p2_before/perf_before.json`).
+- [x] **P2-2**: Fixed Firewall & Crypto internal overflow (`min-width: 0`, wrapping `.acl-row` & `.lab-digest-box`), CPU `2×2` grid controls, Pipeline stage padding & compact `KV Snapshot` label, ML legends, and PID oscilloscope left padding & waveform legend; verified `0` internal child offenders in `#pane-security`.
 - [ ] **P2-3**: Fix After Hours rectangular ambient lighting (`closest-side` smooth dissipation or clean removal per visual review) while keeping divider alignment flush.
 - [ ] **P2-4**: Unified frame-rate-independent Keyboard (`← →` / `A D`) + Mobile Pointer Touch Walk Pad + `visualViewport` adaptation for the interactive game (`main.js`, `style.css`, `index.html`).
 - [ ] **P2-5**: Dynamic lazy engine imports in `playground.mjs`, idle loop audit (`reel.mjs`, `skills.mjs`), Soundcheck resume investigation, and 16-viewport responsive mobile portfolio pass.
