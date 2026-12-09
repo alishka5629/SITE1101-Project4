@@ -43,46 +43,60 @@ poster?.addEventListener('click', () => {
   const trigger = document.querySelector('[data-search]');
   if (trigger && typeof HTMLDialogElement !== 'undefined' && 'showModal' in HTMLDialogElement.prototype) {
     const destinations = [
-      ['Home', './index.html', 'portfolio ali'],
-      ['Projects', './projects.html', 'showcase carousel'],
-      ['Project catalog', './index.html#projects', 'filters'],
-      ['How Does Hardware Work?', './hardware.html', 'or gate circuit'],
-      ['Hour of Code', './hour-of-code.html', 'teaching classroom bug arena'],
-      ['LEGO EV3 Line-Following Robot', './robotics.html', 'robot hardware'],
-      ['EV3 Line Lab', './ev3-line-lab.html', 'robot browser simulator'],
-      ['Cinema Monitor AZ', './cinema-monitor-az.html', 'cloudflare telegram bot presale'],
-      ['Skills', './index.html#skills', 'skill map live playground demos'],
-      ['After Hours', './index.html#after-hours', 'movies music midnight reel vibe match'],
-      ['About', './index.html#about', 'bio portrait'],
-      ['Contact', './index.html#contact', 'social github instagram letterboxd'],
-      ['Play Interactive About', '../index.html', 'game film chapters'],
+      ['Home', './index.html', 'portfolio ali', 'Page'],
+      ['Projects Showcase', './projects.html', 'showcase carousel desk', 'Page'],
+      ['Project Reel', './index.html#projects', 'catalog filters reel', 'Act'],
+      ['How Does Hardware Work?', './hardware.html', 'or gate circuit breadboard', 'Project'],
+      ['Hour of Code', './hour-of-code.html', 'teaching classroom bug arena', 'Project'],
+      ['LEGO EV3 Line-Following Robot', './robotics.html', 'robot hardware lego ev3', 'Project'],
+      ['EV3 Line Lab', './ev3-line-lab.html', 'robot browser simulator three.js', 'Project'],
+      ['Cinema Monitor AZ', './cinema-monitor-az.html', 'cloudflare telegram bot presale', 'Project'],
+      ['Skills Topology', './index.html#skills', 'skill map architecture graph', 'Interactive'],
+      ['Live Playground', './index.html#lab', 'ml worker c++ cybersecurity sandbox', 'Interactive'],
+      ['After Hours & Vibe Match', './index.html#after-hours', 'movies music midnight reel vibe match turntable', 'Interactive'],
+      ['About Section', './index.html#about', 'bio portrait gatsby', 'Act'],
+      ['Detailed About Page', './about.html', 'biography timeline shakespeare films', 'Page'],
+      ['Contact', './index.html#contact', 'social github instagram letterboxd email', 'Act'],
+      ['Play Interactive About', '../index.html', 'game film chapters after the premiere', 'Interactive'],
     ];
     const dialog = document.createElement('dialog');
     dialog.className = 'quick-search';
     dialog.setAttribute('aria-labelledby', 'search-title');
-    dialog.innerHTML = '<header><h2 id="search-title">Search</h2><form method="dialog"><button class="button">Close</button></form></header>' +
-      '<label for="search-query">Find a page or project</label><input id="search-query" type="search" autocomplete="off">' +
-      '<ul class="search-results"></ul><p data-search-empty role="status" hidden>No results. Try a project name or “game”.</p>';
+    dialog.innerHTML =
+      '<header><h2 id="search-title">Quick Search</h2><form method="dialog"><button class="button">Close</button></form></header>' +
+      '<label for="search-query">Find a page, project, or interactive lab</label>' +
+      '<input id="search-query" type="search" autocomplete="off" placeholder="Try “vibe”, “ev3”, or “worker”…">' +
+      '<ul class="search-results"></ul>' +
+      '<p data-search-empty role="status" hidden>No results. Try a project name, “skills”, “vibe”, or “game”.</p>' +
+      '<p class="search-hints" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span></p>';
     const input = dialog.querySelector('input');
     const empty = dialog.querySelector('[data-search-empty]');
     const list = dialog.querySelector('ul');
     const normalize = text => text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
-    const items = destinations.map(([label, href, terms]) => {
+    const items = destinations.map(([label, href, terms, kind]) => {
       const item = document.createElement('li');
       const anchor = document.createElement('a');
       anchor.href = href;
-      anchor.textContent = label;
+      const textSpan = document.createElement('span');
+      textSpan.className = 'search-item-label';
+      textSpan.textContent = label;
+      const kindSpan = document.createElement('span');
+      kindSpan.className = 'search-item-kind';
+      kindSpan.textContent = kind;
+      anchor.append(textSpan, kindSpan);
       item.append(anchor);
       list.append(item);
-      return { item, anchor, text: normalize(label + ' ' + terms) };
+      return { item, anchor, text: normalize(label + ' ' + terms + ' ' + kind) };
     });
     document.body.append(dialog);
     trigger.hidden = false;
     let opener;
 
     function filter() {
-      const words = normalize(input.value).trim().split(/\s+/);
-      for (const entry of items) entry.item.hidden = !words.every(word => entry.text.includes(word));
+      const words = normalize(input.value).trim().split(/\s+/).filter(Boolean);
+      for (const entry of items) {
+        entry.item.hidden = words.length ? !words.every(word => entry.text.includes(word)) : false;
+      }
       empty.hidden = items.some(entry => !entry.item.hidden);
     }
 

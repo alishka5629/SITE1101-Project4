@@ -4,22 +4,22 @@
   const stack = matchMedia("(min-width: 1000px) and (min-height: 730px) and (prefers-reduced-motion: no-preference)");
   const masthead = document.querySelector(".site-top");
   const reel = document.querySelector(".cut-reel");
-  const frames = [...reel.querySelectorAll(".cut-frame")];
-  const frameControls = reel.querySelector(".reel-controls");
-  const frameCount = reel.querySelector("[data-frame-count]");
-  const progress = reel.querySelector("progress");
-  const previous = reel.querySelector('[data-frame-step="-1"]');
-  const next = reel.querySelector('[data-frame-step="1"]');
+  const frames = reel ? [...reel.querySelectorAll(".cut-frame")] : [];
+  const frameControls = reel?.querySelector(".reel-controls");
+  const frameCount = reel?.querySelector("[data-frame-count]");
+  const progress = reel?.querySelector("progress");
+  const previous = reel?.querySelector('[data-frame-step="-1"]');
+  const next = reel?.querySelector('[data-frame-step="1"]');
   let activeFrame = 0;
   let queuedUpdate;
 
   function frameTop() {
-    return masthead.getBoundingClientRect().bottom + frameControls.offsetHeight;
+    return (masthead?.getBoundingClientRect().bottom ?? 0) + (frameControls?.offsetHeight ?? 0);
   }
 
   function updatePage() {
     queuedUpdate = undefined;
-    if (!stack.matches) return;
+    if (!reel || !stack.matches) return;
     const cut = frameTop() + 10;
     activeFrame = Math.max(0, frames.findLastIndex(frame =>
       frame.previousElementSibling.getBoundingClientRect().top <= cut));
@@ -29,6 +29,7 @@
     frameCount.setAttribute("aria-label", "Project frame " + number + " of " + frames.length);
     previous.disabled = number === 1;
     next.disabled = number === frames.length;
+    frames.forEach((frame, idx) => frame.classList.toggle("is-active-frame", idx === activeFrame));
   }
 
   function requestUpdate() {
@@ -42,24 +43,59 @@
   }
 
   function updateLayout() {
+    if (!reel) return;
     reel.classList.toggle("stack-enabled", stack.matches);
     frameControls.hidden = !stack.matches;
+    if (!stack.matches) frames.forEach(frame => frame.classList.remove("is-active-frame"));
     updatePage();
   }
 
-  previous.addEventListener("click", () => alignFrame(frames[activeFrame - 1], "smooth"));
-  next.addEventListener("click", () => alignFrame(frames[activeFrame + 1], "smooth"));
-  reel.addEventListener("focusin", ({ target }) => {
-    const frame = target.closest(".cut-frame");
-    if (stack.matches && frame && target.matches(":focus-visible") && frame !== frames[activeFrame]) {
-      alignFrame(frame, "instant");
-      updatePage();
-    }
-  });
-  window.addEventListener("scroll", requestUpdate, { passive: true });
-  window.addEventListener("resize", requestUpdate);
-  stack.addEventListener("change", updateLayout);
-  updateLayout();
+  if (reel && frames.length) {
+    previous.addEventListener("click", () => alignFrame(frames[activeFrame - 1], "smooth"));
+    next.addEventListener("click", () => alignFrame(frames[activeFrame + 1], "smooth"));
+    reel.addEventListener("focusin", ({ target }) => {
+      const frame = target.closest(".cut-frame");
+      if (stack.matches && frame && target.matches(":focus-visible") && frame !== frames[activeFrame]) {
+        alignFrame(frame, "instant");
+        updatePage();
+      }
+    });
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+    stack.addEventListener("change", updateLayout);
+    updateLayout();
+  }
+
+  // Choreographed section heading reveals (reduced-motion safe, never leaves scrolled-past headings hidden)
+  const motionOk = matchMedia("(prefers-reduced-motion: no-preference)");
+  const revealTargets = [...document.querySelectorAll(".cut-heading, .case-heading")];
+  if (revealTargets.length && motionOk.matches && typeof IntersectionObserver === "function") {
+    document.documentElement.classList.add("motion-ready");
+    const pending = new Set(revealTargets);
+    const revealPassed = () => {
+      for (const el of pending) {
+        if (el.getBoundingClientRect().top <= innerHeight * 0.96) {
+          el.classList.add("is-revealed");
+          pending.delete(el);
+          observer.unobserve(el);
+        }
+      }
+      if (!pending.size) window.removeEventListener("scroll", revealPassed);
+    };
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting || entry.boundingClientRect.top <= innerHeight) {
+          entry.target.classList.add("is-revealed");
+          pending.delete(entry.target);
+          observer.unobserve(entry.target);
+        }
+      }
+      if (pending.size) revealPassed();
+    }, { threshold: 0.05 });
+    for (const el of revealTargets) observer.observe(el);
+    revealPassed();
+    if (pending.size) window.addEventListener("scroll", revealPassed, { passive: true });
+  }
 
   const finePointer = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
   const marker = document.querySelector(".cut-view");

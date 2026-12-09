@@ -76,3 +76,9 @@ Branch: `creative/portfolio-redesign` (branched from `checkpoint/intro-final` at
 - Added the **Now Screening** stage (`#film-stage`) with dominant mood pills and guarded `#film-link` visibility (preserving link-free *Twin Peaks*), plus upgraded Soundcheck analog deck (vinyl sheen, center monogram, pivot tonearm, `"Match this record's mood →"` Vibe Match bridge).
 - Rebuilt Vibe Match UI around the hybrid engine: Film Seed vs. 4 Free Mood Presets toggle, all 6 mood sliders with live readouts and visual salience indicators, `+ More intense` / `+ More atmospheric` refinements, per-track `"Not this vibe"` skip + `"Restore skipped"`, `"Spin on deck"` turntable shortcut, factor-breakdown Match Math, and pre-populated Tonight's Double Feature.
 - Verified via `m4_verify.py` (`overflow_390=0`, `0` console/runtime errors) and `verify_intro_lock.py` (`11/11` SHA-256 hashes OK).
+
+## Milestone 5: Site-Wide Interactions, Command Palette & Secondary Page Cohesion
+- Upgraded Quick Search (`portfolio/portfolio.js?v=8`, `portfolio/backstage.css?v=5`) into a categorized command palette (`Act`, `Project`, `Page`, `Interactive`) with direct links to Skills Topology, Live Playground, and Vibe Match, plus keyboard navigation hints (`↑↓`, `↵`, `Esc`).
+- Added choreographed reduced-motion-safe section reveals (`.motion-ready .cut-heading`, revealing scrolled-past sections cleanly and removing scroll listeners once complete) and active sticky frame top-edge highlights (`.cut-frame.is-active-frame`) in `portfolio/directors-cut.js?v=4` and `directors-cut.css?v=9`.
+- Polished OR-gate lamp illumination glow (`backstage.css`), Cinema Monitor AZ workflow step cards (`project-lobby.css?v=6`), and synced asset version links across all 8 `portfolio/*.html` pages.
+- Verified 8/8 portfolio pages error-free (`m5_verify.py`) and verified intro lock (`11/11` SHA-256 hashes OK).

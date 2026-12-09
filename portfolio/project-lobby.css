@@ -13,13 +13,15 @@
   position: relative;
   display: grid;
   place-items: center;
-  padding: .5rem clamp(.3rem, 1.6vw, .85rem);
+  padding: .55rem clamp(.35rem, 1.6vw, .9rem);
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
-  font-size: clamp(.75rem, 2vw, .94rem);
+  font: 500 clamp(.75rem, 2vw, .9rem)/1.25 var(--mono);
   text-align: center;
+  transition: border-color 180ms ease;
 }
+.workflow-steps li:hover { border-color: var(--accent); }
 .workflow-steps li + li::before {
   position: absolute;
   right: 100%;

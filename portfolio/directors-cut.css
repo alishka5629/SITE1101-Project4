@@ -369,6 +369,9 @@
 .cut-frame.is-active-frame {
   border-color: var(--line-strong);
 }
+.cut-frame.is-active-frame {
+  border-top-color: color-mix(in srgb, var(--accent) 75%, var(--line));
+}
 .cut-frame-link {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
@@ -502,13 +505,22 @@
   .cut-portrait { width: min(100%, 17.5rem); }
   .about-pillars { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
 }
+.motion-ready .cut-heading:not(.is-revealed),
+.motion-ready .case-heading:not(.is-revealed) {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.motion-ready :is(.cut-heading, .case-heading) {
+  transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out);
+}
 @media (prefers-reduced-motion: reduce) {
+  .motion-ready :is(.cut-heading, .case-heading),
   .directors-cut .top-row::before,
   .directors-cut .button,
   .cut-frame,
   .cut-frame-media img,
   .directors-cut .film-card,
-  .cut-rail a::after { transition: none !important; }
+  .cut-rail a::after { opacity: 1 !important; transform: none !important; transition: none !important; }
   .cut-frame-link:hover .cut-frame-media img,
   .directors-cut .film-card:hover { transform: none; }
 }
