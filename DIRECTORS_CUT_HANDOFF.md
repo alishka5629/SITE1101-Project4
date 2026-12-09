@@ -5,7 +5,7 @@
 - **Approved Intro Checkpoint Tag**: `checkpoint/intro-final` -> `8ef767ea878796f581770721fc33c54c7c2aa264`
 - **Original Intro Checkpoint Tag**: `checkpoint/intro-original` -> `68d07a0`
 - **Production `main`**: Untouched at `500697c` (`checkpoint/post-audit`) — **DO NOT merge, push, or deploy until user approval**
-- **Latest Checkpoint Commit**: Committing `DC-3` on `creative/directors-cut-final` (descending from `75ac3cd` & `ddcf8a2`)
+- **Latest Checkpoint Commit**: Committing `DC-4` on `creative/directors-cut-final` (descending from `d32be24` & `ddcf8a2`)
 - **Baseline Screenshots**: `C:\Users\alidz\.gemini\antigravity\brain\e5884115-2f1b-40fc-9745-7d0bc7ea90f2\scratch\dc_before\`
 
 ## Protected Intro SHA-256 Baseline (`checkpoint/intro-final`)
@@ -20,7 +20,7 @@ Verified via `scratch/verify_intro_lock.py` (all 11 files + root `index.html` un
 - [x] **DC-1**: Transform Skills into Spatial Engineering Constellation & Full-Width Workbench (`#skills`, `#lab`).
 - [x] **DC-2**: Transform After Hours into Midnight Screening Room with Emotional Radar Vibe Match & Horizontal Soundcheck Console (`#after-hours`).
 - [x] **DC-3**: Elevate site-wide art direction (`#home`, `#projects`, `#contact`, `about.html`, `project-desk.css`, case studies).
-- [ ] **DC-4**: Visual critique (`dc_after/` vs `dc_before/`) & refinement pass.
+- [x] **DC-4**: Visual critique (`dc_after/` vs `dc_before/`) & refinement pass.
 - [ ] **DC-5**: Complete 11-viewport (`320px–2560px`), Vibe Match (10/10 + Radar/Drawer tests), E2E functional, performance, and protected intro regression (`verify_v2.py`) verification.
 
 ## Files Modified (so far)
@@ -28,4 +28,4 @@ Verified via `scratch/verify_intro_lock.py` (all 11 files + root `index.html` un
 - `portfolio/index.html`, `portfolio/after-hours/skills.mjs`, `portfolio/after-hours/playground.mjs`, `portfolio/after-hours/after-hours.mjs`, `portfolio/after-hours/main.mjs`, `portfolio/after-hours/after-hours.css`
 
 ## Exact Next Action
-Execute **Milestone DC-4**: inspect all `dc_after/` screenshots against `dc_before/` across Hero, About, Projects, Skills, After Hours, Contact, Credits, `390px`, and `2560px`; perform a dedicated visual refinement pass fixing any subtle flaws.
+Execute **Milestone DC-5**: run the full 11-viewport (`320px–2560px` + landscape) responsive sweep, Vibe Match 10/10 validation + Radar/Drawer tests, full E2E functional & reduced-motion regression (`m6_functional_e2e.py`), 3-run median performance benchmarks, protected intro SHA-256 lock + full ~26s live playback regression (`verify_v2.py`), update docs, and commit `DC-5`.
