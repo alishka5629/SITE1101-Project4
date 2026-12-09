@@ -4,6 +4,7 @@
   const ASSET_W = 1448;
   const ASSET_H = 1086;
   const OVERSCAN = 1.08;
+  const CHAR_HEIGHT_SCALE = 1.02;
   const STORAGE_KEY = 'premiere-intro-seen';
   const AUDIO_SRC =
     document.querySelector('meta[name="intro-audio"]')?.content ||
@@ -37,6 +38,7 @@
       fadeIn: 0.55,
       fadeOut: 0.6,
       focusX: 0.44,
+      anchorLeft: true,
       charTx: [0.009, -0.012],
       charScale: [1.0, 1.026],
       bgTx: [-0.007, 0.009],
@@ -155,7 +157,7 @@
       wrap.className = 'intro-scene';
       wrap.dataset.scene = scene.id;
       frame.append(wrap);
-      return { cfg: scene, wrap, bg: null, char: null, geom: null, ready: false };
+      return { cfg: scene, wrap, bg: null, char: null, bgGeom: null, charGeom: null, ready: false };
     });
 
     const vignette = document.createElement('div');
@@ -228,47 +230,75 @@
       const sw = frame.clientWidth || window.innerWidth;
       const sh = frame.clientHeight || window.innerHeight;
       for (const ref of sceneRefs) {
-        const baseScale = Math.max(sw / ASSET_W, sh / ASSET_H) * OVERSCAN;
-        const rw = ASSET_W * baseScale;
-        const rh = ASSET_H * baseScale;
+        // 1. Background full-screen cover geometry
+        const bgBaseScale = Math.max(sw / ASSET_W, sh / ASSET_H) * OVERSCAN;
+        const bgW = ASSET_W * bgBaseScale;
+        const bgH = ASSET_H * bgBaseScale;
 
-        const maxShiftX = Math.max(
-          Math.abs(ref.cfg.charTx[0]),
-          Math.abs(ref.cfg.charTx[1]),
-          Math.abs(ref.cfg.bgTx[0]),
-          Math.abs(ref.cfg.bgTx[1])
-        ) * rw;
-        const bleedX = Math.max(0, (rw - sw) * 0.5);
-        const marginX = Math.min(bleedX, maxShiftX + 2);
+        const maxBgShiftX = Math.max(Math.abs(ref.cfg.bgTx[0]), Math.abs(ref.cfg.bgTx[1])) * bgW;
+        const bgBleedX = Math.max(0, (bgW - sw) * 0.5);
+        const bgMarginX = Math.min(bgBleedX, maxBgShiftX + 2);
 
-        let baseX = sw * 0.5 - ref.cfg.focusX * rw;
-        if (rw > sw) {
-          const minX = sw - rw + marginX;
-          const maxX = -marginX;
-          if (minX <= maxX) baseX = clamp(baseX, minX, maxX);
-          else baseX = (sw - rw) * 0.5;
+        let bgBaseX = sw * 0.5 - ref.cfg.focusX * bgW;
+        if (bgW > sw) {
+          const minX = sw - bgW + bgMarginX;
+          const maxX = -bgMarginX;
+          if (minX <= maxX) bgBaseX = clamp(bgBaseX, minX, maxX);
+          else bgBaseX = (sw - bgW) * 0.5;
         } else {
-          baseX = (sw - rw) * 0.5;
+          bgBaseX = (sw - bgW) * 0.5;
         }
 
-        const overflowY = rh - sh;
-        let baseY = 0;
-        let origin = '50% 0%';
-        if (overflowY > 180) {
-          // Mildly pan down on wide screens while keeping >=4px head clearance on all 4 scenes
-          baseY = -Math.min(overflowY * 0.055, rh * 0.012);
-          origin = '50% 2%';
-        } else if (overflowY <= 40) {
-          baseY = -Math.max(0, overflowY) * 0.1;
-          origin = '50% 15%';
+        const bgOverflowY = bgH - sh;
+        let bgBaseY = 0;
+        let bgOrigin = '50% 0%';
+        if (bgOverflowY > 180) {
+          bgBaseY = -Math.min(bgOverflowY * 0.055, bgH * 0.012);
+          bgOrigin = '50% 2%';
+        } else if (bgOverflowY <= 40) {
+          bgBaseY = -Math.max(0, bgOverflowY) * 0.1;
+          bgOrigin = '50% 15%';
         }
 
-        ref.geom = { rw, rh, baseX, baseY, origin };
-        for (const layer of [ref.bg, ref.char]) {
-          if (!layer) continue;
-          layer.style.width = `${rw}px`;
-          layer.style.height = `${rh}px`;
-          layer.style.transformOrigin = origin;
+        ref.bgGeom = { rw: bgW, rh: bgH, baseX: bgBaseX, baseY: bgBaseY, origin: bgOrigin };
+        if (ref.bg) {
+          ref.bg.style.width = `${bgW}px`;
+          ref.bg.style.height = `${bgH}px`;
+          ref.bg.style.transformOrigin = bgOrigin;
+        }
+
+        // 2. Character poster-preserving framing geometry (less zoomed-in on wide viewports)
+        const charBaseScale = (sh / ASSET_H) * CHAR_HEIGHT_SCALE;
+        const charW = ASSET_W * charBaseScale;
+        const charH = ASSET_H * charBaseScale;
+
+        let charBaseX;
+        if (charW < sw) {
+          if (ref.cfg.anchorLeft) {
+            const maxPosShift = Math.max(0, ref.cfg.charTx[0], ref.cfg.charTx[1]);
+            charBaseX = -Math.ceil(charW * (maxPosShift + 0.012));
+          } else {
+            charBaseX = (sw - charW) * 0.5;
+          }
+        } else {
+          const maxCharShiftX = Math.max(Math.abs(ref.cfg.charTx[0]), Math.abs(ref.cfg.charTx[1])) * charW;
+          const charBleedX = Math.max(0, (charW - sw) * 0.5);
+          const charMarginX = Math.min(charBleedX, maxCharShiftX + 2);
+          charBaseX = sw * 0.5 - ref.cfg.focusX * charW;
+          const minX = sw - charW + charMarginX;
+          const maxX = -charMarginX;
+          if (minX <= maxX) charBaseX = clamp(charBaseX, minX, maxX);
+          else charBaseX = (sw - charW) * 0.5;
+        }
+
+        const charBaseY = 0;
+        const charOrigin = '50% 0%';
+
+        ref.charGeom = { rw: charW, rh: charH, baseX: charBaseX, baseY: charBaseY, origin: charOrigin };
+        if (ref.char) {
+          ref.char.style.width = `${charW}px`;
+          ref.char.style.height = `${charH}px`;
+          ref.char.style.transformOrigin = charOrigin;
         }
       }
     }
@@ -328,15 +358,16 @@
             opacity = Math.min(alphaIn, alphaOut);
 
             const p = clamp(elapsed / (s.end - s.start), 0, 1);
-            const g = ref.geom;
-            if (g) {
-              const bTx = reduce ? 0 : lerp(s.bgTx[0], s.bgTx[1], p) * g.rw;
+            const bgG = ref.bgGeom;
+            const chG = ref.charGeom;
+            if (bgG && chG) {
+              const bTx = reduce ? 0 : lerp(s.bgTx[0], s.bgTx[1], p) * bgG.rw;
               const bSc = reduce ? 1 : lerp(s.bgScale[0], s.bgScale[1], p);
-              const cTx = reduce ? 0 : lerp(s.charTx[0], s.charTx[1], p) * g.rw;
+              const cTx = reduce ? 0 : lerp(s.charTx[0], s.charTx[1], p) * chG.rw;
               const cSc = reduce ? 1 : lerp(s.charScale[0], s.charScale[1], p);
 
-              ref.bg.style.transform = `translate3d(${(g.baseX + bTx).toFixed(2)}px, ${g.baseY.toFixed(2)}px, 0) scale(${bSc.toFixed(5)})`;
-              ref.char.style.transform = `translate3d(${(g.baseX + cTx).toFixed(2)}px, ${g.baseY.toFixed(2)}px, 0) scale(${cSc.toFixed(5)})`;
+              ref.bg.style.transform = `translate3d(${(bgG.baseX + bTx).toFixed(2)}px, ${bgG.baseY.toFixed(2)}px, 0) scale(${bSc.toFixed(5)})`;
+              ref.char.style.transform = `translate3d(${(chG.baseX + cTx).toFixed(2)}px, ${chG.baseY.toFixed(2)}px, 0) scale(${cSc.toFixed(5)})`;
             }
           }
         }
