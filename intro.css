@@ -1,0 +1,277 @@
+html.intro-active,
+html.intro-active body {
+  overflow: hidden;
+  height: 100%;
+  background: #000;
+}
+
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: #000;
+  color: #f8e9d5;
+  font-family: system-ui, sans-serif;
+  user-select: none;
+  opacity: 1;
+  will-change: opacity;
+}
+
+.intro-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+@media (min-aspect-ratio: 22/10) {
+  .intro-frame {
+    max-width: calc(100dvh * 21 / 10);
+    margin-inline: auto;
+  }
+}
+
+.intro-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.intro-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  max-width: none;
+  max-height: none;
+  pointer-events: none;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.intro-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 86% 84% at 50% 48%,
+    transparent 56%,
+    rgba(0, 0, 0, 0.34) 84%,
+    rgba(0, 0, 0, 0.68) 100%
+  );
+  opacity: 0.32;
+}
+
+.intro-title-card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  text-align: center;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.intro-title-inner {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  will-change: transform;
+}
+
+.intro-title-heading {
+  margin: 0;
+  font: 400 clamp(2.85rem, 7.6vw, 6.75rem)/0.9 Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.055em;
+  color: #f8e9d5;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.9);
+}
+
+.intro-title-heading em {
+  display: block;
+  font-style: italic;
+  color: #ffca94;
+}
+
+.intro-title-byline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.25rem 0 0;
+  color: rgba(248, 233, 213, 0.84);
+  font-size: clamp(0.74rem, 1.3vw, 0.875rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.intro-title-byline::before,
+.intro-title-byline::after {
+  content: '';
+  width: 1.4rem;
+  height: 1px;
+  background: rgba(231, 174, 118, 0.65);
+}
+
+/* Minimal autoplay entry screen */
+.intro-gate {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: #000;
+  cursor: pointer;
+}
+
+.intro-gate[hidden] {
+  display: none !important;
+}
+
+.intro-gate-inner {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  max-width: 34rem;
+  text-align: center;
+}
+
+.intro-gate-title {
+  margin: 0;
+  font: 400 clamp(2.1rem, 5.2vw, 3.85rem)/0.94 Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.045em;
+  color: #f8e9d5;
+}
+
+.intro-gate-title em {
+  font-style: italic;
+  color: #ffca94;
+}
+
+.intro-gate-prompt {
+  margin: 0.35rem 0 0;
+  color: rgba(248, 233, 213, 0.78);
+  font-size: 0.875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.intro-gate-skip {
+  margin-top: 0.65rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(231, 174, 118, 0.28);
+  background: transparent;
+  color: rgba(248, 233, 213, 0.65);
+  font: 600 0.75rem/1 system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.intro-gate-skip:hover,
+.intro-gate-skip:focus-visible {
+  color: #f8e9d5;
+  border-color: rgba(231, 174, 118, 0.72);
+}
+
+/* Discreet subordinate HUD */
+.intro-hud {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right), 2.5vw);
+  bottom: max(1rem, env(safe-area-inset-bottom), 2.5vh);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.intro-hud[hidden] {
+  display: none !important;
+}
+
+.intro-hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid rgba(248, 233, 213, 0.22);
+  background: rgba(12, 12, 16, 0.52);
+  color: rgba(248, 233, 213, 0.74);
+  font: 600 0.75rem/1 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.intro-hud-btn:hover,
+.intro-hud-btn:focus-visible {
+  color: #f8e9d5;
+  border-color: rgba(231, 174, 118, 0.72);
+  background: rgba(18, 18, 24, 0.78);
+}
+
+.intro-hud-btn:focus-visible,
+.intro-gate-skip:focus-visible {
+  outline: 2px solid #ffe1ad;
+  outline-offset: 3px;
+}
+
+.intro-hud-btn[hidden] {
+  display: none !important;
+}
+
+/* Discreet replay item matching existing Chapters menu */
+.scenes .intro-replay-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.2rem;
+  padding: 0.5rem 0.7rem;
+  border: 0;
+  border-top: 1px solid rgba(231, 174, 118, 0.22);
+  background: transparent;
+  color: #ffcd98;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.scenes .intro-replay-btn:hover {
+  background: rgba(112, 74, 54, 0.24);
+}
+
+.scenes .intro-replay-btn:focus-visible {
+  outline: 2px solid #ffe1ad;
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-hud-btn {
+    transition: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .intro-hud {
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+  .intro-hud-btn {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.7rem;
+  }
+}

@@ -1,0 +1,3 @@
+# Keep copyrighted intro soundtrack local for prototype testing only
+assets/intro/*.mp3
+assets/intro/soundtrack.*
