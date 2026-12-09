@@ -1,6 +1,8 @@
 'use strict';
 
 let sharedGrainCanvas;
+let sharedBulbSprites;
+
 function getSharedGrainCanvas() {
   if (sharedGrainCanvas) return sharedGrainCanvas;
   const grain = document.createElement('canvas');
@@ -21,6 +23,36 @@ function getSharedGrainCanvas() {
   grainContext.putImageData(pixels, 0, 0);
   sharedGrainCanvas = grain;
   return sharedGrainCanvas;
+}
+
+function makeBulbSprite(radius, glowColor, dotRadius, dotColor) {
+  const size = Math.ceil(radius * 2) + 2;
+  const half = size / 2;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  const paint = g.createRadialGradient(half, half, 0, half, half, radius);
+  paint.addColorStop(0, glowColor);
+  paint.addColorStop(1, '#ff994500');
+  g.fillStyle = paint;
+  g.beginPath();
+  g.arc(half, half, radius, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = dotColor;
+  g.beginPath();
+  g.arc(half, half, dotRadius, 0, Math.PI * 2);
+  g.fill();
+  return { canvas: c, half };
+}
+
+function getSharedBulbSprites() {
+  if (!sharedBulbSprites) {
+    sharedBulbSprites = {
+      top: makeBulbSprite(12, '#f99b547a', 2.1, '#ffcb8b'),
+      bottom: makeBulbSprite(15, '#eda55092', 2.4, '#ffdd9f'),
+    };
+  }
+  return sharedBulbSprites;
 }
 
 function createArtwork(ctx) {
@@ -124,7 +156,7 @@ function createArtwork(ctx) {
     ctx.bezierCurveTo(-2, -90, 4, -159, -29, -234);
     ctx.lineTo(-19, -236);
     ctx.bezierCurveTo(14, -170, 16, -81, 8, 0);
-    ctx.fill();
+    ctx.closePath();
 
     for (let i = 0; i < 10; i++) {
       const direction = (i - 4.5) / 4.5;
@@ -133,25 +165,23 @@ function createArtwork(ctx) {
       const endY = -291 + spread * 119 + noise(i + 64) * 15;
       const controlX = -25 + direction * 85;
       const crest = -319 + spread * 52;
-      ctx.beginPath();
       ctx.moveTo(-25, -229);
       ctx.quadraticCurveTo(controlX, crest - 7, endX, endY);
       ctx.quadraticCurveTo(controlX + direction * 5, crest + 11, -25, -229);
-      ctx.fill();
 
       for (let leaflet = 1; leaflet <= 9; leaflet++) {
         const t = leaflet / 11;
         const px = (1 - t) ** 2 * -25 + 2 * t * (1 - t) * controlX + t * t * endX;
         const py = (1 - t) ** 2 * -229 + 2 * t * (1 - t) * crest + t * t * endY;
         const length = (8 + spread * 16) * Math.sin(t * Math.PI);
-        ctx.beginPath();
         ctx.moveTo(px - direction * 3, py);
         ctx.quadraticCurveTo(px + direction * length * .4, py + length * .16, px + direction * length, py + length);
         ctx.quadraticCurveTo(px + direction * length * .27, py + length * .46, px + direction * 4, py + 2);
-        ctx.fill();
       }
     }
-    ellipse(-24, -232, 10, 8, color);
+    ctx.moveTo(-14, -232);
+    ctx.ellipse(-24, -232, 10, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 
@@ -328,12 +358,11 @@ function createArtwork(ctx) {
     rect(781, 472, 649, 3, '#573343');
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
+    const { top: topBulb, bottom: botBulb } = getSharedBulbSprites();
     for (let i = 0; i < 42; i++) {
       const x = 789 + i * 15.45;
-      glow(x, 398, 12, '#f99b547a');
-      glow(x, 464, 15, '#eda55092');
-      ellipse(x, 398, 2.1, 2.1, '#ffcb8b');
-      ellipse(x, 464, 2.4, 2.4, '#ffdd9f');
+      ctx.drawImage(topBulb.canvas, x - topBulb.half, 398 - topBulb.half);
+      ctx.drawImage(botBulb.canvas, x - botBulb.half, 464 - botBulb.half);
     }
     ctx.restore();
     ctx.save();
@@ -402,15 +431,22 @@ function createArtwork(ctx) {
     const rows = [613, 628, 650, 682, 728, 793, 882, 990, 1120, 1280];
     const tile = 86;
     const slant = 38;
+    ctx.beginPath();
     for (let x = -tile; x < width + tile; x += tile) {
       for (let i = 0; i < rows.length - 1; i++) {
         const y = rows[i];
         const next = rows[i + 1];
         const a = x + (i % 2 ? slant : 0);
         const b = x + (i % 2 ? 0 : slant);
-        polygon('#ded3c9', a, y, a + tile / 2, y, b + tile / 2, next, b, next);
+        ctx.moveTo(a, y);
+        ctx.lineTo(a + tile / 2, y);
+        ctx.lineTo(b + tile / 2, next);
+        ctx.lineTo(b, next);
+        ctx.closePath();
       }
     }
+    ctx.fillStyle = '#ded3c9';
+    ctx.fill();
     rect(0, 613, width, 820, gradient(0, 613, 0, 894, '#4a182510', '#4e283b3b', '#211526b9'));
     rect(0, 612, width, 3, '#af6f628f');
   }
