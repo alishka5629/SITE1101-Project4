@@ -31,7 +31,7 @@
   color:var(--muted);
   font:500 .84rem/1.15 var(--mono);
   white-space:nowrap;
-  transition:color 180ms ease,opacity 200ms ease,transform 180ms var(--ease-out,ease);
+  transition:color 180ms ease,opacity 200ms ease;
 }
 #skills button.constellation-node[data-edge="right"] {
   flex-direction:row-reverse;

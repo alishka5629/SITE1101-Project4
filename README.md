@@ -43,7 +43,7 @@ Built in vanilla JavaScript (`intro.js`) and CSS (`intro.css`), the opening recr
   <img src="docs/screenshots/interactive-game.jpg" alt="Playable scroll-driven narrative route outside the cinema marquee" width="100%">
 </p>
 
-Scrolling via mouse wheel, keyboard, or touch swipe walks the detective across nine synchronized Canvas 2D and DOM chapters:
+Walking or scrolling via mouse wheel, smooth held keyboard controls (`←` `→` / `A` `D`), or mobile touch hold buttons (`◀` / `▶`) moves the detective across nine synchronized Canvas 2D and DOM chapters (falling back cleanly to stepped keyboard scrolling under `prefers-reduced-motion`):
 
 - **The Marquee & Behind the Screen**: Seaside Baku cinema exterior, foyer projection room with Ali's computer engineering introduction, and an interactive backward-running foyer clock Easter egg.
 - **The Archive**: Breadboard OR-gate installation with working **`A`** and **`B`** logic switches powering a live indicator lamp.
@@ -66,16 +66,17 @@ An interactive spatial constellation maps **13 technologies** across four engine
   <img src="docs/screenshots/skills-playground.jpg" alt="Interactive Skills & Engineering Atlas constellation" width="100%">
 </p>
 
-### 2. Live Playground (`#lab`)
+### 2. Interactive Engineering Laboratory (`#lab`)
 
-Four live, zero-backend browser demonstrations embedded alongside the Skills Atlas:
+Five genuine, client-side engineering laboratories integrated with the Skills Atlas (with heavy simulation engines loaded lazily on bench selection):
 
-| Tab | Interactive Demonstration |
+| Bench | Interactive Laboratory |
 |---|---|
-| **JS · Workers** | Simulated Cinema Monitor AZ Cloudflare Worker request/alert pipeline across ticket availability states |
-| **Python · ML** | Live in-browser logistic regression trainer with tunable **Epochs** and **Learning Rate**, loss/accuracy curves, and real-time **2D Decision Boundary** probability field |
-| **C++ · Linux** | Interactive low-level integer & byte-layout inspector |
-| **Cybersecurity** | Source-configuration auditing exercise for identifying exposed credentials |
+| **01 · Edge Pipeline** | Event-driven Cinema Monitor AZ worker pipeline simulation across **Cron → Fetch → KV Snapshot → Format → Notify**, with configurable failure rate, latency, exponential backoff retries, KV deduplication, and DLQ tracking |
+| **02 · Neural ML Lab** | Live in-browser linear & MLP binary classifier with interactive click-to-add dataset points, tunable learning rate & L2 regularization, live decision boundary iso-contour, confusion matrix (`TP/FP/FN/TN`), and epoch loss/accuracy telemetry |
+| **03 · 8-Bit CPU Bus** | Deterministic 8-bit educational virtual processor with **Fetch / Decode / Execute** micro-cycle stepping, live editable 16-byte RAM cells, register/flag inspection, disassembly, and datapath signal animation |
+| **04 · Firewall & Crypto** | Configurable packet-filtering firewall ACLs & rate cap paired with live Web Crypto `SHA-256` digest computation, single-bit tamper avalanche inspection, and a 256-bit diff matrix |
+| **05 · Embedded PID** | Closed-loop PID controller & physical rotary plant simulation with real-time overshoot/error/PWM telemetry, disturbance injection, interactive `Kp/Ki/Kd` sliders, oscilloscope traces, and actuator view |
 
 <p align="center">
   <img src="docs/screenshots/live-playground.jpg" alt="Live Playground Python ML logistic regression and 2D decision boundary" width="100%">
@@ -148,7 +149,8 @@ SITE1101-Project4/
     └── after-hours/
         ├── main.mjs            # Scroll nav, Skills Atlas, Playground & After Hours bootstrap
         ├── skills.mjs          # 13-node interactive topology canvas
-        ├── playground.mjs      # 4 live engineering micro-sandboxes
+        ├── playground.mjs      # Lazy-loaded 5-bench Interactive Engineering Laboratory orchestrator
+        ├── lab/                # pipeline-engine, ml-engine, cpu-engine, security-engine, pid-engine & renderers.mjs
         ├── after-hours.mjs     # Midnight Reel, Vibe Match radar UI & Soundcheck turntable loop
         ├── match.mjs           # Validated 6-axis hybrid recommendation & MMR diversity engine
         ├── soundcheck-spotify.mjs # Singleton lazy Spotify Embed iFrame API controller
