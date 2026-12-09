@@ -5,7 +5,7 @@
 - **Approved Intro Checkpoint Tag**: `checkpoint/intro-final` -> `8ef767ea878796f581770721fc33c54c7c2aa264`
 - **Original Intro Checkpoint Tag**: `checkpoint/intro-original` -> `68d07a0`
 - **Production `main`**: Untouched at `500697c` (`checkpoint/post-audit`) — **DO NOT merge, push, or deploy until user approval**
-- **Latest Checkpoint Commit**: Committing `DC-1` on `creative/directors-cut-final` (descending from `8123273` & `ddcf8a2`)
+- **Latest Checkpoint Commit**: Committing `DC-2` on `creative/directors-cut-final` (descending from `df995fa` & `ddcf8a2`)
 - **Baseline Screenshots**: `C:\Users\alidz\.gemini\antigravity\brain\e5884115-2f1b-40fc-9745-7d0bc7ea90f2\scratch\dc_before\`
 
 ## Protected Intro SHA-256 Baseline (`checkpoint/intro-final`)
@@ -18,14 +18,14 @@ Verified via `scratch/verify_intro_lock.py` (all 11 files + root `index.html` un
 ## Milestone Progress
 - [x] **DC-0**: Verify Git state, create `checkpoint/pre-directors-cut` (`ddcf8a2`), branch `creative/directors-cut-final`, capture `dc_before/` screenshots, verify intro hashes, initialize `DIRECTORS_CUT_BLUEPRINT.md` & `DIRECTORS_CUT_HANDOFF.md`.
 - [x] **DC-1**: Transform Skills into Spatial Engineering Constellation & Full-Width Workbench (`#skills`, `#lab`).
-- [ ] **DC-2**: Transform After Hours into Midnight Screening Room with Emotional Radar Vibe Match & Horizontal Soundcheck Console (`#after-hours`).
+- [x] **DC-2**: Transform After Hours into Midnight Screening Room with Emotional Radar Vibe Match & Horizontal Soundcheck Console (`#after-hours`).
 - [ ] **DC-3**: Elevate site-wide art direction (`#home`, `#projects`, `#contact`, `about.html`, `project-desk.css`, case studies).
 - [ ] **DC-4**: Visual critique (`dc_after/` vs `dc_before/`) & refinement pass.
 - [ ] **DC-5**: Complete 11-viewport (`320px–2560px`), Vibe Match (10/10 + Radar/Drawer tests), E2E functional, performance, and protected intro regression (`verify_v2.py`) verification.
 
 ## Files Modified (so far)
 - `DIRECTORS_CUT_BLUEPRINT.md`, `DIRECTORS_CUT_HANDOFF.md`
-- `portfolio/index.html`, `portfolio/after-hours/skills.mjs`, `portfolio/after-hours/playground.mjs`, `portfolio/after-hours/main.mjs`, `portfolio/after-hours/after-hours.css`
+- `portfolio/index.html`, `portfolio/after-hours/skills.mjs`, `portfolio/after-hours/playground.mjs`, `portfolio/after-hours/after-hours.mjs`, `portfolio/after-hours/main.mjs`, `portfolio/after-hours/after-hours.css`
 
 ## Exact Next Action
-Execute **Milestone DC-2**: transform `#after-hours` (`portfolio/index.html`, `after-hours.mjs`, `after-hours.css`, `main.mjs`) into the 3-movement Midnight Screening Room — Screening Wall (`Midnight Reel` + `Now Screening Marquee`), Vibe Match Emotional Discovery Stage (interactive 6-axis `#mood-radar` canvas + progressive-disclosure `#fine-tune-drawer` + editorial vinyl liner-note `#matches` reveal), and full-width horizontal Analog Listening Console (turntable + Soundcheck records + Tonight's Double Feature, eliminating the bottom-left void).
+Execute **Milestone DC-3**: elevate site-wide composition in `#home`, `#projects` (editorial frame plates with clean inline metadata instead of bordered tag boxes), `#contact` (intentional 2-column closing spread eliminating empty trailing space), `.cut-credits`, `project-desk.css`, `directors-cut.css`, and sync `portfolio/*.html`.

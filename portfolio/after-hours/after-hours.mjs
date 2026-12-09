@@ -32,6 +32,8 @@ export function initAfterHours(data) {
   const moodResetBtn = byId("mood-reset");
   const refineBar = byId("refine-bar");
   const resetSkipsBtn = byId("reset-skips");
+  const radarCanvas = byId("mood-radar");
+  const turntableEl = byId("turntable");
 
   const recordIds = new Set(data.records.map(r => r.id));
   const trackById = new Map(data.tracks.map(t => [t.id, t]));
@@ -45,6 +47,10 @@ export function initAfterHours(data) {
   let baseMoods = [...data.films[0].moods];
   let weights = new Array(data.axes.length).fill(1);
   let activeBias = null; // "intense" | "atmospheric" | null
+  let currentGlow = data.films[0].color || "#b75f82";
+  let lastRanked = [];
+  let hoveredAxis = -1;
+  let draggingAxis = -1;
   const excludedIds = new Set();
 
   function filmTile(film, index, copy = false) {
@@ -78,11 +84,12 @@ export function initAfterHours(data) {
   }
 
   function showFilm(film) {
+    const titleEl = byId("film-title");
+    if (titleEl) titleEl.textContent = film.title;
     const attribution = film.creators
       ? film.type + " created by " + film.creators.join(" and ")
       : "Directed by " + film.director;
-    byId("film-info").textContent =
-      film.title + " (" + years(film) + ") · " + attribution + ". " + film.note;
+    byId("film-info").textContent = years(film) + " · " + attribution + ". " + film.note;
 
     const pills = byId("film-moods");
     if (pills) {
@@ -108,6 +115,128 @@ export function initAfterHours(data) {
     }
   }
 
+  function queryVector() {
+    const query = new Array(data.axes.length).fill(0);
+    for (const slider of sliders) {
+      query[Number(slider.dataset.axis)] = Number(slider.value);
+    }
+    return query;
+  }
+
+  function drawRadar(query, topTrack) {
+    if (!radarCanvas) return;
+    const ctx = radarCanvas.getContext("2d");
+    if (!ctx) return;
+
+    const cssW = radarCanvas.clientWidth || 380;
+    const cssH = radarCanvas.clientHeight || 315;
+    const scale = Math.min(devicePixelRatio || 1, 2);
+    const W = Math.round(cssW * scale);
+    const H = Math.round(cssH * scale);
+    if (radarCanvas.width !== W || radarCanvas.height !== H) {
+      radarCanvas.width = W;
+      radarCanvas.height = H;
+    } else {
+      ctx.clearRect(0, 0, W, H);
+    }
+
+    const cx = W / 2;
+    const cy = H / 2;
+    const R = Math.min(W, H) * 0.34;
+    const count = data.axes.length;
+
+    const vertex = (idx, radius) => {
+      const ang = -Math.PI / 2 + (idx * Math.PI * 2) / count;
+      return [cx + Math.cos(ang) * radius, cy + Math.sin(ang) * radius, ang];
+    };
+
+    // 1. Hexagonal spider rings & spoke lines
+    for (let ring = 1; ring <= 4; ring++) {
+      const r = (R * ring) / 4;
+      ctx.beginPath();
+      for (let i = 0; i < count; i++) {
+        const [vx, vy] = vertex(i, r);
+        if (i === 0) ctx.moveTo(vx, vy);
+        else ctx.lineTo(vx, vy);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = ring === 4 ? "rgba(190, 181, 201, 0.22)" : "rgba(190, 181, 201, 0.09)";
+      ctx.lineWidth = 1 * scale;
+      ctx.stroke();
+    }
+
+    for (let i = 0; i < count; i++) {
+      const [vx, vy] = vertex(i, R);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(vx, vy);
+      ctx.strokeStyle = i === hoveredAxis || i === draggingAxis
+        ? "rgba(239, 197, 139, 0.55)"
+        : "rgba(190, 181, 201, 0.14)";
+      ctx.lineWidth = (i === hoveredAxis || i === draggingAxis ? 1.5 : 1) * scale;
+      ctx.stroke();
+    }
+
+    // 2. Top Track #1 dashed contour
+    if (topTrack?.track?.moods) {
+      ctx.save();
+      ctx.beginPath();
+      topTrack.track.moods.forEach((v, i) => {
+        const [vx, vy] = vertex(i, Math.max(0.08, v) * R);
+        if (i === 0) ctx.moveTo(vx, vy);
+        else ctx.lineTo(vx, vy);
+      });
+      ctx.closePath();
+      ctx.fillStyle = "rgba(154, 197, 236, 0.08)";
+      ctx.fill();
+      ctx.setLineDash([4 * scale, 3.5 * scale]);
+      ctx.strokeStyle = "rgba(154, 197, 236, 0.72)";
+      ctx.lineWidth = 1.4 * scale;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. Active emotional query polygon tinted with gold/glow
+    ctx.beginPath();
+    query.forEach((v, i) => {
+      const [vx, vy] = vertex(i, Math.max(0.06, v) * R);
+      if (i === 0) ctx.moveTo(vx, vy);
+      else ctx.lineTo(vx, vy);
+    });
+    ctx.closePath();
+    const fillGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, R);
+    fillGrad.addColorStop(0, "rgba(184, 93, 107, 0.34)");
+    fillGrad.addColorStop(1, "rgba(239, 197, 139, 0.24)");
+    ctx.fillStyle = fillGrad;
+    ctx.fill();
+    ctx.strokeStyle = "#efc58b";
+    ctx.lineWidth = 2 * scale;
+    ctx.stroke();
+
+    // 4. Interactive spoke handles + crisp axis labels
+    ctx.font = `500 ${10 * scale}px 'JetBrains Mono', monospace`;
+    for (let i = 0; i < count; i++) {
+      const val = query[i] ?? 0;
+      const [hx, hy] = vertex(i, Math.max(0.06, val) * R);
+      const isActive = i === hoveredAxis || i === draggingAxis || weights[i] > 1.01;
+
+      ctx.beginPath();
+      ctx.arc(hx, hy, (isActive ? 5 : 3.8) * scale, 0, Math.PI * 2);
+      ctx.fillStyle = isActive ? "#fff5e2" : "#efc58b";
+      ctx.fill();
+      ctx.strokeStyle = "#0e0e16";
+      ctx.lineWidth = 1.4 * scale;
+      ctx.stroke();
+
+      const [lx, ly, ang] = vertex(i, R + 20 * scale);
+      const cosA = Math.cos(ang);
+      ctx.textAlign = Math.abs(cosA) < 0.2 ? "center" : cosA > 0 ? "left" : "right";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = isActive ? "#efc58b" : "#cfc7da";
+      ctx.fillText(label(data.axes[i]).toUpperCase(), lx, ly);
+    }
+  }
+
   function applySliders(vector, glowColor, seedLabel) {
     baseMoods = [...vector];
     weights = new Array(data.axes.length).fill(1);
@@ -118,8 +247,9 @@ export function initAfterHours(data) {
       if (sliderOutputs[idx]) sliderOutputs[idx].value = val.toFixed(2);
     });
     if (moodResetBtn) moodResetBtn.hidden = true;
+    currentGlow = glowColor || currentGlow;
     byId("matched-film").textContent = seedLabel;
-    area.style.setProperty("--glow", playing ? vinyl.color : glowColor);
+    area.style.setProperty("--glow", playing ? vinyl.color : currentGlow);
     renderMatches();
   }
 
@@ -129,7 +259,12 @@ export function initAfterHours(data) {
         btn.setAttribute("aria-pressed", String(btn.dataset.mode === mode));
       });
     }
-    if (presetsEl) presetsEl.hidden = mode !== "free";
+    if (presetsEl) {
+      presetsEl.hidden = false;
+      presetsEl.querySelectorAll("button").forEach(b => {
+        b.setAttribute("aria-pressed", String(mode === "free" && b.dataset.preset === activePreset.id));
+      });
+    }
   }
 
   function selectFilm(index) {
@@ -148,9 +283,6 @@ export function initAfterHours(data) {
     activePreset = preset;
     mode = "free";
     syncModeUI();
-    presetsEl.querySelectorAll("button").forEach(b => {
-      b.setAttribute("aria-pressed", String(b.dataset.preset === preset.id));
-    });
     applySliders(preset.moods, preset.color, "Seed · Preset: " + preset.label);
   }
 
@@ -161,14 +293,6 @@ export function initAfterHours(data) {
     const vec = vinyl.moods ?? matchedTrack?.moods ?? data.films[activeFilmIdx].moods;
     applySliders(vec, vinyl.color, "Seed · Vinyl: " + vinyl.title + " — " + vinyl.artist);
     byId("match-title")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-
-  function queryVector() {
-    const query = new Array(data.axes.length).fill(0);
-    for (const slider of sliders) {
-      query[Number(slider.dataset.axis)] = Number(slider.value);
-    }
-    return query;
   }
 
   function currentBiasVector() {
@@ -213,6 +337,7 @@ export function initAfterHours(data) {
       excludeIds: excludedIds,
       biasVector: currentBiasVector()
     });
+    lastRanked = ranked;
     const list = byId("matches");
     list.replaceChildren();
 
@@ -221,17 +346,19 @@ export function initAfterHours(data) {
       resetSkipsBtn.textContent = `Restore skipped (${excludedIds.size})`;
     }
 
+    drawRadar(query, ranked[0]);
+
     if (!ranked.length) {
       const msg = excludedIds.size
-        ? "All matching tracks were skipped — restore skips or adjust the sliders."
-        : "Raise at least one mood slider above zero to match tracks.";
+        ? "All matching tracks were skipped — restore skips or adjust the emotional compass."
+        : "Raise at least one mood axis above zero to match tracks.";
       list.append(make("li", msg, "match-empty"));
       byId("match-math").replaceChildren(make("p", "No active matches for the current mood filters."));
       return;
     }
 
     for (const [idx, match] of ranked.entries()) {
-      const line = make("li", undefined, "match-card");
+      const line = make("li", undefined, "match-row" + (idx === 0 ? " is-lead-match" : ""));
 
       const topRow = make("div", undefined, "match-top");
       const titleGroup = make("div", undefined, "match-title-group");
@@ -240,7 +367,7 @@ export function initAfterHours(data) {
         make("strong", match.track.title + " — " + match.track.artist)
       );
       const pct = Math.round(match.score * 100);
-      const pctBadge = make("span", pct + "%", "match-score");
+      const pctBadge = make("span", pct + "% resonance", "match-score");
       topRow.append(titleGroup, pctBadge);
 
       const meter = make("div", undefined, "match-meter");
@@ -282,6 +409,70 @@ export function initAfterHours(data) {
     matchDetails(query, ranked[0]);
   }
 
+  function setAxisFromCanvas(axisIdx, rawRadiusRatio) {
+    const snapped = Math.max(0.05, Math.min(1, Math.round(rawRadiusRatio * 20) / 20));
+    const slider = sliders.find(s => Number(s.dataset.axis) === axisIdx);
+    if (!slider) return;
+    slider.value = String(snapped);
+    const sIdx = sliders.indexOf(slider);
+    if (sliderOutputs[sIdx]) sliderOutputs[sIdx].value = snapped.toFixed(2);
+    const tuned = Math.abs(snapped - (baseMoods[axisIdx] ?? 0)) > 0.01;
+    weights[axisIdx] = tuned ? 1.65 : 1;
+    slider.closest("label")?.classList.toggle("is-tuned", tuned);
+    if (moodResetBtn) {
+      const anyTuned = sliders.some(s => Math.abs(Number(s.value) - (baseMoods[Number(s.dataset.axis)] ?? 0)) > 0.01);
+      moodResetBtn.hidden = !anyTuned;
+    }
+    renderMatches();
+  }
+
+  if (radarCanvas) {
+    const pointerToPolar = event => {
+      const rect = radarCanvas.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const dx = event.clientX - rect.left - cx;
+      const dy = event.clientY - rect.top - cy;
+      const R = Math.min(rect.width, rect.height) * 0.34;
+      const angle = (Math.atan2(dy, dx) + Math.PI / 2 + Math.PI * 2) % (Math.PI * 2);
+      const sector = Math.round((angle / (Math.PI * 2)) * data.axes.length) % data.axes.length;
+      const dist = Math.hypot(dx, dy);
+      return { axisIdx: sector, ratio: dist / R, dist, R };
+    };
+
+    radarCanvas.addEventListener("pointerdown", event => {
+      const { axisIdx, ratio, dist, R } = pointerToPolar(event);
+      if (dist > R + 45) return;
+      draggingAxis = axisIdx;
+      radarCanvas.setPointerCapture(event.pointerId);
+      setAxisFromCanvas(axisIdx, ratio);
+    });
+    radarCanvas.addEventListener("pointermove", event => {
+      const { axisIdx, ratio, dist, R } = pointerToPolar(event);
+      if (draggingAxis !== -1) {
+        setAxisFromCanvas(draggingAxis, ratio);
+        return;
+      }
+      const nextHover = dist <= R + 40 ? axisIdx : -1;
+      if (nextHover !== hoveredAxis) {
+        hoveredAxis = nextHover;
+        drawRadar(queryVector(), lastRanked[0]);
+      }
+    });
+    const endDrag = () => {
+      draggingAxis = -1;
+      drawRadar(queryVector(), lastRanked[0]);
+    };
+    radarCanvas.addEventListener("pointerup", endDrag);
+    radarCanvas.addEventListener("pointercancel", endDrag);
+    radarCanvas.addEventListener("pointerleave", () => {
+      if (hoveredAxis !== -1) {
+        hoveredAxis = -1;
+        drawRadar(queryVector(), lastRanked[0]);
+      }
+    });
+  }
+
   // Build Midnight Reel
   for (const [index, film] of data.films.entries()) cards.append(filmTile(film, index));
   for (const [index, film] of data.films.entries()) cards.append(filmTile(film, index, true));
@@ -312,18 +503,17 @@ export function initAfterHours(data) {
   });
 
   function renderVinyl() {
-    const turntable = byId("turntable");
-    turntable.classList.toggle("spinning", playing);
-    turntable.style.setProperty("--record-color", vinyl.color);
+    turntableEl.classList.toggle("spinning", playing);
+    turntableEl.style.setProperty("--record-color", vinyl.color);
     if (discMonogram) discMonogram.textContent = initials(vinyl.artist);
-    area.style.setProperty("--glow", vinyl.color);
+    area.style.setProperty("--glow", playing ? vinyl.color : currentGlow);
     recordsEl.querySelectorAll("button").forEach(item => {
       item.setAttribute("aria-pressed", String(item.dataset.record === vinyl.id));
     });
     playback.textContent = playing ? "Pause record" : "Play record";
     playback.setAttribute("aria-pressed", String(playing));
     byId("record-status").textContent =
-      vinyl.title + " · " + vinyl.artist + (playing ? " · spinning silently" : " · paused");
+      vinyl.title + " · " + vinyl.artist + (playing ? " · playing silently" : " · paused");
   }
 
   playback.hidden = false;
@@ -336,13 +526,22 @@ export function initAfterHours(data) {
     vinylMatchBtn.addEventListener("click", selectRecordMood);
   }
 
+  // Pause turntable animation when off-screen
+  if (typeof IntersectionObserver === "function" && turntableEl) {
+    new IntersectionObserver(([entry]) => {
+      turntableEl.classList.toggle("is-visible", Boolean(entry?.isIntersecting));
+    }, { threshold: 0.05 }).observe(turntableEl);
+  } else if (turntableEl) {
+    turntableEl.classList.add("is-visible");
+  }
+
   // Presets & Seed Modes
   if (presetsEl) {
     for (const preset of MOOD_PRESETS) {
       const btn = make("button", preset.label, "mini-btn");
       btn.type = "button";
       btn.dataset.preset = preset.id;
-      btn.setAttribute("aria-pressed", String(preset.id === activePreset.id));
+      btn.setAttribute("aria-pressed", "false");
       btn.addEventListener("click", () => selectPreset(preset));
       presetsEl.append(btn);
     }
@@ -354,7 +553,7 @@ export function initAfterHours(data) {
     else if (btn.dataset.mode === "free") selectPreset(activePreset);
   });
 
-  // Slider interactions with salience weighting
+  // Slider interactions inside progressive disclosure drawer
   sliders.forEach((slider, idx) => {
     slider.addEventListener("input", () => {
       const axis = Number(slider.dataset.axis);
@@ -394,7 +593,7 @@ export function initAfterHours(data) {
     renderMatches();
   });
 
-  // Tonight's Double Feature (pre-populated!)
+  // Tonight's Double Feature (pre-populated)
   const pairings = data.films.flatMap((film, index) =>
     rankTracks(film.moods, data.tracks, data.axes, 3).map((match, rank) => ({ film, index, rank, ...match }))
   );
@@ -414,7 +613,7 @@ export function initAfterHours(data) {
 
   byId("coverage").textContent =
     data.tracks.length + " mood-tagged tracks across " + data.exportCounts.tracks + " library tracks & " + data.exportCounts.films + " logged films.";
-  for (const id of ["reel-controls", "reel", "match-modes", "mood-controls", "refine-bar", "math-details", "double-feature"]) {
+  for (const id of ["reel-controls", "reel", "match-modes", "mood-presets", "mood-controls", "refine-bar", "math-details", "double-feature"]) {
     const el = byId(id);
     if (el) el.hidden = false;
   }
@@ -422,6 +621,5 @@ export function initAfterHours(data) {
   selectFilm(0);
   showPairing();
   renderVinyl();
-  area.style.setProperty("--glow", data.films[0].color);
   animateReel(byId("reel"), cards, byId("reel-next"), byId("reel-prev"), byId("reel-pause"));
 }

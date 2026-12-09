@@ -18,8 +18,8 @@
   <link rel="stylesheet" href="./project-transition.css?v=5">
   <script src="./contact-config.js?v=2" defer></script>
   <script src="./contact.js?v=2" defer></script>
-  <link rel="stylesheet" href="./after-hours/after-hours.css?v=7">
-  <script type="module" src="./after-hours/main.mjs?v=6"></script>
+  <link rel="stylesheet" href="./after-hours/after-hours.css?v=8">
+  <script type="module" src="./after-hours/main.mjs?v=7"></script>
   <script src="./directors-cut.js?v=4" defer></script>
   <script src="./project-transition.js?v=3" defer blocking="render"></script>
 </head>
@@ -271,12 +271,14 @@
     <section id="after-hours" class="cut-act after-hours" aria-labelledby="cut-after-hours">
       <header class="cut-heading">
         <div><p class="cut-label">Act 04</p><h2 id="cut-after-hours">After Hours</h2></div>
-        <p class="after-subtitle">A late-night screening room linking cinema moods with 68 tracks from my listening library.</p>
+        <p class="after-subtitle">Enter the screening room — select a film or spin a record to score tracks from my listening library.</p>
       </header>
+
+      <!-- Movement 1: The Screening Wall -->
       <div class="reel-bar">
         <div>
           <h3>Midnight Reel</h3>
-          <p class="lead">Select any film frame to illuminate the room and score soundtrack matches.</p>
+          <p class="lead">Select a frame to bathe the room in its palette and seed Vibe Match.</p>
         </div>
         <div class="controls midnight-controls" id="reel-controls" hidden>
           <button id="reel-prev" type="button" aria-label="Previous poster">Previous</button>
@@ -288,18 +290,72 @@
       <div id="reel" class="reel" tabindex="0" aria-label="Film posters" hidden><div id="reel-track" class="reel-track"></div></div>
       <div class="now-screening" id="film-stage">
         <div class="screening-meta">
-          <span class="cut-label">Now Screening</span>
+          <div class="screening-top">
+            <span class="cut-label">Now Screening</span>
+            <h3 id="film-title" class="screening-title">Mulholland Drive</h3>
+          </div>
           <p id="film-info" aria-live="polite"></p>
           <div id="film-moods" class="mood-pills" aria-label="Film dominant moods"></div>
         </div>
         <a id="film-link" hidden target="_blank" rel="noopener">Open film on Letterboxd ↗</a>
       </div>
-      <div class="after-grid">
-        <section class="soundcheck" aria-labelledby="soundcheck-title">
+
+      <!-- Movement 2: Vibe Match — Emotional Discovery Stage -->
+      <div class="vibe-stage" aria-labelledby="match-title">
+        <div class="compass-col">
           <div class="panel-head">
-            <h3 id="soundcheck-title">Soundcheck</h3>
-            <span class="cut-label">Analog Deck</span>
+            <div>
+              <span class="cut-label">Emotional Discovery</span>
+              <h3 id="match-title">Vibe Match</h3>
+            </div>
+            <p id="matched-film" class="cut-label seed-tag"></p>
           </div>
+          <p class="matcher-note">Drag any spoke on the emotional compass or choose an atmospheric preset. Advanced sliders live cleanly below.</p>
+          <div class="compass-seeds">
+            <div class="matcher-modes" id="match-modes" role="group" aria-label="Match seed mode" hidden>
+              <button type="button" data-mode="film" aria-pressed="true">Active Film</button>
+              <button type="button" data-mode="free" aria-pressed="false">Mood Presets</button>
+            </div>
+            <div class="preset-row" id="mood-presets" hidden></div>
+          </div>
+          <div class="radar-wrap">
+            <canvas id="mood-radar" width="400" height="330" role="img" aria-label="Interactive six-axis emotional mood compass overlaid with the top matched track"></canvas>
+            <p class="radar-legend" aria-hidden="true"><span><i class="swatch-query"></i> Your mood</span><span><i class="swatch-track"></i> Top track #1</span></p>
+          </div>
+          <div class="refine-bar" id="refine-bar" hidden>
+            <button type="button" data-refine="intense" class="mini-btn" aria-pressed="false">+ More intense</button>
+            <button type="button" data-refine="atmospheric" class="mini-btn" aria-pressed="false">+ More atmospheric</button>
+            <button type="button" id="mood-reset" class="mini-btn" hidden>Reset mood</button>
+            <button type="button" id="reset-skips" class="mini-btn" hidden>Restore skipped (0)</button>
+          </div>
+          <details id="fine-tune-drawer" class="fine-tune-drawer">
+            <summary>Fine-tune all 6 mood axes</summary>
+            <fieldset id="mood-controls" hidden>
+              <legend>Six-axis mood profile</legend>
+              <div class="mood-grid">
+                <label class="range"><span>Surreal</span><input data-axis="0" type="range" min="0" max="1" step=".05" value="1"><output data-axis-out="0">1.00</output></label>
+                <label class="range"><span>Tension</span><input data-axis="1" type="range" min="0" max="1" step=".05" value=".8"><output data-axis-out="1">0.80</output></label>
+                <label class="range"><span>Melancholy</span><input data-axis="2" type="range" min="0" max="1" step=".05" value=".8"><output data-axis-out="2">0.80</output></label>
+                <label class="range"><span>Cosmic</span><input data-axis="3" type="range" min="0" max="1" step=".05" value=".2"><output data-axis-out="3">0.20</output></label>
+                <label class="range"><span>Energy</span><input data-axis="4" type="range" min="0" max="1" step=".05" value=".4"><output data-axis-out="4">0.40</output></label>
+                <label class="range"><span>Nostalgia</span><input data-axis="5" type="range" min="0" max="1" step=".05" value=".6"><output data-axis-out="5">0.60</output></label>
+              </div>
+            </fieldset>
+          </details>
+        </div>
+        <div class="results-col">
+          <div class="results-head">
+            <span class="cut-label">Selected Soundtrack</span>
+            <span class="muted results-count">Top 3 resonant tracks</span>
+          </div>
+          <ol id="matches" class="match-list"></ol>
+          <details id="math-details" hidden><summary>Inspect Match Math &amp; Factor Breakdown</summary><div id="match-math"></div></details>
+        </div>
+      </div>
+
+      <!-- Movement 3: Horizontal Analog Listening Console (Soundcheck + Double Feature) -->
+      <div class="analog-console">
+        <section class="console-turntable" aria-labelledby="soundcheck-title">
           <div class="turntable" id="turntable" aria-hidden="true">
             <div class="disc">
               <div class="disc-sheen"></div>
@@ -308,6 +364,14 @@
             <div class="needle"></div>
             <div class="equalizer"><i></i><i></i><i></i><i></i><i></i></div>
           </div>
+        </section>
+        <section class="console-records">
+          <div class="panel-head">
+            <div>
+              <span class="cut-label">Analog Deck</span>
+              <h3 id="soundcheck-title">Soundcheck</h3>
+            </div>
+          </div>
           <div id="records" class="records"></div>
           <div class="soundcheck-actions">
             <button id="vinyl-play" type="button" hidden>Play record</button>
@@ -315,49 +379,15 @@
           </div>
           <p id="record-status" class="muted" role="status">Visual player · silent</p>
         </section>
-        <section class="matcher" aria-labelledby="match-title">
-          <div class="panel-head">
-            <h3 id="match-title">Vibe Match</h3>
-            <span class="cut-label">Hybrid Mood Engine</span>
-          </div>
-          <p class="muted matcher-note">Scores blend directional similarity, intensity closeness, peak mood fit, and artist diversity across reviewed tags.</p>
-          <div class="matcher-modes" id="match-modes" role="group" aria-label="Match seed mode" hidden>
-            <button type="button" data-mode="film" aria-pressed="true">Film Seed</button>
-            <button type="button" data-mode="free" aria-pressed="false">Free Mood Presets</button>
-          </div>
-          <div class="preset-row" id="mood-presets" hidden></div>
-          <div class="seed-banner">
-            <p id="matched-film" class="cut-label"></p>
-            <button type="button" id="mood-reset" class="mini-btn" hidden>Reset mood</button>
-          </div>
-          <fieldset id="mood-controls" hidden>
-            <legend>Six-axis mood profile</legend>
-            <div class="mood-grid">
-              <label class="range"><span>Surreal</span><input data-axis="0" type="range" min="0" max="1" step=".05" value="1"><output data-axis-out="0">1.00</output></label>
-              <label class="range"><span>Tension</span><input data-axis="1" type="range" min="0" max="1" step=".05" value=".8"><output data-axis-out="1">0.80</output></label>
-              <label class="range"><span>Melancholy</span><input data-axis="2" type="range" min="0" max="1" step=".05" value=".8"><output data-axis-out="2">0.80</output></label>
-              <label class="range"><span>Cosmic</span><input data-axis="3" type="range" min="0" max="1" step=".05" value=".2"><output data-axis-out="3">0.20</output></label>
-              <label class="range"><span>Energy</span><input data-axis="4" type="range" min="0" max="1" step=".05" value=".4"><output data-axis-out="4">0.40</output></label>
-              <label class="range"><span>Nostalgia</span><input data-axis="5" type="range" min="0" max="1" step=".05" value=".6"><output data-axis-out="5">0.60</output></label>
-            </div>
-          </fieldset>
-          <div class="refine-bar" id="refine-bar" hidden>
-            <span class="inspector-label">Refine</span>
-            <button type="button" data-refine="intense" class="mini-btn" aria-pressed="false">+ More intense</button>
-            <button type="button" data-refine="atmospheric" class="mini-btn" aria-pressed="false">+ More atmospheric</button>
-            <button type="button" id="reset-skips" class="mini-btn" hidden>Restore skipped (0)</button>
-          </div>
-          <ol id="matches" class="match-list"></ol>
-          <details id="math-details" hidden><summary>Show Match Math &amp; Factor Breakdown</summary><div id="match-math"></div></details>
-          <div class="double-feature-box">
-            <div class="double-head">
-              <h4>Tonight’s Double Feature</h4>
-              <button id="double-feature" type="button" class="mini-btn" hidden>Next pairing</button>
-            </div>
-            <p id="pairing" role="status"></p>
+        <aside class="double-feature-box" aria-labelledby="double-title">
+          <span class="cut-label">Curated Pairing</span>
+          <h4 id="double-title">Tonight’s Double Feature</h4>
+          <p id="pairing" role="status"></p>
+          <div class="double-foot">
+            <button id="double-feature" type="button" class="mini-btn" hidden>Next pairing</button>
             <p id="coverage" class="muted"></p>
           </div>
-        </section>
+        </aside>
       </div>
       <noscript><p>Browse the full film collection on <a href="https://boxd.it/dHsXT">Letterboxd</a>.</p></noscript>
     </section>
