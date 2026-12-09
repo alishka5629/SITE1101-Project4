@@ -96,3 +96,21 @@ Branch: `creative/portfolio-redesign` (branched from `checkpoint/intro-final` at
   - `verify_intro_lock.py`: **11/11** protected intro file SHA-256 hashes match `checkpoint/intro-final` (`8ef767e`) and `git diff checkpoint/intro-final -- intro.js intro.css assets/intro index.html` is empty.
   - `verify_v2.py`: Full ~26s live playback at **60 FPS** (`16.67 ms` avg), audio clock synced (`3.19s`..`24.17s`), 4-scene framing verified across `1440×900`, `2560×1080`, `768×1024`, `390×844`, `0` console errors.
 - **Regression & Accessibility**: `test_vibe_match.py` (**10/10 PASS**), `m6_functional_e2e.py` (**PASS, `errors: 0`**), and `prefers-reduced-motion: reduce` emulation (**headingsVisible=true, reelPauseHidden=true, discAnim=none**). Chromium CDP verified; Firefox and WebKit unavailable locally.
+
+---
+
+# After the Premiere — Phase 3: The Definitive Director's Cut
+
+Branch: `creative/directors-cut-final` (branched from `checkpoint/pre-directors-cut` at `ddcf8a2`)
+
+## Milestones DC-0 through DC-5 Summary
+- **DC-0 (`8123273`)**: Tagged `checkpoint/pre-directors-cut` at `ddcf8a2`, branched `creative/directors-cut-final`, captured `dc_before/` screenshots, initialized `DIRECTORS_CUT_BLUEPRINT.md` and `DIRECTORS_CUT_HANDOFF.md`.
+- **DC-1 (`df995fa`)**: Re-architected Act 03 (`#skills` + `#lab`) into a full-width Spatial Engineering Constellation Canvas (sculptural pin nodes + glowing Bezier signal arcs across 4 drafting territories), 3-column architectural Dossier strip, full-width 2-column Live Workbench, and 2D probability-field Decision Boundary shading in `Python · ML` — eliminating rectangular button grids and the ~400px bottom-right void.
+- **DC-2 (`75ac3cd`)**: Re-architected Act 04 (`#after-hours`) into the 3-movement Midnight Screening Room: Screening Wall (`Midnight Reel` + `Now Screening Marquee`), Vibe Match Emotional Discovery Stage (interactive 6-axis `#mood-radar` canvas + progressive-disclosure `#fine-tune-drawer` + borderless editorial `#matches` reveal while preserving the unmodified validated `match.mjs` engine), and full-width 3-column horizontal Analog Listening Console (turntable paused off-screen via `IntersectionObserver`, record sleeves, Soundcheck ↔ Vibe Match bridge, and Tonight's Double Feature) — eliminating settings-dashboard clutter and the bottom-left Soundcheck void.
+- **DC-3 (`d32be24`)**: Replaced bordered tag rectangles in Act 02 with inline slash-delimited metadata, transformed Act 05 Contact into a 2-column closing spread, elevated End Credits, softened `project-desk.css` stage framing, and unified cache versions across all 8 `portfolio/*.html` pages.
+- **DC-4 (`499bda1`)**: Completed visual critique pass against `dc_before/` & `dc_after/`, harmonizing Vibe Match seed buttons and mobile constellation row spacing.
+- **DC-5 Verification**:
+  - `creative_audit_runner.py`: **55/55** viewport checks (`320, 360, 390, 430, 667 landscape, 768, 1024, 1280, 1440, 1920, 2560px` across 5 pages) passed with **0** overflow and **0** console/runtime/network errors. 3-run median `/portfolio/` LCP **232 ms**, TBT **45 ms**, CLS **0.0000**, transfer **453.0 KB**.
+  - `test_vibe_match.py`: **10/10 PASS**. `m4_verify.py`: **PASS** (`#mood-radar` interaction, `#fine-tune-drawer`, Twin Peaks guard, Soundcheck bridge). `m6_functional_e2e.py`: **PASS** (`scrollFps=60`, `errors=0`).
+  - `verify_intro_lock.py` + `verify_v2.py`: **11/11** SHA-256 protected hashes verified OK and ~26s full live intro playback verified at **60 FPS** (`errors=[]`). Verified in Chromium CDP; Firefox/WebKit unavailable locally.
+  - Optimization note for root `/`: `intro.js` checks `location.hash || hasSeenIntro()`, so passing `#marquee` bypasses loading the ~4.9 MB intro assets (~172 KB game payload vs ~5.5 MB when intro triggers).
