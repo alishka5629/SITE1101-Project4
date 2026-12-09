@@ -364,7 +364,10 @@ export function initSkills({ onSelectLabTab } = {}) {
       const tick = now => {
         rafId = 0;
         if (!visible || reduced.matches || document.hidden) return;
-        paintStatic(now);
+        if (now - lastTick >= 32) {
+          lastTick = now;
+          paintStatic(now);
+        }
         rafId = requestAnimationFrame(tick);
       };
       rafId = requestAnimationFrame(tick);
@@ -442,6 +445,7 @@ export function initSkills({ onSelectLabTab } = {}) {
     button.className = "constellation-node";
     button.dataset.tier = topic.group;
     button.dataset.domain = topic.domain;
+    if (topic.pos[0] >= 75) button.dataset.edge = "right";
     button.style.setProperty("--nx", topic.pos[0] + "%");
     button.style.setProperty("--ny", topic.pos[1] + "%");
 

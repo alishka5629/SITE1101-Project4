@@ -30,6 +30,26 @@
   content: '→';
   text-align: center;
 }
+@media (max-width: 440px) {
+  .workflow-steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.05rem;
+  }
+  .workflow-steps li {
+    width: 100%;
+    padding: .55rem .65rem;
+    word-break: break-word;
+  }
+  .workflow-steps li + li::before {
+    right: 50%;
+    bottom: 100%;
+    width: auto;
+    height: 1.05rem;
+    line-height: 1.05rem;
+    transform: translateX(50%) rotate(90deg);
+  }
+}
 .cinema-chart { margin: 1rem 0 1.1rem; }
 .cinema-chart img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
 .cinema-chart figcaption { margin-top: .35rem; color: var(--muted); font-size: .85rem; }

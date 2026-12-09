@@ -5,39 +5,9 @@
  */
 
 import {
-  PIPELINE_PRESETS,
   createPipelineState,
   executePipelineRun
 } from "./lab/pipeline-engine.mjs?v=1";
-import {
-  ML_DATASETS,
-  createMlModel,
-  evaluateMlModel,
-  stepMlEpoch
-} from "./lab/ml-engine.mjs?v=1";
-import {
-  CPU_PROGRAMS,
-  createCpuState,
-  disassembleAt,
-  setCpuRamByte,
-  stepCpuInstruction,
-  stepCpuMicroCycle
-} from "./lab/cpu-engine.mjs?v=1";
-import {
-  DEFAULT_FIREWALL_RULES,
-  PACKET_SCENARIOS,
-  compareDigestBits,
-  evaluateFirewallScenario,
-  sha256Hex
-} from "./lab/security-engine.mjs?v=1";
-import {
-  PID_PRESETS,
-  createPidState,
-  getPidMetrics,
-  injectPidDisturbance,
-  setPidSetpoint,
-  stepPidSimulation
-} from "./lab/pid-engine.mjs?v=1";
 import {
   drawCpuDatapath,
   drawDigestMatrix,
@@ -48,9 +18,7 @@ import {
   drawPipelineSchematic,
   drawSecurityTopology,
   mlCanvasToDomain
-} from "./lab/renderers.mjs?v=3";
-
-export { stepMlEpoch as train };
+} from "./lab/renderers.mjs?v=5";
 
 const byId = id => document.getElementById(id);
 
@@ -64,6 +32,7 @@ export function initPlayground() {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
   const initialized = new Array(tabButtons.length).fill(false);
+  const benchPromises = new Array(tabButtons.length).fill(null);
   const benchRenderers = new Array(tabButtons.length).fill(null);
   const pauseOnHide = [];
   let activeIndex = 0;
@@ -232,7 +201,13 @@ export function initPlayground() {
   /* --------------------------------------------------------------------------
    * BENCH 1: Interactive Neural & Logistic ML Lab
    * ------------------------------------------------------------------------*/
-  function setupMlBench() {
+  async function setupMlBench() {
+    const {
+      createMlModel,
+      evaluateMlModel,
+      predictMlPoint,
+      stepMlEpoch
+    } = await import("./lab/ml-engine.mjs?v=1");
     const fieldCanvas = byId("ml-field-canvas");
     const netCanvas = byId("ml-net-canvas");
     const archSel = byId("ml-arch");
@@ -281,7 +256,7 @@ export function initPlayground() {
 
     function draw() {
       syncReadouts();
-      drawMlField(fieldCanvas, model);
+      drawMlField(fieldCanvas, model, predictMlPoint);
       drawMlNetworkAndCurves(netCanvas, model);
     }
 
@@ -368,7 +343,14 @@ export function initPlayground() {
   /* --------------------------------------------------------------------------
    * BENCH 2: 8-Bit Virtual CPU & Memory Bus
    * ------------------------------------------------------------------------*/
-  function setupCpuBench() {
+  async function setupCpuBench() {
+    const {
+      createCpuState,
+      disassembleAt,
+      setCpuRamByte,
+      stepCpuInstruction,
+      stepCpuMicroCycle
+    } = await import("./lab/cpu-engine.mjs?v=1");
     const canvas = byId("cpu-canvas");
     const progSel = byId("cpu-program");
     const ramGridEl = byId("cpu-ram-grid");
@@ -473,7 +455,13 @@ export function initPlayground() {
   /* --------------------------------------------------------------------------
    * BENCH 3: Defensive Firewall & Native Web Crypto SHA-256
    * ------------------------------------------------------------------------*/
-  function setupSecurityBench() {
+  async function setupSecurityBench() {
+    const {
+      DEFAULT_FIREWALL_RULES,
+      compareDigestBits,
+      evaluateFirewallScenario,
+      sha256Hex
+    } = await import("./lab/security-engine.mjs?v=1");
     const topoCanvas = byId("sec-topo-canvas");
     const digestCanvas = byId("sec-digest-canvas");
     const scenarioSel = byId("sec-scenario");
@@ -593,7 +581,14 @@ export function initPlayground() {
   /* --------------------------------------------------------------------------
    * BENCH 4: Embedded PID Closed-Loop Controller & Plant
    * ------------------------------------------------------------------------*/
-  function setupPidBench() {
+  async function setupPidBench() {
+    const {
+      createPidState,
+      getPidMetrics,
+      injectPidDisturbance,
+      setPidSetpoint,
+      stepPidSimulation
+    } = await import("./lab/pid-engine.mjs?v=1");
     const scopeCanvas = byId("pid-scope-canvas");
     const rotorCanvas = byId("pid-rotor-canvas");
     const presetSel = byId("pid-preset");
@@ -700,10 +695,21 @@ export function initPlayground() {
   }
 
   function initBench(index) {
-    if (initialized[index]) return;
-    initialized[index] = true;
+    if (initialized[index]) return Promise.resolve();
+    if (benchPromises[index]) return benchPromises[index];
     const factories = [setupPipelineBench, setupMlBench, setupCpuBench, setupSecurityBench, setupPidBench];
-    benchRenderers[index] = factories[index]?.() ?? null;
+    const promise = Promise.resolve(factories[index]?.())
+      .then(renderer => {
+        initialized[index] = true;
+        benchRenderers[index] = renderer ?? null;
+        if (activeIndex === index) benchRenderers[index]?.();
+      })
+      .catch(error => {
+        benchPromises[index] = null;
+        console.error(error);
+      });
+    benchPromises[index] = promise;
+    return promise;
   }
 
   if (typeof IntersectionObserver === "function") {

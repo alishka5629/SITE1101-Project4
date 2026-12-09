@@ -33,6 +33,10 @@
   white-space:nowrap;
   transition:color 180ms ease,opacity 200ms ease,transform 180ms var(--ease-out,ease);
 }
+#skills button.constellation-node[data-edge="right"] {
+  flex-direction:row-reverse;
+  transform:translate(calc(-100% + 14px),-50%);
+}
 #skills button.constellation-node:hover {color:var(--ink);border-color:transparent;background:transparent}
 .node-pin {
   position:relative;
@@ -697,7 +701,8 @@ pre {overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#100f1
 @media(max-width:759px){
   .skill-map {min-height:auto;padding:1rem .55rem}
   .constellation-nodes,.nodes {height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem .55rem}
-  #skills button.constellation-node {position:static;transform:none;width:100%;justify-content:flex-start;padding:.35rem .35rem;white-space:normal;text-align:left}
+  #skills button.constellation-node,
+  #skills button.constellation-node[data-edge="right"] {position:static;flex-direction:row;transform:none;width:100%;justify-content:flex-start;padding:.35rem .35rem;white-space:normal;text-align:left}
   .skill-inspector,.lab-split,.vibe-stage {grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:730px){

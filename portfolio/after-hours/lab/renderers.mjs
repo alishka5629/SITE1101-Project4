@@ -4,7 +4,6 @@
  */
 
 import { PIPELINE_STAGES } from "./pipeline-engine.mjs?v=1";
-import { predictMlPoint } from "./ml-engine.mjs?v=1";
 
 const PALETTE = {
   bg: "#0e0d16",
@@ -69,6 +68,98 @@ export function drawPipelineSchematic(canvas, state, pulseT = 1) {
   drawMicroGrid(ctx, w, h, 32);
 
   const count = PIPELINE_STAGES.length;
+  const activeKinds = new Set(state.packets.map(p => p.status));
+  const t = Math.min(1, Math.max(0, pulseT));
+
+  // Compact 2-row 3-over-2 schematic on narrow mobile widths (< 500px) to avoid node collisions
+  if (w < 500) {
+    const colGap = 12;
+    const marginX = 14;
+    const nodeW = Math.floor((w - marginX * 2 - colGap * 2) / 3);
+    const nodeH = 46;
+    const r1Y = 78;
+    const r2Y = 186;
+    const colsX = [
+      marginX + nodeW / 2,
+      marginX + nodeW * 1.5 + colGap,
+      marginX + nodeW * 2.5 + colGap * 2
+    ];
+    const pts = [
+      { x: colsX[0], y: r1Y },
+      { x: colsX[1], y: r1Y },
+      { x: colsX[2], y: r1Y },
+      { x: colsX[1], y: r2Y },
+      { x: colsX[2], y: r2Y }
+    ];
+
+    ctx.strokeStyle = PALETTE.line;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    ctx.lineTo(pts[2].x, pts[2].y);
+    ctx.lineTo(pts[2].x, (r1Y + r2Y) / 2);
+    ctx.lineTo(pts[3].x, (r1Y + r2Y) / 2);
+    ctx.lineTo(pts[3].x, pts[3].y);
+    ctx.lineTo(pts[4].x, pts[4].y);
+    ctx.stroke();
+
+    ctx.font = "500 9px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = PALETTE.copper;
+    ctx.fillText(`RETRY / DLQ (${state.stats.deadLetter})`, pts[0].x + 12, r2Y + 42);
+    ctx.fillStyle = PALETTE.blue;
+    ctx.fillText(`DEDUPE (${state.stats.deduped})`, pts[2].x, r1Y + nodeH / 2 + 16);
+
+    PIPELINE_STAGES.forEach((stage, i) => {
+      const p = pts[i];
+      let stroke = PALETTE.line;
+      if (i === 4 && activeKinds.has("delivered")) stroke = PALETTE.green;
+      else if (i === 2 && (activeKinds.has("deduped") || activeKinds.has("delivered"))) stroke = PALETTE.blue;
+      else if (i === 1 && (activeKinds.has("error") || activeKinds.has("retry"))) stroke = activeKinds.has("error") ? PALETTE.crimson : PALETTE.gold;
+      else if (state.runCount > 0) stroke = PALETTE.gold;
+
+      roundBox(ctx, p.x - nodeW / 2, p.y - nodeH / 2, nodeW, nodeH, 6);
+      ctx.fillStyle = PALETTE.panel;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+
+      ctx.fillStyle = stroke === PALETTE.line ? PALETTE.muted : stroke;
+      ctx.font = "600 9px 'JetBrains Mono', monospace";
+      ctx.fillText(`0${i + 1}`, p.x, p.y - 5);
+      ctx.fillStyle = PALETTE.ink;
+      ctx.font = "500 9.5px 'JetBrains Mono', monospace";
+      ctx.fillText(stage.short, p.x, p.y + 11);
+    });
+
+    state.packets.slice(0, 5).forEach((pkt, idx) => {
+      const dest = Math.min(4, pkt.toStage ?? 4);
+      const exactIdx = Math.min(dest, t * dest);
+      const i0 = Math.floor(exactIdx);
+      const i1 = Math.min(4, i0 + 1);
+      const frac = exactIdx - i0;
+      const px = pts[i0].x + (pts[i1].x - pts[i0].x) * frac + (idx % 3 - 1) * 4;
+      const py = pts[i0].y + (pts[i1].y - pts[i0].y) * frac + (idx % 2 === 0 ? -4 : 4);
+      const col = pkt.status === "delivered" ? PALETTE.green
+        : pkt.status === "deduped" ? PALETTE.blue
+        : pkt.status === "retry" ? PALETTE.gold : PALETTE.crimson;
+      ctx.beginPath();
+      ctx.arc(px, py, 4, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.strokeStyle = PALETTE.bg;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+    });
+
+    ctx.textAlign = "left";
+    ctx.font = "500 10px 'JetBrains Mono', monospace";
+    ctx.fillStyle = PALETTE.muted;
+    ctx.fillText(`EDGE PIPELINE · RUNS: ${state.runCount}`, 14, 20);
+    return;
+  }
+
   const approxSpan = Math.max(120, w - 120);
   const nodeW = Math.min(110, Math.max(54, approxSpan / (count * 1.28)));
   const nodeH = 54;
@@ -115,7 +206,6 @@ export function drawPipelineSchematic(canvas, state, pulseT = 1) {
   ctx.fillText(`DLQ (${state.stats.deadLetter})`, xs[0] + (xs[1] - xs[0]) * 0.35, retryY + 26);
 
   // Determine highlighted stages from latest run packets
-  const activeKinds = new Set(state.packets.map(p => p.status));
   PIPELINE_STAGES.forEach((stage, i) => {
     const x = xs[i] - nodeW / 2;
     const y = mainY - nodeH / 2;
@@ -144,7 +234,6 @@ export function drawPipelineSchematic(canvas, state, pulseT = 1) {
   });
 
   // Animated discrete event packets (clear output sink rail for delivered tokens!)
-  const t = Math.min(1, Math.max(0, pulseT));
   let deliveredIdx = 0;
   state.packets.slice(0, 6).forEach((pkt, idx) => {
     const startX = xs[0];
@@ -219,7 +308,7 @@ export function mlCanvasToDomain(canvas, clientX, clientY) {
   return { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) };
 }
 
-export function drawMlField(canvas, model) {
+export function drawMlField(canvas, model, predictFn) {
   const frame = setupCanvas(canvas, 380, 320);
   if (!frame) return;
   const { ctx, w, h } = frame;
@@ -238,7 +327,7 @@ export function drawMlField(canvas, model) {
     Array.from({ length: N + 1 }, (_, gy) => {
       const vx = -2.5 + (gx / N) * 5.0;
       const vy = 2.5 - (gy / N) * 5.0;
-      return predictMlPoint(model, vx, vy).p;
+      return predictFn(model, vx, vy).p;
     })
   );
 
@@ -295,7 +384,7 @@ export function drawMlField(canvas, model) {
   for (const pt of model.points) {
     const px = toPxX(pt.x);
     const py = toPxY(pt.y);
-    const pred = predictMlPoint(model, pt.x, pt.y).p >= 0.5 ? 1 : 0;
+    const pred = predictFn(model, pt.x, pt.y).p >= 0.5 ? 1 : 0;
     if (pred !== pt.label) {
       ctx.beginPath();
       ctx.arc(px, py, 8.5, 0, Math.PI * 2);
