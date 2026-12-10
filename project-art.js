@@ -1,6 +1,6 @@
 'use strict';
 
-function createProjectArtwork(ctx, { rect, polygon, line, ellipse, gradient, glow, ground }) {
+function createProjectArtwork(initialCtx, { rect, polygon, line, ellipse, gradient, glow, ground, drawCached, getCtx }) {
   function room(width, ceiling, wall, trim, floor) {
     rect(0, -900, width, 1510, gradient(0, 25, 0, 620, ceiling, wall, ceiling));
     rect(0, 275, width, 4, trim);
@@ -48,7 +48,7 @@ function createProjectArtwork(ctx, { rect, polygon, line, ellipse, gradient, glo
     rect(x - 7, y + 5, width + 15, 7, leg);
   }
 
-  function workbench(x, gateOn) {
+  function workbench(x) {
     table(x, 510, 245);
     rect(x + 26, 473, 57, 28, '#392732');
     rect(x + 30, 475, 49, 20, '#715751');
@@ -59,31 +59,37 @@ function createProjectArtwork(ctx, { rect, polygon, line, ellipse, gradient, glo
     line('#d67863', 2, x + 78, 493, x + 90, 483, x + 110, 483, x + 117, 494);
     line('#acb891', 2, x + 78, 491, x + 92, 470, x + 142, 470, x + 148, 494);
     rect(x + 170, 485, 8, 8, '#6f4d47');
-    if (gateOn) glow(x + 174, 478, 37, '#ffbf6fb9');
-    ellipse(x + 174, 479, 6, 7, gateOn ? '#ffe2a3' : '#7c625a');
-    ctx.beginPath();
-    ctx.moveTo(x + 109, 282);
-    ctx.lineTo(x + 109, 365);
-    ctx.strokeStyle = '#302431';
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    const c = getCtx();
+    c.beginPath();
+    c.moveTo(x + 109, 282);
+    c.lineTo(x + 109, 365);
+    c.strokeStyle = '#302431';
+    c.lineWidth = 3;
+    c.stroke();
     pool(x + 109, 145, '#e4ad6a32');
     polygon('#322833', x + 83, 384, x + 97, 366, x + 121, 366, x + 136, 384);
     rect(x + 84, 384, 51, 3, '#ffd69c');
   }
 
-  function archive(width, { gateOn, reelProgress }) {
-    room(width, '#26212c', '#655056', '#aa785e', '#483b43');
-    for (const x of [84, 575, 813, 1030]) cabinet(x, 352);
-    workbench(297, gateOn);
-    const beam = gradient(488, 393, 567, 415, '#fbd48973', '#db9d5542', '#db9d5500');
-    polygon(beam, 488, 391, 566, 360, 566, 443, 488, 399);
-    rect(461, 387, 27, 14, '#4a343b');
-    rect(485, 390, 4, 8, '#ffcf96');
+  function archive(width, { gateOn, reelProgress }, view) {
+    drawCached('arch-bg', 0, -320, width, 1260, view, () => {
+      room(width, '#26212c', '#655056', '#aa785e', '#483b43');
+      for (const x of [84, 575, 813, 1030]) cabinet(x, 352);
+      workbench(297);
+      const beam = gradient(488, 393, 567, 415, '#fbd48973', '#db9d5542', '#db9d5500');
+      polygon(beam, 488, 391, 566, 360, 566, 443, 488, 399);
+      rect(461, 387, 27, 14, '#4a343b');
+      rect(485, 390, 4, 8, '#ffcf96');
+      const reflection = gradient(0, 647, 0, 685, '#b37f5844', '#674a6600');
+      rect(0, 647, width, 38, reflection);
+    });
+    if (gateOn) glow(471, 478, 37, '#ffbf6fb9');
+    ellipse(471, 479, 6, 7, gateOn ? '#ffe2a3' : '#7c625a');
     const pose = reelPose(reelProgress);
     const y = 410 + pose.drop * 60;
-    ctx.save();
-    ctx.globalAlpha = pose.opacity;
+    const c = getCtx();
+    c.save();
+    c.globalAlpha = pose.opacity;
     ellipse(535, y, 16, 16, '#b78966');
     ellipse(535, y, 13, 13, '#5d4647');
     for (let i = 0; i < 5; i++) {
@@ -91,9 +97,7 @@ function createProjectArtwork(ctx, { rect, polygon, line, ellipse, gradient, glo
       ellipse(535 + Math.cos(angle) * 7, y + Math.sin(angle) * 7, 2.8, 2.8, '#251e2c');
     }
     ellipse(535, y, 2, 2, '#f0bd85');
-    ctx.restore();
-    const reflection = gradient(0, 647, 0, 685, '#b37f5844', '#674a6600');
-    rect(0, 647, width, 38, reflection);
+    c.restore();
   }
 
   function monitor(x, y, intensity) {
@@ -106,36 +110,41 @@ function createProjectArtwork(ctx, { rect, polygon, line, ellipse, gradient, glo
     rect(x + 20, y + 50, 25, 4, '#252e2d');
   }
 
-  function workshop(width, { workshopLight }) {
+  function workshop(width, { workshopLight }, view) {
     const practice = workshopLight;
     const explain = 1 - practice;
-    room(width, '#212a2d', '#4d6660', '#87a38b', '#3a4948');
-    for (let x = 92; x < width; x += 148) rect(x, 280, 1, 303, '#8daf9c30');
+    drawCached('work-bg', 0, -320, width, 1260, view, () => {
+      room(width, '#212a2d', '#4d6660', '#87a38b', '#3a4948');
+      for (let x = 92; x < width; x += 148) rect(x, 280, 1, 303, '#8daf9c30');
+      rect(135, 342, 312, 145, '#293537');
+      rect(140, 347, 302, 135, '#b5b195');
+      table(190, 529, 167, '#8d7a62', '#344445');
+      table(487, 521, 466, '#8d7a62', '#344445');
+      for (const x of [517, 650, 783]) {
+        polygon('#aaa28c', x - 4, 514, x + 54, 514, x + 61, 518, x - 9, 518);
+        rect(x + 66, 512, 10, 4, '#c6bc9b');
+      }
+      for (let x = 10; x < 96; x += 18) {
+        rect(x, -320, 25, 928, gradient(x, 0, x + 25, 0, '#37212d', '#773c48', '#37212d'));
+      }
+      line('#c38868', 2, 11, 508, 102, 508);
+    });
     pool(283, 205, `rgba(243, 219, 155, ${.035 + explain * .25})`);
     pool(711, 225, `rgba(151, 233, 201, ${.035 + practice * .25})`);
-    rect(135, 342, 312, 145, '#293537');
-    rect(140, 347, 302, 135, '#b5b195');
     rect(146, 353, 290, 123, `rgba(250, 230, 174, ${.12 + explain * .72})`);
     rect(164, 375, 135, 7, '#4c5e5b93');
     rect(164, 390, 98, 3, '#4c5e5b82');
-    ctx.strokeStyle = '#536f66';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(168, 421, 51, 28);
-    ctx.strokeRect(252, 421, 51, 28);
-    ctx.strokeRect(336, 421, 51, 28);
+    const c = getCtx();
+    c.strokeStyle = '#536f66';
+    c.lineWidth = 2;
+    c.strokeRect(168, 421, 51, 28);
+    c.strokeRect(252, 421, 51, 28);
+    c.strokeRect(336, 421, 51, 28);
     line('#536f66', 2, 219, 435, 252, 435);
     line('#536f66', 2, 303, 435, 336, 435);
-    table(190, 529, 167, '#8d7a62', '#344445');
-    table(487, 521, 466, '#8d7a62', '#344445');
     for (const x of [517, 650, 783]) {
       monitor(x, 452, practice);
-      polygon('#aaa28c', x - 4, 514, x + 54, 514, x + 61, 518, x - 9, 518);
-      rect(x + 66, 512, 10, 4, '#c6bc9b');
     }
-    for (let x = 10; x < 96; x += 18) {
-      rect(x, -500, 25, 1108, gradient(x, 0, x + 25, 0, '#37212d', '#773c48', '#37212d'));
-    }
-    line('#c38868', 2, 11, 508, 102, 508);
   }
 
   function toolsWall(x, y) {
@@ -153,33 +162,37 @@ function createProjectArtwork(ctx, { rect, polygon, line, ellipse, gradient, glo
     for (let i = 0; i < 6; i++) rect(x + 151 + i * 7, y + 46, 1, 6, '#62636b');
   }
 
-  function lab(width) {
-    room(width, '#232a37', '#4a5663', '#8698a5', '#434858');
-    for (let x = 100; x < width; x += 330) {
-      rect(x, 276, 4, 315, '#a4b2c02e');
-      toolsWall(x + 38, 333);
-    }
-    pool(483, 225, '#c7d6ec37');
-    table(319, 516, 348, '#a59682', '#34424c');
-    polygon('#bfb39c', 327, 508, 364, 480, 631, 480, 659, 508);
-    line('#e0caaa', 2, 327, 508, 659, 508, 631, 480);
-    ctx.beginPath();
-    ctx.moveTo(349, 502);
-    ctx.bezierCurveTo(407, 502, 415, 480, 461, 485);
-    ctx.bezierCurveTo(500, 488, 553, 513, 620, 488);
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#24242a';
-    ctx.stroke();
-    rect(411, 281, 137, 7, '#b3bdc1');
-    rect(418, 287, 123, 3, '#e2e5d4');
+  function lab(width, _state, view) {
+    drawCached('lab-bg', 0, -320, width, 1260, view, () => {
+      room(width, '#232a37', '#4a5663', '#8698a5', '#434858');
+      for (let x = 100; x < width; x += 330) {
+        rect(x, 276, 4, 315, '#a4b2c02e');
+        toolsWall(x + 38, 333);
+      }
+      pool(483, 225, '#c7d6ec37');
+      table(319, 516, 348, '#a59682', '#34424c');
+      polygon('#bfb39c', 327, 508, 364, 480, 631, 480, 659, 508);
+      line('#e0caaa', 2, 327, 508, 659, 508, 631, 480);
+      const c = getCtx();
+      c.beginPath();
+      c.moveTo(349, 502);
+      c.bezierCurveTo(407, 502, 415, 480, 461, 485);
+      c.bezierCurveTo(500, 488, 553, 513, 620, 488);
+      c.lineWidth = 3;
+      c.strokeStyle = '#24242a';
+      c.stroke();
+      rect(411, 281, 137, 7, '#b3bdc1');
+      rect(418, 287, 123, 3, '#e2e5d4');
+    });
   }
 
   function place(painter) {
     return (view, scene, state) => {
-      ctx.save();
-      ctx.translate(scene.start - view.camera, 0);
-      painter(scene.length, state);
-      ctx.restore();
+      const c = getCtx();
+      c.save();
+      c.translate(scene.start - view.camera, 0);
+      painter(scene.length, state, view);
+      c.restore();
     };
   }
 

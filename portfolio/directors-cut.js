@@ -13,6 +13,9 @@
   const previous = reel?.querySelector('[data-frame-step="-1"]');
   const next = reel?.querySelector('[data-frame-step="1"]');
   let activeFrame = 0;
+  let hasSynced = false;
+  let cachedHeaderBottom = 0;
+  let cachedCtrlHeight = 52;
   let layoutMode = "reduced"; // "stack" | "carousel" | "reduced"
   let queuedUpdate;
   let layoutRaf;
@@ -31,15 +34,18 @@
   });
 
   function headerBottom() {
-    return Math.max(0, masthead?.getBoundingClientRect().bottom ?? 0);
+    return cachedHeaderBottom || Math.max(0, masthead?.getBoundingClientRect().bottom ?? 0);
   }
 
   function frameTop() {
-    return headerBottom() + (frameControls?.getBoundingClientRect().height ?? 0);
+    return headerBottom() + cachedCtrlHeight;
   }
 
   function syncIndicator(index) {
-    activeFrame = Math.max(0, Math.min(frames.length - 1, index));
+    const nextIdx = Math.max(0, Math.min(frames.length - 1, index));
+    if (hasSynced && nextIdx === activeFrame) return;
+    hasSynced = true;
+    activeFrame = nextIdx;
     const number = activeFrame + 1;
     if (progress) progress.value = number;
     if (frameCount) {
@@ -116,8 +122,10 @@
     if (!reel || !frames.length) return;
 
     if (frameControls) frameControls.hidden = false;
-    const hb = headerBottom();
-    const ctrlH = frameControls?.getBoundingClientRect().height || 52;
+    cachedHeaderBottom = Math.max(0, masthead?.getBoundingClientRect().bottom ?? 0);
+    cachedCtrlHeight = frameControls?.getBoundingClientRect().height || 52;
+    const hb = cachedHeaderBottom;
+    const ctrlH = cachedCtrlHeight;
     const availableH = Math.max(200, Math.round(innerHeight - hb - ctrlH - 16));
     reel.style.setProperty("--reel-offset", `${Math.round(hb + ctrlH)}px`);
     reel.style.setProperty("--reel-available-h", `${availableH}px`);

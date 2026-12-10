@@ -184,7 +184,14 @@ export function initSkills({ onSelectLabTab } = {}) {
   let visible = false;
   let rafId = 0;
   let pulsePhase = 0;
-  let lastTick = 0;
+  let lastPaintTick = 0;
+  let lastAnimTick = 0;
+  let activeArcs = [];
+  let cachedScale = 1;
+  let cachedW = 0;
+  let cachedH = 0;
+  const baseCanvas = document.createElement("canvas");
+  const baseCtx = baseCanvas.getContext("2d");
 
   function makeChip(text, onClick) {
     const btn = document.createElement("button");
@@ -195,7 +202,7 @@ export function initSkills({ onSelectLabTab } = {}) {
     return btn;
   }
 
-  function paintStatic(now = 0) {
+  function syncNodeClasses() {
     const active = preview ?? selected;
     const related = new Set(active.links.filter(name => name !== active.name));
 
@@ -210,36 +217,51 @@ export function initSkills({ onSelectLabTab } = {}) {
       button.classList.toggle("dimmed", !isCurrent && !isPreview && !isLinked && topic.name !== active.name);
       button.setAttribute("aria-pressed", String(isCurrent));
     }
+  }
 
-    if (!ctx) return;
+  function rebuildBaseLayer() {
+    syncNodeClasses();
+    activeArcs = [];
+    if (!ctx || !baseCtx) return;
+
     const rect = map.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const scale = Math.min(devicePixelRatio || 1, 2);
     const W = Math.round(rect.width * scale);
     const H = Math.round(rect.height * scale);
+    cachedScale = scale;
+    cachedW = W;
+    cachedH = H;
     if (canvas.width !== W || canvas.height !== H) {
       canvas.width = W;
       canvas.height = H;
-    } else {
-      ctx.clearRect(0, 0, W, H);
     }
+    if (baseCanvas.width !== W || baseCanvas.height !== H) {
+      baseCanvas.width = W;
+      baseCanvas.height = H;
+    } else {
+      baseCtx.clearRect(0, 0, W, H);
+    }
+
+    const active = preview ?? selected;
+    const related = new Set(active.links.filter(name => name !== active.name));
 
     // 1. Drafting grid & architectural orbit guides (desktop spatial atlas)
     if (desktopSpatial.matches) {
-      ctx.strokeStyle = "rgba(190, 181, 201, 0.045)";
-      ctx.lineWidth = 1 * scale;
+      baseCtx.strokeStyle = "rgba(190, 181, 201, 0.045)";
+      baseCtx.lineWidth = 1 * scale;
       const step = 48 * scale;
       for (let x = step; x < W; x += step) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, H);
-        ctx.stroke();
+        baseCtx.beginPath();
+        baseCtx.moveTo(x, 0);
+        baseCtx.lineTo(x, H);
+        baseCtx.stroke();
       }
       for (let y = step; y < H; y += step) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(W, y);
-        ctx.stroke();
+        baseCtx.beginPath();
+        baseCtx.moveTo(0, y);
+        baseCtx.lineTo(W, y);
+        baseCtx.stroke();
       }
 
       // Soft territory atmospheric washes
@@ -247,19 +269,19 @@ export function initSkills({ onSelectLabTab } = {}) {
         const x = (dom.cx / 100) * W;
         const y = (dom.cy / 100) * H;
         const radius = Math.min(W, H) * 0.42;
-        const grad = ctx.createRadialGradient(x, y, 0, x, y, radius);
+        const grad = baseCtx.createRadialGradient(x, y, 0, x, y, radius);
         const tint = dom.id === "systems" || dom.id === "data" ? "184, 93, 107" : "239, 197, 139";
         grad.addColorStop(0, `rgba(${tint}, 0.055)`);
         grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
-        ctx.fill();
+        baseCtx.fillStyle = grad;
+        baseCtx.beginPath();
+        baseCtx.arc(x, y, radius, 0, Math.PI * 2);
+        baseCtx.fill();
       }
 
       // Domain coordinate watermarks
-      ctx.font = `500 ${10 * scale}px 'JetBrains Mono', monospace`;
-      ctx.fillStyle = "rgba(190, 181, 201, 0.36)";
+      baseCtx.font = `500 ${10 * scale}px 'JetBrains Mono', monospace`;
+      baseCtx.fillStyle = "rgba(190, 181, 201, 0.36)";
       const watermarks = [
         ["01 · WEB & CLOUD", 0.03 * W, 0.93 * H],
         ["02 · SIMULATION & 3D", 0.03 * W, 0.07 * H],
@@ -267,7 +289,7 @@ export function initSkills({ onSelectLabTab } = {}) {
         ["04 · DATA & SECURITY", 0.72 * W, 0.07 * H]
       ];
       for (const [label, lx, ly] of watermarks) {
-        ctx.fillText(label, lx, ly);
+        baseCtx.fillText(label, lx, ly);
       }
     }
 
@@ -278,8 +300,8 @@ export function initSkills({ onSelectLabTab } = {}) {
     };
 
     // 2. Ambient constellation mesh between all visible linked technologies
-    ctx.lineWidth = 1 * scale;
-    ctx.strokeStyle = "rgba(210, 198, 224, 0.13)";
+    baseCtx.lineWidth = 1 * scale;
+    baseCtx.strokeStyle = "rgba(210, 198, 224, 0.13)";
     const drawnPairs = new Set();
     for (const t of topics) {
       const b1 = buttons.get(t.name);
@@ -294,30 +316,27 @@ export function initSkills({ onSelectLabTab } = {}) {
         const [x2, y2] = pinCenter(b2);
         const cx = (x1 + x2) / 2;
         const cy = (y1 + y2) / 2 - Math.abs(x2 - x1) * 0.1;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.quadraticCurveTo(cx, cy, x2, y2);
-        ctx.stroke();
+        baseCtx.beginPath();
+        baseCtx.moveTo(x1, y1);
+        baseCtx.quadraticCurveTo(cx, cy, x2, y2);
+        baseCtx.stroke();
       }
     }
 
-    // 3. Active signal arcs & animated pulses from active pin
+    // 3. Active signal arcs from active pin
     const originBtn = buttons.get(active.name);
-    if (!originBtn || originBtn.hidden) return;
+    if (!originBtn || originBtn.hidden) {
+      paintFrame(0);
+      return;
+    }
     const [ox, oy] = pinCenter(originBtn);
 
-    if (now) {
-      const dt = Math.min(50, now - (lastTick || now));
-      lastTick = now;
-      pulsePhase = (pulsePhase + dt * 0.00072) % 1;
-    }
-
     // Active reticle halo ring
-    ctx.strokeStyle = "rgba(239, 197, 139, 0.35)";
-    ctx.lineWidth = 1.2 * scale;
-    ctx.beginPath();
-    ctx.arc(ox, oy, 18 * scale, 0, Math.PI * 2);
-    ctx.stroke();
+    baseCtx.strokeStyle = "rgba(239, 197, 139, 0.35)";
+    baseCtx.lineWidth = 1.2 * scale;
+    baseCtx.beginPath();
+    baseCtx.arc(ox, oy, 18 * scale, 0, Math.PI * 2);
+    baseCtx.stroke();
 
     for (const peerName of related) {
       const targetBtn = buttons.get(peerName);
@@ -326,47 +345,66 @@ export function initSkills({ onSelectLabTab } = {}) {
       const ctrlX = (ox + tx) / 2 + (oy - ty) * 0.14;
       const ctrlY = (oy + ty) / 2 - Math.abs(tx - ox) * 0.12;
 
-      const grad = ctx.createLinearGradient(ox, oy, tx, ty);
+      const grad = baseCtx.createLinearGradient(ox, oy, tx, ty);
       grad.addColorStop(0, "rgba(239, 197, 139, 0.92)");
       grad.addColorStop(1, "rgba(184, 93, 107, 0.65)");
 
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.8 * scale;
-      ctx.beginPath();
-      ctx.moveTo(ox, oy);
-      ctx.quadraticCurveTo(ctrlX, ctrlY, tx, ty);
-      ctx.stroke();
+      baseCtx.strokeStyle = grad;
+      baseCtx.lineWidth = 1.8 * scale;
+      baseCtx.beginPath();
+      baseCtx.moveTo(ox, oy);
+      baseCtx.quadraticCurveTo(ctrlX, ctrlY, tx, ty);
+      baseCtx.stroke();
 
       // Target node pulse halo
-      ctx.strokeStyle = "rgba(239, 197, 139, 0.48)";
-      ctx.lineWidth = 1 * scale;
-      ctx.beginPath();
-      ctx.arc(tx, ty, 11 * scale, 0, Math.PI * 2);
-      ctx.stroke();
+      baseCtx.strokeStyle = "rgba(239, 197, 139, 0.48)";
+      baseCtx.lineWidth = 1 * scale;
+      baseCtx.beginPath();
+      baseCtx.arc(tx, ty, 11 * scale, 0, Math.PI * 2);
+      baseCtx.stroke();
 
-      if (!reduced.matches) {
-        const u = pulsePhase;
-        const inv = 1 - u;
+      activeArcs.push([ox, oy, ctrlX, ctrlY, tx, ty]);
+    }
+    paintFrame(0);
+  }
+
+  function paintFrame(now = 0) {
+    if (!ctx || !cachedW || !cachedH) return;
+    ctx.clearRect(0, 0, cachedW, cachedH);
+    ctx.drawImage(baseCanvas, 0, 0);
+
+    if (now && lastAnimTick) {
+      const dt = Math.min(50, Math.max(0, now - lastAnimTick));
+      pulsePhase = (pulsePhase + dt * 0.00072) % 1;
+    }
+    if (now) lastAnimTick = now;
+
+    if (!reduced.matches && activeArcs.length) {
+      const u = pulsePhase;
+      const inv = 1 - u;
+      ctx.fillStyle = "#fff5e2";
+      ctx.beginPath();
+      for (let i = 0; i < activeArcs.length; i++) {
+        const [ox, oy, ctrlX, ctrlY, tx, ty] = activeArcs[i];
         const px = inv * inv * ox + 2 * inv * u * ctrlX + u * u * tx;
         const py = inv * inv * oy + 2 * inv * u * ctrlY + u * u * ty;
-        ctx.fillStyle = "#fff5e2";
-        ctx.beginPath();
-        ctx.arc(px, py, 2.8 * scale, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(px + 2.8 * cachedScale, py);
+        ctx.arc(px, py, 2.8 * cachedScale, 0, Math.PI * 2);
       }
+      ctx.fill();
     }
   }
 
   function syncLoop() {
     const shouldAnimate = visible && !reduced.matches && !document.hidden;
     if (shouldAnimate && !rafId) {
-      lastTick = performance.now();
+      lastPaintTick = lastAnimTick = performance.now();
       const tick = now => {
         rafId = 0;
         if (!visible || reduced.matches || document.hidden) return;
-        if (now - lastTick >= 32) {
-          lastTick = now;
-          paintStatic(now);
+        if (now - lastPaintTick >= 32) {
+          lastPaintTick = now;
+          paintFrame(now);
         }
         rafId = requestAnimationFrame(tick);
       };
@@ -374,7 +412,8 @@ export function initSkills({ onSelectLabTab } = {}) {
     } else if (!shouldAnimate && rafId) {
       cancelAnimationFrame(rafId);
       rafId = 0;
-      paintStatic(0);
+      lastAnimTick = 0;
+      paintFrame(0);
     }
   }
 
@@ -434,7 +473,7 @@ export function initSkills({ onSelectLabTab } = {}) {
     }
 
     if (focusBtn) buttons.get(topic.name)?.focus({ preventScroll: true });
-    paintStatic(0);
+    rebuildBaseLayer();
   }
 
   // Create spatial constellation beacon buttons (keeps accessible textContent === topic.name cleanly?
@@ -462,13 +501,13 @@ export function initSkills({ onSelectLabTab } = {}) {
     button.addEventListener("pointerenter", () => {
       if (!buttons.get(topic.name).hidden) {
         preview = topic;
-        paintStatic(0);
+        rebuildBaseLayer();
       }
     });
     button.addEventListener("pointerleave", () => {
       if (preview === topic) {
         preview = null;
-        paintStatic(0);
+        rebuildBaseLayer();
       }
     });
     buttons.set(topic.name, button);
@@ -506,7 +545,7 @@ export function initSkills({ onSelectLabTab } = {}) {
       const fallback = topics.find(topic => topic.group === group);
       if (fallback) select(fallback);
     } else {
-      paintStatic(0);
+      rebuildBaseLayer();
     }
   });
 
@@ -518,8 +557,8 @@ export function initSkills({ onSelectLabTab } = {}) {
     : undefined;
 
   select(linkedTopic ?? selected);
-  desktopSpatial.addEventListener("change", () => paintStatic(0));
-  if (typeof ResizeObserver === "function") new ResizeObserver(() => paintStatic(0)).observe(map);
+  desktopSpatial.addEventListener("change", rebuildBaseLayer);
+  if (typeof ResizeObserver === "function") new ResizeObserver(rebuildBaseLayer).observe(map);
   if (typeof IntersectionObserver === "function") {
     new IntersectionObserver(([entry]) => {
       visible = Boolean(entry?.isIntersecting);

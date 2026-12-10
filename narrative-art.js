@@ -26,7 +26,7 @@ function shakespearePose(progress) {
   return { step, left: [lx, ly, lhx, lhy], right: [rx, ry, rhx, rhy], stance, walking };
 }
 
-function createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, glow, valance, projector }) {
+function createNarrativeArtwork(initialCtx, { rect, polygon, line, ellipse, gradient, glow, valance, projector, drawCached, getCtx }) {
   function display(x, y, width, height, highlight) {
     rect(x - 9, y - 8, width + 18, height + 18, '#261927');
     rect(x - 5, y - 4, width + 10, height + 9, '#a97662');
@@ -35,9 +35,10 @@ function createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, g
   }
 
   function displayTitle(text, x, y) {
-    ctx.fillStyle = '#e7ebe1';
-    ctx.font = '600 14px system-ui, sans-serif';
-    ctx.fillText(text, x, y);
+    const c = getCtx();
+    c.fillStyle = '#e7ebe1';
+    c.font = '600 14px system-ui, sans-serif';
+    c.fillText(text, x, y);
   }
 
   function engineering() {
@@ -58,11 +59,12 @@ function createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, g
 
     display(498, 413, 267, 150, '#476c72');
     displayTitle('Code', 518, 442);
-    ctx.font = '15px Consolas, monospace';
+    const c = getCtx();
+    c.font = '15px Consolas, monospace';
     const code = ['signal = readInput()', 'if (signal > threshold)', '    light.turnOn()'];
     code.forEach((text, i) => {
-      ctx.fillStyle = ['#cae4e0', '#edc981', '#9dd2bd'][i];
-      ctx.fillText(text, 518, 477 + 24 * i);
+      c.fillStyle = ['#cae4e0', '#edc981', '#9dd2bd'][i];
+      c.fillText(text, 518, 477 + 24 * i);
     });
   }
 
@@ -90,11 +92,12 @@ function createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, g
 
   function shakespeare(base, pose, light) {
     const { step, stance } = pose;
-    ctx.save();
-    ctx.translate(stageCenter + step, base);
-    ctx.globalAlpha = light;
+    const c = getCtx();
+    c.save();
+    c.translate(stageCenter + step, base);
+    c.globalAlpha = light;
     ellipse(0, -1, 52, 7, '#281827b8');
-    ctx.lineCap = 'round';
+    c.lineCap = 'round';
     for (const side of [-1, 1]) {
       const rise = Math.max(0, side * pose.walking) * 14;
       line('#33232c', 20, side * 16, -86, side * (stance + 2), -50, side * stance, -20 - rise);
@@ -123,66 +126,76 @@ function createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, g
     ellipse(1, -194, 21, 26, '#543341');
     ellipse(3, -193, 15, 20, '#dfa77e');
     ellipse(-10, -193, 5, 6, '#bd805f');
-    ctx.beginPath();
-    ctx.moveTo(-14, -201);
-    ctx.quadraticCurveTo(-5, -227, 12, -214);
-    ctx.quadraticCurveTo(18, -210, 17, -204);
-    ctx.quadraticCurveTo(1, -213, -14, -201);
-    ctx.fillStyle = '#5f3e47';
-    ctx.fill();
+    c.beginPath();
+    c.moveTo(-14, -201);
+    c.quadraticCurveTo(-5, -227, 12, -214);
+    c.quadraticCurveTo(18, -210, 17, -204);
+    c.quadraticCurveTo(1, -213, -14, -201);
+    c.fillStyle = '#5f3e47';
+    c.fill();
     polygon('#693d44', -8, -187, -2, -181, 7, -181, 15, -186, 12, -175, 3, -171, -5, -176);
     polygon('#edb48a', 8, -198, 12, -199, 17, -189, 10, -189);
     line('#53313b', 1.5, 4, -199, 9, -199);
     ellipse(8, -196, 1.45, 1.2, '#392935');
     line('#754742', 1.25, 6, -186, 12, -186);
-    ctx.restore();
+    c.restore();
   }
 
   function theater(view, scene, { stageProgress, curtainOpen }) {
-    ctx.save();
-    ctx.translate(scene.start - view.camera, 0);
+    const c = getCtx();
+    c.save();
+    c.translate(scene.start - view.camera, 0);
     const width = scene.length;
-    rect(0, -900, width, 1514, gradient(0, 85, 0, 613, '#1c1928', '#442332', '#291b29'));
-    rect(0, 613, width, 650, gradient(0, 613, 0, 880, '#4a3239', '#25202d'));
-    line('#bd928362', 2, 0, 613, width, 613);
-    line('#8b636b55', 1, 0, 645, width, 645);
-    ctx.translate(0, stageVerticalOffset(view));
-    rect(342, 238, 788, 367, '#211926');
-    rect(361, 249, 750, 335, gradient(0, 249, 0, 584, '#201725', '#382333'));
-    rect(334, 575, 804, 29, '#654045');
-    rect(334, 575, 804, 4, '#bc8063');
-    for (let x = 356; x < 1115; x += 56) line('#a8786666', 1, x, 580, x - 10, 603);
+    const sv = stageVerticalOffset(view);
+    drawCached(`th-bg:${sv}`, 0, -320, width, 1260, view, () => {
+      rect(0, -320, width, 934, gradient(0, 85, 0, 613, '#1c1928', '#442332', '#291b29'));
+      rect(0, 613, width, 327, gradient(0, 613, 0, 880, '#4a3239', '#25202d'));
+      line('#bd928362', 2, 0, 613, width, 613);
+      line('#8b636b55', 1, 0, 645, width, 645);
+      const gc = getCtx();
+      gc.save();
+      gc.translate(0, sv);
+      rect(342, 238, 788, 367, '#211926');
+      rect(361, 249, 750, 335, gradient(0, 249, 0, 584, '#201725', '#382333'));
+      rect(334, 575, 804, 29, '#654045');
+      rect(334, 575, 804, 4, '#bc8063');
+      for (let x = 356; x < 1115; x += 56) line('#a8786666', 1, x, 580, x - 10, 603);
+      gc.restore();
+    });
+    c.translate(0, sv);
     if (curtainOpen > 0) {
       const shade = Math.min(1, curtainOpen * 1.5);
       const beam = gradient(0, 212, 0, 580, '#ffe2a55e', '#f8bd732b', '#fed59856');
-      ctx.globalAlpha = shade;
+      c.globalAlpha = shade;
       polygon(beam, stageCenter - 23, 235, stageCenter + 18, 235, stageCenter + 159, 575, stageCenter - 138, 575);
       ellipse(stageCenter + 10, 574, 151, 15, '#efb77369');
       glow(stageCenter, 293, 148, '#ffc48451');
-      ctx.globalAlpha = 1;
+      c.globalAlpha = 1;
       shakespeare(574, shakespearePose(stageProgress), shade);
     }
 
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(390, 240, 650, 334);
-    ctx.clip();
+    c.save();
+    c.beginPath();
+    c.rect(390, 240, 650, 334);
+    c.clip();
     const slide = 325 * curtainOpen;
     drape(390 - slide, 325, 574, '#612339');
     drape(715 + slide, 325, 574, '#612339');
-    ctx.restore();
-    drape(290, 110, 574, '#662339');
-    drape(1039, 110, 574, '#662339');
-    valance(1150);
-    rect(352, 230, 767, 5, '#a36a5d');
+    c.restore();
+    drawCached(`th-fg:${sv}`, 280, -320, 1210, 920, view, () => {
+      drape(290, 110, 574, '#662339');
+      drape(1039, 110, 574, '#662339');
+      valance(1150);
+      rect(352, 230, 767, 5, '#a36a5d');
+      scriptStand(464);
+    });
     for (const [x, intensity] of [[468, 1 - curtainOpen * .72], [stageCenter, curtainOpen], [953, 1 - curtainOpen * .72]]) {
       glow(x, 272, 84, `rgba(255, 201, 130, ${intensity * .52})`);
       rect(x - 9, 245, 18, 10, '#16151f');
       ellipse(x, 256, 9, 3, `rgba(255, 215, 154, ${intensity})`);
     }
     glow(474, 500, 103, `rgba(242, 190, 139, ${.18 + .48 * (1 - curtainOpen)})`);
-    scriptStand(464);
-    ctx.restore();
+    c.restore();
   }
 
   function shape(kind, x, y, radius, color) {
@@ -192,9 +205,10 @@ function createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, g
   }
 
   function shapesScreen(x, width, progress) {
-    ctx.save();
-    ctx.translate(x, 407);
-    ctx.scale(width / 380, width / 380);
+    const c = getCtx();
+    c.save();
+    c.translate(x, 407);
+    c.scale(width / 380, width / 380);
     display(0, 0, 380, 175, '#3c6974');
     displayTitle('Training Shapes', 19, 29);
     displayTitle('Prediction', 235, 29);
@@ -209,22 +223,23 @@ function createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, g
     rect(241, 48, 112, 98, '#192936');
     rect(249, 57, 96, 79, '#35415b');
     shape(kind, 297, 95, 20, colors[kind]);
-    ctx.restore();
+    c.restore();
   }
 
   function emptySet(x, light, scale) {
-    ctx.save();
-    ctx.translate(x, 606);
-    ctx.scale(scale, scale);
+    const c = getCtx();
+    c.save();
+    c.translate(x, 606);
+    c.scale(scale, scale);
     const warmth = gradient(0, -250, 0, 0, '#fff0c99f', '#f5b86e34', '#f9d18a94');
-    ctx.globalAlpha = light;
+    c.globalAlpha = light;
     polygon(warmth, -12, -244, 19, -244, 153, 0, -163, 0);
     ellipse(0, 1, 162, 17, '#f4bf734f');
-    ctx.globalAlpha = 1;
+    c.globalAlpha = 1;
     rect(-115, -174, 201, 174, gradient(-110, -170, 100, 0, '#564d61', '#514254', '#332e45'));
-    ctx.globalAlpha = light * .8;
+    c.globalAlpha = light * .8;
     rect(-115, -174, 201, 174, gradient(-100, 0, 100, -170, '#936d7259', '#c9976da3', '#7f666000'));
-    ctx.globalAlpha = 1;
+    c.globalAlpha = 1;
     rect(-126, -183, 222, 10, '#3e3449');
     line('#77667b', 3, -125, -177, -125, 1);
     line('#77667b', 3, 96, -177, 96, 1);
@@ -239,60 +254,66 @@ function createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, g
     line('#282536', 4, -123, -76, -123, -65, -148, 0);
     line('#282536', 4, -123, -65, -108, 0);
     line('#282536', 3, -123, -65, -124, 0);
-    ctx.restore();
+    c.restore();
   }
 
   function screening(view, scene, { setLight, shapeProgress, screeningLight, still }) {
-    ctx.save();
-    ctx.translate(scene.start - view.camera, 0);
+    const c = getCtx();
+    c.save();
+    c.translate(scene.start - view.camera, 0);
     const width = scene.length;
-    rect(0, -900, width, 1512, gradient(0, 110, 0, 640, '#171a2c', '#44344d', '#241e32'));
-    rect(0, 612, width, 700, gradient(0, 612, 0, 900, '#3c3047', '#221e31'));
-    rect(0, 609, width, 3, '#9a73858c');
-    for (const y of [645, 692, 752, 827]) line('#a1818d2e', 1, 0, y, width, y);
-    for (let x = 60; x < width; x += 174) rect(x, 255, 2, 352, '#9677843d');
+    drawCached('scr-bg', 0, -320, width, 1260, view, () => {
+      rect(0, -320, width, 932, gradient(0, 110, 0, 640, '#171a2c', '#44344d', '#241e32'));
+      rect(0, 612, width, 328, gradient(0, 612, 0, 900, '#3c3047', '#221e31'));
+      rect(0, 609, width, 3, '#9a73858c');
+      for (const y of [645, 692, 752, 827]) line('#a1818d2e', 1, 0, y, width, y);
+      for (let x = 60; x < width; x += 174) rect(x, 255, 2, 352, '#9677843d');
+      glow(1380, 492, 170, '#ffd3943f');
+      rect(1332, 395, 99, 217, '#221a29');
+      rect(1342, 402, 79, 209, gradient(1342, 402, 1421, 611, '#6a4651', '#2d293a'));
+      rect(1405, 490, 4, 26, '#d59c73');
+    });
     const compact = still && view.mobile;
     const x = compact ? view.camera - scene.start + 15 : 239;
     const screenWidth = compact ? view.width * .51 : 380;
-    ctx.save();
-    ctx.globalAlpha = screeningLight;
+    c.save();
+    c.globalAlpha = screeningLight;
     glow(x + screenWidth * .48, 465, 192, '#aac9dc52');
     glow(1075, 584, 270, '#9ba6d735');
     shapesScreen(x, screenWidth, shapeProgress);
-    ctx.restore();
+    c.restore();
     projector(x - 128, { left: x, right: x + screenWidth, top: 407, bottom: 407 + 175 * screenWidth / 380 }, screeningLight);
     emptySet(compact ? x + view.width * .73 : 927, setLight, compact ? .62 : 1);
-    glow(1380, 492, 170, '#ffd3943f');
-    rect(1332, 395, 99, 217, '#221a29');
-    rect(1342, 402, 79, 209, gradient(1342, 402, 1421, 611, '#6a4651', '#2d293a'));
-    rect(1405, 490, 4, 26, '#d59c73');
-    ctx.restore();
+    c.restore();
   }
 
   function credits(view, scene) {
-    ctx.save();
-    ctx.translate(scene.start - view.camera, 0);
+    const c = getCtx();
+    c.save();
+    c.translate(scene.start - view.camera, 0);
     const { length } = scene;
-    rect(0, -900, length, 1515, gradient(0, 45, 0, 613, '#171626', '#35283b', '#775055'));
-    ellipse(810, 238, 23, 23, '#fae3b899');
-    polygon('#3c3042', 0, 510, 390, 509, 579, 454, 727, 479, 885, 465, 1012, 443, 1180, 496, 1393, 448, length, 505, length, 616, 0, 616);
-    rect(0, 534, length, 79, gradient(0, 534, 0, 613, '#59434e', '#342c40', '#29283a'));
-    for (let i = 0; i < 55; i++) {
-      const x = 8 + (i * 107) % (length - 45);
-      const y = 534 + (i * 47) % 64;
-      rect(x, y, 5 + i % 29, 1, '#d1a29451');
-    }
-    rect(0, 613, length, 800, gradient(0, 613, 0, 880, '#413240', '#241e2d'));
-    rect(0, 610, length, 3, '#aa786f');
-    for (const y of [645, 708, 786, 881]) line('#e1b49b29', 1, 0, y, length, y);
-    for (const x of [238, 1220]) {
-      glow(x, 437, 116, '#ffba7763');
-      ellipse(x, 643, 70, 12, '#c0916355');
-      line('#251e2c', 9, x, 609, x, 430);
-      rect(x - 14, 423, 28, 14, '#2e232e');
-      rect(x - 10, 434, 20, 4, '#f6bd7c');
-    }
-    ctx.restore();
+    drawCached('cred-bg', 0, -320, length, 1260, view, () => {
+      rect(0, -320, length, 935, gradient(0, 45, 0, 613, '#171626', '#35283b', '#775055'));
+      ellipse(810, 238, 23, 23, '#fae3b899');
+      polygon('#3c3042', 0, 510, 390, 509, 579, 454, 727, 479, 885, 465, 1012, 443, 1180, 496, 1393, 448, length, 505, length, 616, 0, 616);
+      rect(0, 534, length, 79, gradient(0, 534, 0, 613, '#59434e', '#342c40', '#29283a'));
+      for (let i = 0; i < 55; i++) {
+        const x = 8 + (i * 107) % (length - 45);
+        const y = 534 + (i * 47) % 64;
+        rect(x, y, 5 + i % 29, 1, '#d1a29451');
+      }
+      rect(0, 613, length, 327, gradient(0, 613, 0, 880, '#413240', '#241e2d'));
+      rect(0, 610, length, 3, '#aa786f');
+      for (const y of [645, 708, 786, 881]) line('#e1b49b29', 1, 0, y, length, y);
+      for (const x of [238, 1220]) {
+        glow(x, 437, 116, '#ffba7763');
+        ellipse(x, 643, 70, 12, '#c0916355');
+        line('#251e2c', 9, x, 609, x, 430);
+        rect(x - 14, 423, 28, 14, '#2e232e');
+        rect(x - 10, 434, 20, 4, '#f6bd7c');
+      }
+    });
+    c.restore();
   }
 
   return { engineering, theater, screening, credits };

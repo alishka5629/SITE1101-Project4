@@ -36,7 +36,7 @@ export function initPlayground() {
   const benchRenderers = new Array(tabButtons.length).fill(null);
   const pauseOnHide = [];
   let activeIndex = 0;
-  let labVisible = true;
+  let labVisible = typeof IntersectionObserver !== "function";
 
   function renderActiveBench() {
     if (!initialized[activeIndex]) initBench(activeIndex);
@@ -717,7 +717,7 @@ export function initPlayground() {
       labVisible = Boolean(entry?.isIntersecting);
       if (!labVisible) pauseOnHide.forEach(fn => fn());
       else renderActiveBench();
-    }, { rootMargin: "200px 0px", threshold: 0.01 }).observe(labEl);
+    }, { rootMargin: "350px 0px", threshold: 0.01 }).observe(labEl);
   }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) pauseOnHide.forEach(fn => fn());
@@ -729,7 +729,7 @@ export function initPlayground() {
   }
 
   tabsEl.hidden = false;
-  selectTab(0);
+  if (labVisible) selectTab(0);
 
   return {
     selectTab(index) {

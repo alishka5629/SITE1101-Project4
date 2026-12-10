@@ -1,6 +1,6 @@
-import {installSectionNav} from "./scroll-nav.mjs";
-import {initSkills} from "./skills.mjs?v=8";
-import {initPlayground} from "./playground.mjs?v=9";
+import {installSectionNav} from "./scroll-nav.mjs?v=2";
+import {initSkills} from "./skills.mjs?v=9";
+import {initPlayground} from "./playground.mjs?v=10";
 import {initAfterHours} from "./after-hours.mjs?v=9";
 
 const links = [...document.querySelectorAll(".site-top nav a")];

@@ -110,6 +110,10 @@ let lastWorkshopPhase = '';
 let lastPercent = '';
 let lastTitleOpacity = -1;
 let drivingScroll = false;
+let virtualScroll = 0;
+let expectedScrollY = -1;
+let expectedScrollUntil = 0;
+let walkControlActive = false;
 let seenCredits = false;
 try {
   seenCredits = localStorage.getItem('premiere-credits-seen') === 'true';
@@ -207,14 +211,15 @@ function selectScene(scene) {
   }
 }
 
-function renderWalk() {
-  const scroll = clamp(window.scrollY, 0, distance);
+function renderWalk(scrollOverride) {
+  const scroll = clamp(scrollOverride ?? window.scrollY, 0, distance);
   const progress = distance > 0 ? scroll / distance : 0;
   const actor = start + (finish - start) * progress;
   const reverse = lastScroll !== undefined && scroll < lastScroll;
   if (lastScroll !== undefined && lastScroll !== scroll) direction = Math.sign(scroll - lastScroll);
   if (scroll === 0 && !moving) direction = 1;
   lastScroll = scroll;
+  virtualScroll = scroll;
   view.camera = cameraFor(view, actor);
 
   const scene = scenes.findLast(scene => actor >= scene.start) ?? openingScene;
@@ -294,6 +299,7 @@ function layout() {
     finish = finalScene.start + finalScene.stop;
     journey.style.height = `${stage.clientHeight + Math.round((finish - start) * 1.14)}px`;
     distance = document.scrollingElement.scrollHeight - document.scrollingElement.clientHeight;
+    virtualScroll = clamp(window.scrollY, 0, distance);
     screen = measureProjection(world, view);
     stops.forEach((stop, index) => {
       const fraction = clamp((scenes[index].start - start) / (finish - start), 0, 1);
@@ -347,7 +353,8 @@ function jumpTo(scene) {
 
   const progress = scene === openingScene ? 0 : (scene.start + scene.entry - start) / (finish - start);
   pendingChapter = scene;
-  window.scrollTo(0, distance * progress);
+  virtualScroll = clamp(distance * progress, 0, distance);
+  window.scrollTo(0, virtualScroll);
   scheduleFrame();
 }
 
@@ -376,6 +383,7 @@ function setMode(preserveScene) {
 
 window.addEventListener('scroll', () => {
   if (playing && drivingScroll) return;
+  if (playing && (walkControlActive || (expectedScrollY >= 0 && performance.now() <= expectedScrollUntil && Math.abs(window.scrollY - expectedScrollY) <= 2))) return;
   if (!playing) {
     if (!stillScrollFrame) {
       stillScrollFrame = requestAnimationFrame(() => {
@@ -457,7 +465,8 @@ stillMode.addEventListener('change', () => setMode(true));
   const MAX_SPEED = 620;
   const ACCEL = 2600;
   const DECEL = 3800;
-  const keysHeld = new Set();
+  const heldLeft = new Set();
+  const heldRight = new Set();
   const touchButtons = [...document.querySelectorAll('.touch-walk-btn')];
   let touchDir = 0;
   let walkVel = 0;
@@ -468,40 +477,55 @@ stillMode.addEventListener('change', () => setMode(true));
   const isLeftKey = event => event.code === 'ArrowLeft' || event.code === 'KeyA' || event.key === 'a' || event.key === 'A' || event.key === 'ArrowLeft';
 
   function getTargetDir() {
-    let dir = touchDir;
-    let kDir = 0;
-    for (const k of keysHeld) kDir += k;
-    if (kDir !== 0) dir = Math.sign(kDir);
-    return Math.max(-1, Math.min(1, dir));
+    if (touchDir !== 0) return touchDir;
+    const r = heldRight.size > 0;
+    const l = heldLeft.size > 0;
+    if (r && !l) return 1;
+    if (l && !r) return -1;
+    return 0;
   }
 
   function clearWalkInputs() {
-    keysHeld.clear();
+    heldLeft.clear();
+    heldRight.clear();
     touchDir = 0;
     for (const btn of touchButtons) btn.classList.remove('is-active');
+  }
+
+  function stopWalkLoop() {
+    if (walkRaf) {
+      cancelAnimationFrame(walkRaf);
+      walkRaf = 0;
+    }
+    clearWalkInputs();
+    walkVel = 0;
+    lastTick = 0;
+    walkControlActive = false;
+    moving = false;
+    if (playing) renderWalk(virtualScroll);
   }
 
   function canHandleGameWalk(target) {
     if (!playing) return false;
     if (window.premiereIntro?.getState?.().active) return false;
+    if (chapterMenu.open && target?.closest?.('.chapter-menu')) return false;
     if (chapterMenu.open) return false;
-    if (target?.closest?.('input, textarea, select, [contenteditable], dialog[open]')) return false;
+    if (target?.closest?.('input, textarea, select, [contenteditable], dialog[open], summary, .chapter-menu nav a')) return false;
     return true;
   }
 
   function stepWalk(now) {
     walkRaf = 0;
     if (!playing || window.premiereIntro?.getState?.().active) {
-      clearWalkInputs();
-      walkVel = 0;
-      moving = false;
+      stopWalkLoop();
       return;
     }
 
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTick) / 1000));
+    const dt = lastTick ? Math.min(0.06, Math.max(0.001, (now - lastTick) / 1000)) : 0.016;
     lastTick = now;
     const targetDir = getTargetDir();
     const targetVel = targetDir * MAX_SPEED;
+    const prevVel = walkVel;
 
     if (targetDir !== 0) {
       const rate = Math.sign(targetVel) !== Math.sign(walkVel) && walkVel !== 0 ? DECEL : ACCEL;
@@ -512,32 +536,58 @@ stillMode.addEventListener('change', () => setMode(true));
       else if (walkVel < 0) walkVel = Math.min(0, walkVel + DECEL * dt);
     }
 
-    if (Math.abs(walkVel) > 2) {
-      const curScroll = window.scrollY;
-      const nextScroll = clamp(curScroll + walkVel * dt, 0, distance);
-      direction = Math.sign(walkVel);
-      moving = nextScroll !== curScroll;
+    if ((virtualScroll <= 0 && walkVel < 0) || (virtualScroll >= distance && walkVel > 0)) {
+      walkVel = 0;
+    }
+
+    const avgVel = (virtualScroll <= 0 && prevVel < 0) || (virtualScroll >= distance && prevVel > 0)
+      ? walkVel
+      : (prevVel + walkVel) * 0.5;
+    const nextScroll = clamp(virtualScroll + avgVel * dt, 0, distance);
+
+    if ((nextScroll <= 0 && walkVel < 0) || (nextScroll >= distance && walkVel > 0)) {
+      walkVel = 0;
+    }
+
+    const moved = Math.abs(nextScroll - virtualScroll) > 0.005;
+    if (walkVel !== 0) direction = Math.sign(walkVel);
+    else if (targetDir !== 0) direction = targetDir;
+
+    moving = moved || targetDir !== 0;
+    virtualScroll = nextScroll;
+
+    if (moved) {
       clearTimeout(idleTimer);
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      expectedScrollY = Math.round(nextScroll);
+      expectedScrollUntil = now + 180;
       drivingScroll = true;
       window.scrollTo(0, nextScroll);
       drivingScroll = false;
-      if (playing) renderWalk();
-    } else {
-      walkVel = 0;
-      moving = false;
+      renderWalk(virtualScroll);
     }
 
     if (targetDir !== 0 || Math.abs(walkVel) > 2) {
+      walkControlActive = true;
       walkRaf = requestAnimationFrame(stepWalk);
     } else {
+      walkVel = 0;
+      lastTick = 0;
+      walkControlActive = false;
       moving = false;
-      scheduleFrame();
+      renderWalk(virtualScroll);
     }
   }
 
   function ensureWalkLoop() {
     if (walkRaf) return;
-    lastTick = performance.now();
+    const actualY = clamp(window.scrollY, 0, distance);
+    if (Math.abs(virtualScroll - actualY) > 1.5) virtualScroll = actualY;
+    lastTick = 0;
+    walkControlActive = true;
     walkRaf = requestAnimationFrame(stepWalk);
   }
 
@@ -558,13 +608,19 @@ stillMode.addEventListener('change', () => setMode(true));
     }
     if (!canHandleGameWalk(event.target)) return;
     event.preventDefault();
-    keysHeld.add(right ? 1 : -1);
+    const id = event.code || event.key;
+    if (right) heldRight.add(id);
+    if (left) heldLeft.add(id);
     ensureWalkLoop();
   });
 
   window.addEventListener('keyup', event => {
-    if (isRightKey(event)) keysHeld.delete(1);
-    if (isLeftKey(event)) keysHeld.delete(-1);
+    const id = event.code || event.key;
+    if (isRightKey(event)) heldRight.delete(id);
+    if (isLeftKey(event)) heldLeft.delete(id);
+    if (playing && (getTargetDir() !== 0 || Math.abs(walkVel) > 2)) {
+      ensureWalkLoop();
+    }
   });
 
   for (const btn of touchButtons) {
@@ -586,9 +642,9 @@ stillMode.addEventListener('change', () => setMode(true));
     btn.addEventListener('lostpointercapture', release);
   }
 
-  window.addEventListener('blur', clearWalkInputs);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) clearWalkInputs(); });
-  window.addEventListener('pagehide', clearWalkInputs);
+  window.addEventListener('blur', stopWalkLoop);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopWalkLoop(); });
+  window.addEventListener('pagehide', stopWalkLoop);
 }
 
 history.scrollRestoration = 'manual';

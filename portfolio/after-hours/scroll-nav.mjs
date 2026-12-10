@@ -1,19 +1,26 @@
 export function installSectionNav(header, links, sections) {
   let requested = false;
+  let lastIndex = -1;
+  let cachedBottom = header?.getBoundingClientRect().bottom ?? 0;
   const list = Array.from(links);
   const rail = [...document.querySelectorAll(".cut-rail a")];
   if (!header || !list.length || sections.some(section => !section)) return;
 
+  function measureHeader() {
+    cachedBottom = header.getBoundingClientRect().bottom;
+  }
+
   function update() {
     requested = false;
-    const bottom = header.getBoundingClientRect().bottom;
-    const activeY = bottom + 24;
+    const activeY = cachedBottom + 24;
     let index = 0;
     for (const [position, section] of sections.entries()) {
       if (section.getBoundingClientRect().top <= activeY) index = position;
     }
     const maxScroll = document.documentElement.scrollHeight - innerHeight;
     if (maxScroll > 0 && scrollY >= maxScroll - 2) index = sections.length - 1;
+    if (index === lastIndex) return;
+    lastIndex = index;
     list.forEach((link, position) => {
       if (position === index) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
@@ -33,11 +40,11 @@ export function installSectionNav(header, links, sections) {
   }
 
   addEventListener("scroll", schedule, {passive:true});
-  addEventListener("resize", schedule);
+  addEventListener("resize", () => { measureHeader(); schedule(); }, {passive:true});
   addEventListener("hashchange", schedule);
-  addEventListener("pageshow", schedule);
+  addEventListener("pageshow", () => { measureHeader(); schedule(); });
   if (typeof ResizeObserver === "function") {
-    const observer = new ResizeObserver(schedule);
+    const observer = new ResizeObserver(() => { measureHeader(); schedule(); });
     observer.observe(header);
     observer.observe(document.querySelector("main"));
   }

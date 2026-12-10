@@ -55,9 +55,54 @@ function getSharedBulbSprites() {
   return sharedBulbSprites;
 }
 
-function createArtwork(ctx) {
+function createArtwork(initialCtx) {
+  let ctx = initialCtx;
   const ground = 645;
   const grainPattern = ctx.createPattern(getSharedGrainCanvas(), 'repeat');
+  const layerCache = new Map();
+  const MAX_CACHED_LAYERS = 10;
+  let cachedResKey = '';
+
+  function drawCached(key, x, y, w, h, view, drawFn) {
+    const res = Math.min(2, Math.max(0.5, view.scale * view.density));
+    const resKey = String(Math.round(res * 100));
+    if (resKey !== cachedResKey) {
+      for (const entry of layerCache.values()) {
+        entry.canvas.width = entry.canvas.height = 0;
+      }
+      layerCache.clear();
+      cachedResKey = resKey;
+    }
+    let entry = layerCache.get(key);
+    if (!entry) {
+      if (layerCache.size >= MAX_CACHED_LAYERS) {
+        const oldestKey = layerCache.keys().next().value;
+        const oldest = layerCache.get(oldestKey);
+        if (oldest) oldest.canvas.width = oldest.canvas.height = 0;
+        layerCache.delete(oldestKey);
+      }
+      const off = document.createElement('canvas');
+      const pxW = Math.max(1, Math.min(2400, Math.ceil(w * res)));
+      const pxH = Math.max(1, Math.min(1800, Math.ceil(h * res)));
+      off.width = pxW;
+      off.height = pxH;
+      const g = off.getContext('2d');
+      g.setTransform(pxW / w, 0, 0, pxH / h, -x * (pxW / w), -y * (pxH / h));
+      const prevCtx = ctx;
+      ctx = g;
+      try {
+        drawFn(g);
+      } finally {
+        ctx = prevCtx;
+      }
+      entry = { canvas: off };
+      layerCache.set(key, entry);
+    } else {
+      layerCache.delete(key);
+      layerCache.set(key, entry);
+    }
+    ctx.drawImage(entry.canvas, x, y, w, h);
+  }
 
   function noise(index) {
     const value = Math.sin(index * 127.1 + 19.7) * 43758.5453;
@@ -437,19 +482,49 @@ function createArtwork(ctx) {
   }
 
   function exterior(view) {
-    sky(view.camera);
-    waterfront(view.camera);
+    rect(-200, -900, 2400, 620, '#101423');
+    ctx.save();
+    ctx.translate(-view.camera * .24, 0);
+    drawCached('ext-sky', -200, -320, 2250, 960, view, () => sky(0));
+    ctx.restore();
+    ctx.save();
+    ctx.translate(-view.camera * .56, 0);
+    drawCached('ext-palms', -100, 150, 1350, 470, view, () => {
+      for (const [x, size, lean] of [[118, 1.03, 1], [225, .63, -1], [360, .72, -1], [561, .8, -1], [715, 1.32, 1], [962, .7, -1]]) {
+        palm(x, 602, size, lean, '#242235');
+      }
+    });
+    ctx.restore();
+    ctx.save();
+    ctx.translate(-view.camera * .79, 0);
+    drawCached('ext-rail', -180, 420, 1680, 220, view, () => {
+      rect(-180, 590, 1680, 25, '#242435');
+      rect(-180, 589, 1680, 3, '#a185872e');
+      line('#272738', 3, -180, 559, 1530, 559);
+      line('#aaa2a04a', 1, -180, 557, 1530, 557);
+      for (let x = -140; x < 1500; x += 45) line('#242534', 3, x, 559, x, 591);
+      for (const x of [55, 415, 770]) {
+        line('#202131', 7, x, 610, x, 475, x + 7, 467, x + 31, 467);
+        line('#8c676651', 1, x - 3, 609, x - 3, 475, x + 5, 465, x + 30, 465);
+        glow(x + 29, 476, 35, '#ffd58466');
+        polygon('#191e2d', x + 19, 474, x + 24, 466, x + 36, 466, x + 41, 474);
+        rect(x + 23, 474, 14, 3, '#ffe0a3');
+      }
+    });
+    ctx.restore();
     ctx.save();
     ctx.translate(-view.camera, 0);
-    pavement();
-    facade();
-    palm(16, 650, 1.39, -1, '#171b2b');
+    drawCached('ext-fg', -160, 185, 1620, 770, view, () => {
+      pavement();
+      facade();
+      palm(16, 650, 1.39, -1, '#171b2b');
+    });
     ctx.restore();
   }
 
-  function curtain(x, width) {
+  function curtain(x, end, startFold = x) {
     const velvet = gradient(x, 0, x + 110, 0, '#250e22', '#751f3d', '#481429', '#b34550', '#281125');
-    for (let fold = x; fold < x + width; fold += 46) {
+    for (let fold = startFold; fold < end; fold += 46) {
       ctx.fillStyle = gradient(fold, 0, fold + 48, 0, '#250e22', '#6c1f3a', '#963043', '#4d172e', '#240e21');
       ctx.beginPath();
       ctx.moveTo(fold, -370);
@@ -458,12 +533,12 @@ function createArtwork(ctx) {
       ctx.bezierCurveTo(fold + 54, 381, fold + 58, 50, fold + 49, -370);
       ctx.fill();
     }
-    polygon(velvet, x, 265, x + width, 265, x + width - 8, 278, x + 5, 282);
-    rect(x, 264, width, 2, '#bd796a79');
+    polygon(velvet, x, 265, end, 265, end - 8, 278, x + 5, 282);
+    rect(x, 264, end - x, 2, '#bd796a79');
   }
 
-  function valance(width) {
-    for (let x = 53; x < width; x += 210) {
+  function valance(end, startX = 53) {
+    for (let x = startX; x < end; x += 210) {
       ctx.beginPath();
       ctx.moveTo(x - 125, -330);
       ctx.lineTo(x + 264, -330);
@@ -483,13 +558,13 @@ function createArtwork(ctx) {
     }
   }
 
-  function zigzag(width) {
-    rect(0, 613, width, 850, '#25222c');
+  function zigzag(end, startX = -86) {
+    rect(Math.max(0, startX), 613, end - Math.max(0, startX), 850, '#25222c');
     const rows = [613, 628, 650, 682, 728, 793, 882, 990, 1120, 1280];
     const tile = 86;
     const slant = 38;
     ctx.beginPath();
-    for (let x = -tile; x < width + tile; x += tile) {
+    for (let x = startX; x < end + tile; x += tile) {
       for (let i = 0; i < rows.length - 1; i++) {
         const y = rows[i];
         const next = rows[i + 1];
@@ -504,8 +579,9 @@ function createArtwork(ctx) {
     }
     ctx.fillStyle = '#ded3c9';
     ctx.fill();
-    rect(0, 613, width, 820, gradient(0, 613, 0, 894, '#4a182510', '#4e283b3b', '#211526b9'));
-    rect(0, 612, width, 3, '#af6f628f');
+    const fillX = Math.max(0, startX);
+    rect(fillX, 613, end - fillX, 820, gradient(0, 613, 0, 894, '#4a182510', '#4e283b3b', '#211526b9'));
+    rect(fillX, 612, end - fillX, 3, '#af6f628f');
   }
 
   function sconce(x) {
@@ -588,23 +664,42 @@ function createArtwork(ctx) {
     ctx.save();
     ctx.translate(scene.start - view.camera, 0);
     const width = scene.length;
-    rect(0, -900, width, 1540, '#251525');
-    curtain(0, width);
-    valance(width);
-    zigzag(width);
-    for (const x of [165, 388, 865, 1150]) sconce(x);
-    for (const x of [94, 459, 823, 1055]) sconce(scene.engineeringOffset + x);
-    foyerClock(282, 392, clockProgress);
-    const offset = view.camera - scene.start;
-    const beam = projection && {
-      left: offset + projection.left / view.scale,
-      right: offset + projection.right / view.scale,
-      top: (projection.top - view.offsetY) / view.scale,
-      bottom: (projection.bottom - view.offsetY) / view.scale,
-    };
-    projector(595, beam);
-    ctx.translate(scene.engineeringOffset, 0);
-    narrative.engineering();
+    const foyerEnd = scene.engineeringOffset;
+    if (view.camera < scene.start + foyerEnd) {
+      drawCached('int-0', 0, -320, foyerEnd, 1260, view, () => {
+        rect(0, -320, foyerEnd, 960, '#251525');
+        curtain(0, foyerEnd);
+        valance(foyerEnd);
+        zigzag(foyerEnd);
+        for (const x of [165, 388, 865, 1150]) sconce(x);
+      });
+      foyerClock(282, 392, clockProgress);
+      const offset = view.camera - scene.start;
+      const beam = projection && {
+        left: offset + projection.left / view.scale,
+        right: offset + projection.right / view.scale,
+        top: (projection.top - view.offsetY) / view.scale,
+        bottom: (projection.bottom - view.offsetY) / view.scale,
+      };
+      projector(595, beam);
+    }
+    const engW = width - foyerEnd;
+    if (engW > 0 && view.camera + view.width > scene.start + foyerEnd) {
+      drawCached('int-1', foyerEnd, -320, engW, 1260, view, () => {
+        rect(foyerEnd, -320, engW, 960, '#251525');
+        const fold0 = Math.floor((foyerEnd - 10) / 46) * 46;
+        curtain(foyerEnd, width, fold0);
+        const val0 = 53 + Math.max(0, Math.floor((foyerEnd - 264 - 53) / 210)) * 210;
+        valance(width, val0);
+        const zig0 = Math.floor((foyerEnd - 86) / 86) * 86;
+        zigzag(width, zig0);
+        ctx.save();
+        ctx.translate(foyerEnd, 0);
+        for (const x of [94, 459, 823, 1055]) sconce(x);
+        narrative.engineering();
+        ctx.restore();
+      });
+    }
     ctx.restore();
   }
 
@@ -685,7 +780,8 @@ function createArtwork(ctx) {
     rect(0, top, view.width, view.height / view.scale, grainPattern);
   }
 
-  const projects = createProjectArtwork(ctx, { rect, polygon, line, ellipse, gradient, glow, ground });
-  const narrative = createNarrativeArtwork(ctx, { rect, polygon, line, ellipse, gradient, glow, valance, projector });
+  const api = { rect, polygon, line, ellipse, gradient, glow, ground, drawCached, getCtx: () => ctx };
+  const projects = createProjectArtwork(ctx, api);
+  const narrative = createNarrativeArtwork(ctx, { ...api, valance, projector });
   return { exterior, interior, threshold, detective, finish, ground, ...projects, ...narrative };
 }
