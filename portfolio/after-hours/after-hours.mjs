@@ -1,5 +1,5 @@
 import { rankTracks, MOOD_PRESETS } from "./match.mjs?v=4";
-import { animateReel } from "./reel.mjs";
+import { animateReel } from "./reel.mjs?v=2";
 import { createSpotifyDeck } from "./soundcheck-spotify.mjs?v=1";
 
 const byId = id => document.getElementById(id);

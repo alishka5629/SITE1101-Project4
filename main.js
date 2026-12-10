@@ -552,7 +552,7 @@ stillMode.addEventListener('change', () => setMode(true));
       event.preventDefault();
       window.scrollBy({
         top: (right ? 1 : -1) * Math.round(window.innerHeight * 0.45),
-        behavior: motion.matches ? 'instant' : 'smooth'
+        behavior: motion.matches ? 'auto' : 'smooth'
       });
       return;
     }

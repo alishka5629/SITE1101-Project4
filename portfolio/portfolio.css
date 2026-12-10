@@ -86,7 +86,9 @@ button.button { cursor: pointer; }
 .lead-media img { border: 1px solid var(--line); }
 .lead-media figcaption { margin-top: .65rem; color: var(--muted); font-size: .94rem; }
 .video-frame { position: relative; width: 100%; min-height: 165px; aspect-ratio: 16 / 9; background: var(--page); border: 1px solid var(--line); }
-.video-frame iframe, .video-poster { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-frame iframe, .video-poster, .video-embed-wrap { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-poster[hidden] { display: none; }
+.video-close-btn { position: absolute; top: .55rem; right: .55rem; z-index: 2; min-height: 2.25rem; padding: .35rem .7rem; font-size: .78rem; background: color-mix(in srgb, var(--page) 88%, transparent); }
 .video-poster { display: grid; place-content: center; justify-items: center; gap: .5rem; background: var(--page); color: var(--page); cursor: pointer; }
 .video-poster:focus-visible { outline-offset: -4px; }
 .video-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border: 0; }

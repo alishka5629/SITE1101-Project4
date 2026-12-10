@@ -29,13 +29,36 @@ const player = document.querySelector('.video-frame');
 const poster = player?.querySelector('.video-poster');
 
 poster?.addEventListener('click', () => {
+  const existing = player.querySelector('.video-embed-wrap');
+  if (existing) existing.remove();
+
+  const wrap = document.createElement('div');
+  wrap.className = 'video-embed-wrap';
   const video = document.createElement('iframe');
   video.src = `https://www.youtube-nocookie.com/embed/${player.dataset.video}?autoplay=1&playsinline=1&rel=0`;
   video.title = `${player.dataset.title} on YouTube`;
   video.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   video.allowFullscreen = true;
   video.referrerPolicy = 'strict-origin-when-cross-origin';
-  poster.replaceWith(video);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'button video-close-btn';
+  closeBtn.textContent = 'Close video';
+  closeBtn.addEventListener('click', () => {
+    wrap.remove();
+    poster.hidden = false;
+    poster.focus({ preventScroll: true });
+  });
+
+  video.addEventListener('error', () => {
+    wrap.remove();
+    poster.hidden = false;
+  }, { once: true });
+
+  wrap.append(video, closeBtn);
+  poster.hidden = true;
+  player.append(wrap);
   video.focus({ preventScroll: true });
 });
 
@@ -51,7 +74,7 @@ poster?.addEventListener('click', () => {
       ['EV3 Line Lab', './ev3-line-lab.html', 'robot browser simulator three.js', 'Project'],
       ['Cinema Monitor AZ', './cinema-monitor-az.html', 'cloudflare telegram bot presale', 'Project'],
       ['Skills Topology', './index.html#skills', 'skill map architecture graph', 'Interactive'],
-      ['Live Playground', './index.html#lab', 'ml worker c++ cybersecurity sandbox', 'Interactive'],
+      ['Engineering Laboratory', './index.html#lab', 'ml neural worker pipeline cpu 8-bit firewall sha-256 pid sandbox', 'Interactive'],
       ['After Hours & Vibe Match', './index.html#after-hours', 'movies music midnight reel vibe match turntable', 'Interactive'],
       ['About Section', './index.html#about', 'bio portrait gatsby', 'Act'],
       ['Contact', './index.html#contact', 'social github instagram letterboxd email', 'Act'],
@@ -117,6 +140,11 @@ poster?.addEventListener('click', () => {
       if (event.target.closest('a') && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) dialog.close();
     });
     dialog.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        dialog.close();
+        return;
+      }
       const visible = items.filter(entry => !entry.item.hidden).map(entry => entry.anchor);
       if (!visible.length) return;
       if (event.key === 'Enter' && document.activeElement === input) {

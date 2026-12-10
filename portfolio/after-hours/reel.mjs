@@ -61,7 +61,7 @@ export function animateReel(reel, track, next, previous, pause) {
     const target = reel.scrollLeft + step * direction;
     reel.scrollTo({left:reduced.matches && target < 0 ? end :
       reduced.matches && reel.scrollLeft >= end - 1 && direction > 0 ? 0 : target,
-      behavior:reduced.matches ? "instant" : "smooth"});
+      behavior:reduced.matches ? "auto" : "smooth"});
   }
 
   next.addEventListener("click",() => jump(1));

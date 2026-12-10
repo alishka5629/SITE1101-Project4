@@ -15,12 +15,13 @@
     function prepareEntry(event, activation, peer, expected) {
       const transition = event.viewTransition;
       if (!transition) return;
-      const url = peer?.url && new URL(peer.url);
+      const url = peer?.url ? new URL(peer.url) : (document.referrer ? new URL(document.referrer) : null);
+      const navType = activation?.navigationType ?? 'push';
       const homeDir = new URL('./', home).pathname;
       const matchingPath = url?.pathname === expected.pathname ||
         (expected === game && url?.pathname === game.pathname + 'index.html') ||
         (expected === home && url?.pathname === homeDir);
-      if (activation?.navigationType !== 'push' || url?.origin !== expected.origin || !matchingPath) {
+      if (navType !== 'push' || url?.origin !== expected.origin || !matchingPath) {
         skipEntry(transition);
         return;
       }

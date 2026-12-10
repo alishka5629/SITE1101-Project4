@@ -6,23 +6,23 @@
   <meta name="theme-color" content="#0e0e16">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <title>Ali Dzhafarov · After the Premiere</title>
-  <link rel="stylesheet" href="./portfolio.css?v=7">
+  <link rel="stylesheet" href="./portfolio.css?v=8">
   <link rel="stylesheet" href="../assets/social-links.css?v=2">
   <style media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>
   <noscript><style>@view-transition { navigation: none; }</style></noscript>
   <link rel="stylesheet" href="../assets/portfolio-entry.css?v=2">
-  <script src="../assets/portfolio-entry.js?v=3" defer blocking="render"></script>
-  <link rel="stylesheet" href="./backstage.css?v=5">
-  <script src="./portfolio.js?v=9" defer></script>
-  <link rel="stylesheet" href="./directors-cut.css?v=10">
-  <link rel="stylesheet" href="./project-transition.css?v=5">
+  <script src="../assets/portfolio-entry.js?v=4" defer blocking="render"></script>
+  <link rel="stylesheet" href="./backstage.css?v=6">
+  <script src="./portfolio.js?v=10" defer></script>
+  <link rel="stylesheet" href="./directors-cut.css?v=11">
+  <link rel="stylesheet" href="./project-transition.css?v=6">
   <script src="./contact-config.js?v=2" defer></script>
   <script src="./contact.js?v=2" defer></script>
   <link rel="stylesheet" href="./after-hours/after-hours.css?v=20">
   <link rel="stylesheet" href="./after-hours/lab/lab.css?v=3">
-  <script type="module" src="./after-hours/main.mjs?v=12"></script>
-  <script src="./directors-cut.js?v=4" defer></script>
-  <script src="./project-transition.js?v=4" defer blocking="render"></script>
+  <script type="module" src="./after-hours/main.mjs?v=13"></script>
+  <script src="./directors-cut.js?v=5" defer></script>
+  <script src="./project-transition.js?v=5" defer blocking="render"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
@@ -92,9 +92,13 @@
         <div class="reel-controls" hidden>
           <span class="cut-label" data-frame-count aria-label="Project frame 1 of 5">01 / 05</span>
           <progress aria-label="Project stack progress" max="5" value="1"></progress>
-          <button class="button" type="button" data-frame-step="-1">Previous</button>
-          <button class="button" type="button" data-frame-step="1">Next</button>
+          <div class="reel-dots" data-reel-dots role="group" aria-label="Jump to project slide"></div>
+          <div class="reel-step-btns">
+            <button class="button" type="button" data-frame-step="-1">Previous</button>
+            <button class="button" type="button" data-frame-step="1">Next</button>
+          </div>
         </div>
+        <div class="reel-slides">
         <div class="reel-flow" aria-hidden="true"></div>
         <article class="cut-frame" id="frame-hardware" data-project="hardware">
           <a class="cut-frame-link project-card-link" href="./hardware.html?from=home" aria-labelledby="frame-action-hardware frame-title-hardware">
@@ -160,6 +164,7 @@
             </div>
           </a>
         </article>
+        </div>
       </div>
     </section>
 
@@ -174,7 +179,7 @@
             <div class="controls" id="skill-filters" aria-label="Filter skills" role="group" hidden>
               <button data-group="all" aria-pressed="true">All (13)</button><button data-group="core" aria-pressed="false">Core Stack</button><button data-group="exploring" aria-pressed="false">Exploring</button>
             </div>
-            <p class="topology-hint cut-label" aria-hidden="true">Constellation · Hover previews · Click or arrow keys traverse</p>
+            <p class="topology-hint cut-label" aria-hidden="true">Constellation · Tap, click, or use arrow keys to explore</p>
           </div>
           <div id="skill-map" class="skill-map" hidden>
             <canvas aria-hidden="true"></canvas>

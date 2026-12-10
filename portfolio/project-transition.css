@@ -62,4 +62,12 @@
   .project-arrival::view-transition-old(root) { animation: case-arrival 220ms ease-out reverse both; }
   .project-arrival::view-transition-new(root) { animation: case-arrival 350ms ease-out 150ms both; }
   @keyframes case-arrival { from { opacity: 0; } to { opacity: 1; } }
+
+  /* Lightweight CSS/JS FLIP transition fallback for Firefox & non-View-Transition browsers */
+  .cover-flip-active :is(.case-heading, .case-hero-player, .case-video-link, .text-block, .gallery, .actions) {
+    opacity: 0;
+  }
+  [data-showcase-case] :is(.case-heading, .case-hero-player, .case-video-link, .text-block, .gallery, .actions) {
+    transition: opacity 320ms ease-out;
+  }
 }

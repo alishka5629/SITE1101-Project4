@@ -572,6 +572,12 @@
       if (mode === 'gate') {
         if (event.metaKey || event.ctrlKey || event.altKey) return;
         if (event.key === 'Tab') return;
+        const onSkip = event.target?.closest?.('.intro-gate-skip') || document.activeElement?.closest?.('.intro-gate-skip');
+        if (onSkip && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault();
+          beginSkip();
+          return;
+        }
         event.preventDefault();
         startPlayback(true);
         return;

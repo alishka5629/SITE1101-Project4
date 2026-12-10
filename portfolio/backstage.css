@@ -121,7 +121,7 @@ body { background-image: linear-gradient(#11151dfa, #11151dfa), url("./grain.png
 .record-status { color: var(--muted); font-size: .85rem; }
 .track-fallback { margin: 0; padding-inline-start: 1.15rem; color: var(--muted); }
 
-.quick-search { width: min(35rem, calc(100% - 1.5rem)); max-height: min(39rem, calc(100% - 2rem)); padding: 1.25rem; border: 1px solid var(--line-strong, var(--line)); border-radius: .5rem; background: var(--surface); color: var(--ink); box-shadow: 0 1.5rem 4rem #05050ac9; }
+.quick-search { width: min(35rem, calc(100% - 1.5rem)); max-height: min(39rem, calc(100dvh - 2rem)); overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem; border: 1px solid var(--line-strong, var(--line)); border-radius: .5rem; background: var(--surface); color: var(--ink); box-shadow: 0 1.5rem 4rem #05050ac9; }
 .quick-search::backdrop { background: #07070dd9; backdrop-filter: blur(4px); }
 .quick-search header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .75rem; }
 .quick-search header h2 { font-family: var(--serif, Georgia, serif); font-size: 1.85rem; font-weight: 400; line-height: 1; }
