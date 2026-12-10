@@ -40,8 +40,18 @@
 
 /* Header & Navigation */
 .directors-cut .site-top { z-index: 10; border: 0; background: transparent; }
-.directors-cut .site-top.is-floating {
+.directors-cut .site-top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background: linear-gradient(180deg, var(--page) 0%, var(--page) 58%, transparent 100%);
+  opacity: 0;
+  transition: opacity 280ms var(--ease-out);
+}
+.directors-cut .site-top.is-floating::before {
+  opacity: 1;
 }
 .directors-cut .top-row {
   position: relative;
@@ -53,12 +63,17 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0;
+  inset: .18rem 0;
   border: 1px solid transparent;
-  border-bottom-color: color-mix(in srgb, var(--line) 45%, transparent);
-  border-radius: 0;
-  background: color-mix(in srgb, var(--page) 95%, transparent);
-  transition: inset 240ms var(--ease-out), border-radius 240ms var(--ease-out), border-color 240ms, background-color 240ms, box-shadow 240ms;
+  border-radius: 1.15rem;
+  background: color-mix(in srgb, var(--page) 12%, transparent);
+  box-shadow: 0 0 0 0 transparent;
+  transition:
+    inset 280ms var(--ease-out),
+    border-radius 280ms var(--ease-out),
+    border-color 260ms var(--ease-out),
+    background-color 260ms var(--ease-out),
+    box-shadow 280ms var(--ease-out);
 }
 .directors-cut .is-floating .top-row::before {
   inset-block: .42rem;
@@ -66,6 +81,27 @@
   border-radius: 2.2rem;
   background: var(--surface-elevated);
   box-shadow: 0 .65rem 2.2rem #06060cb5, inset 0 1px 0 #ffffff14;
+}
+.directors-cut .top-row::after {
+  content: "";
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--line) 68%, transparent) 10%,
+    color-mix(in srgb, var(--line) 68%, transparent) 90%,
+    transparent 100%
+  );
+  opacity: 1;
+  transition: opacity 220ms var(--ease-out);
+}
+.directors-cut .is-floating .top-row::after {
+  opacity: 0;
 }
 .directors-cut .top-row nav { margin-inline: auto; }
 .directors-cut .top-row nav a {
@@ -81,8 +117,11 @@
   gap: .5rem;
   padding-inline: .75rem;
   font-size: .82rem;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
   border-color: var(--line);
+}
+.directors-cut .is-floating .search-toggle {
+  background: var(--surface);
 }
 .search-kbd {
   padding: .1rem .35rem;
@@ -641,6 +680,8 @@
 @media (max-width: 54rem) {
   .directors-cut .top-row { padding-inline: .65rem; column-gap: .6rem; }
   .directors-cut .top-row nav { margin-inline: 0; }
+  .directors-cut .top-row::before { border-radius: .85rem; }
+  .directors-cut .top-row::after { left: .65rem; right: .65rem; }
   .directors-cut .is-floating .top-row::before { border-radius: 1rem; }
   .cut-hero { min-height: auto; }
   .search-kbd { display: none; }
@@ -662,7 +703,10 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .motion-ready :is(.cut-heading, .case-heading),
+  .directors-cut .site-top::before,
   .directors-cut .top-row::before,
+  .directors-cut .top-row::after,
+  .directors-cut .search-toggle,
   .directors-cut .button,
   .cut-frame,
   .cut-frame-media img,

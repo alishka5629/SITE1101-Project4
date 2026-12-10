@@ -11,7 +11,7 @@ if (header) {
   new ResizeObserver(updateHeaderOffset).observe(header, { box: 'border-box' });
 
   if (document.documentElement.classList.contains('directors-cut')) {
-    const setHeaderMode = () => header.classList.toggle('is-floating', scrollY > 60);
+    const setHeaderMode = () => header.classList.toggle('is-floating', scrollY > 28);
     setHeaderMode();
     window.addEventListener('scroll', setHeaderMode, { passive: true });
     window.addEventListener('pageshow', setHeaderMode);
