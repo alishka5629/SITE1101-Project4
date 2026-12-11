@@ -452,6 +452,19 @@ function handleResize() {
 
 window.addEventListener('resize', handleResize, { passive: true });
 window.visualViewport?.addEventListener('resize', handleResize, { passive: true });
+if (typeof MutationObserver === 'function') {
+  const introObserver = new MutationObserver(() => {
+    if (!document.documentElement.classList.contains('intro-active')) handleResize();
+  });
+  introObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+}
+if (typeof ResizeObserver === 'function') {
+  new ResizeObserver(() => {
+    if (!playing || !view) return;
+    screen = measureProjection(world, view);
+    scheduleFrame();
+  }).observe(projection);
+}
 window.addEventListener('hashchange', () => {
   const scene = location.hash ? sceneFromHash() : openingScene;
   if (scene) jumpTo(scene);
@@ -584,6 +597,9 @@ stillMode.addEventListener('change', () => setMode(true));
 
   function ensureWalkLoop() {
     if (walkRaf) return;
+    if (distance <= 0 && playing && !document.documentElement.classList.contains('intro-active')) {
+      layout();
+    }
     const actualY = clamp(window.scrollY, 0, distance);
     if (Math.abs(virtualScroll - actualY) > 1.5) virtualScroll = actualY;
     lastTick = 0;

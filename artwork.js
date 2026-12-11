@@ -523,7 +523,9 @@ function createArtwork(initialCtx) {
   }
 
   function curtain(x, end, startFold = x) {
-    const velvet = gradient(x, 0, x + 110, 0, '#250e22', '#751f3d', '#481429', '#b34550', '#281125');
+    const velvet = x === 0
+      ? gradient(x, 0, x + 110, 0, '#250e22', '#751f3d', '#481429', '#b34550', '#281125')
+      : '#281125';
     for (let fold = startFold; fold < end; fold += 46) {
       ctx.fillStyle = gradient(fold, 0, fold + 48, 0, '#250e22', '#6c1f3a', '#963043', '#4d172e', '#240e21');
       ctx.beginPath();
@@ -673,15 +675,6 @@ function createArtwork(initialCtx) {
         zigzag(foyerEnd);
         for (const x of [165, 388, 865, 1150]) sconce(x);
       });
-      foyerClock(282, 392, clockProgress);
-      const offset = view.camera - scene.start;
-      const beam = projection && {
-        left: offset + projection.left / view.scale,
-        right: offset + projection.right / view.scale,
-        top: (projection.top - view.offsetY) / view.scale,
-        bottom: (projection.bottom - view.offsetY) / view.scale,
-      };
-      projector(595, beam);
     }
     const engW = width - foyerEnd;
     if (engW > 0 && view.camera + view.width > scene.start + foyerEnd) {
@@ -699,6 +692,19 @@ function createArtwork(initialCtx) {
         narrative.engineering();
         ctx.restore();
       });
+    }
+    if (view.camera < scene.start + foyerEnd) {
+      foyerClock(282, 392, clockProgress);
+    }
+    if (projection || view.camera < scene.start + foyerEnd) {
+      const offset = view.camera - scene.start;
+      const beam = projection && {
+        left: offset + projection.left / view.scale,
+        right: offset + projection.right / view.scale,
+        top: (projection.top - view.offsetY) / view.scale,
+        bottom: (projection.bottom - view.offsetY) / view.scale,
+      };
+      projector(595, beam);
     }
     ctx.restore();
   }
